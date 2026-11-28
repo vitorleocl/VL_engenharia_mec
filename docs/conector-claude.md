@@ -13,6 +13,7 @@ consultam os dados do Firestore sem copiar nada.
 | `buscar_laudos` | Laudos por cliente, ativo ou termo |
 | `obter_laudo` | Laudo no formato `vl-laudo-pacote` (sem fotos) |
 | `buscar_checklists` / `obter_checklist` | Checklists de campo e seus itens (sem fotos) |
+| `listar_servicos` / `obter_subtipo` | Catálogo de serviços e subtipos (o salvo no site ou o padrão do código), com normas, checklist e seções sugeridas |
 
 Nada é gravado. Imagens embutidas são retiradas das respostas.
 

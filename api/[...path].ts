@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { SERVICOS_BASE } from './_servicosBase.js';
 
 /**
  * Handler da API usado pela Vercel.
@@ -289,6 +290,28 @@ async function mcpColecao(nome: string): Promise<any[]> {
   return docs;
 }
 
+async function mcpDocumento(caminho: string): Promise<any | null> {
+  const c = mcpCache.get('doc:' + caminho);
+  if (c && Date.now() - c.em < 60_000) return c.docs[0] ?? null;
+  const projeto = process.env.FIREBASE_PROJECT_ID || MCP_PROJETO_PADRAO;
+  const banco = process.env.FIRESTORE_DATABASE_ID || MCP_BANCO_PADRAO;
+  const token = await mcpAcesso();
+  const r = await fetch(`https://firestore.googleapis.com/v1/projects/${projeto}/databases/${encodeURIComponent(banco)}/documents/${caminho}`, { headers: { Authorization: `Bearer ${token}` } });
+  let doc: any = null;
+  if (r.ok) { const j: any = await r.json().catch(() => ({})); doc = mcpCampos(j.fields || {}); }
+  else if (r.status !== 404) throw new Error(`Firestore respondeu ${r.status} ao ler ${caminho}.`);
+  mcpCache.set('doc:' + caminho, { em: Date.now(), docs: [doc] });
+  return doc;
+}
+
+/** Catálogo de serviços e subtipos: o salvo no site (Firestore) ou, se não houver, o padrão do código. */
+async function mcpServicos(): Promise<{ origem: string; servicos: any[] }> {
+  const d = await mcpDocumento('configuracoes/servicosCatalogo');
+  if (Array.isArray(d?.servicos) && d.servicos.length) return { origem: 'site', servicos: d.servicos };
+  return { origem: 'padrao', servicos: SERVICOS_BASE };
+}
+const mcpSubtipoResumo = (t: any) => ({ id: t.id, nome: t.nome, normaRef: t.normaRef, detalhe: t.detalhe });
+
 /** Tira imagens embutidas e textos enormes da resposta. */
 function mcpLimpo(v: any, prof = 0): any {
   if (typeof v === 'string') {
@@ -344,6 +367,10 @@ const MCP_FERRAMENTAS = [
     inputSchema: { type: 'object', properties: { clienteId: { type: 'string' }, ativoId: { type: 'string' }, termo: { type: 'string' }, limite: { type: 'integer', minimum: 1, maximum: 100 } } } },
   { name: 'obter_checklist', description: 'Itens de um checklist de campo com status, observações, valores medidos e criticidade. Sem fotos.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'listar_servicos', description: 'Catálogo de serviços da VL Engenharia (áreas de laudo) com os subtipos de cada um: nome, normas e descrição.',
+    inputSchema: { type: 'object', properties: { termo: { type: 'string' } } } },
+  { name: 'obter_subtipo', description: 'Detalhe de um subtipo de serviço: normas, descrição, checklist sugerido e seções sugeridas do laudo.',
+    inputSchema: { type: 'object', properties: { servicoId: { type: 'string' }, subtipoId: { type: 'string' } }, required: ['subtipoId'] } },
 ];
 
 const recentes = (a: any, b: any) => String(b.atualizadoEm || b.criadoEm || '').localeCompare(String(a.atualizadoEm || a.criadoEm || ''));
@@ -411,6 +438,22 @@ async function mcpExecutar(nome: string, a: Record<string, any>): Promise<unknow
       }));
       return { id: x.id, numero: x.numero, tipo: x.tipoLaudoNome, clienteId: x.clienteId, clienteNome: x.clienteNome, ativoId: x.ativoId, ativoIdentificacao: x.ativoIdentificacao,
         data: x.dataPreenchimento, responsavel: x.responsavelNome, conclusao: x.conclusaoAutomatica, itens };
+    }
+    case 'listar_servicos': {
+      const { origem, servicos } = await mcpServicos();
+      const lista = servicos.filter((s) => mcpTem(a.termo, s.nome, s.norma, s.descricao, ...(s.subtipos || []).map((t: any) => t.nome)));
+      return { origem, encontrados: lista.length, servicos: lista.map((s) => ({ id: s.id, nome: s.nome, norma: s.norma, descricao: s.descricao, subtipos: (s.subtipos || []).map(mcpSubtipoResumo) })) };
+    }
+    case 'obter_subtipo': {
+      const { servicos } = await mcpServicos();
+      for (const s of servicos) {
+        if (a.servicoId && s.id !== a.servicoId) continue;
+        const t = (s.subtipos || []).find((x: any) => x.id === a.subtipoId || mcpNorm(x.nome) === mcpNorm(a.subtipoId));
+        if (t) return { servico: { id: s.id, nome: s.nome, norma: s.norma }, ...mcpSubtipoResumo(t),
+          checklistSugerido: t.checklistSugerido || [], secoesSugeridas: t.secoesSugeridas || [],
+          checklistDetalhado: (t.checklistDetalhado || []).slice(0, 200).map((i: any) => ({ numero: i.numero, item: i.item, criterio: i.criterio })) };
+      }
+      throw new Error('Subtipo não encontrado.');
     }
     default:
       throw Object.assign(new Error(`Ferramenta desconhecida: ${nome}`), { codigo: -32602 });
