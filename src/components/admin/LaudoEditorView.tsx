@@ -51,6 +51,7 @@ import { converterPdfParaImagem } from '../../lib/pdfToImage';
 import { redimensionarImagemArquivo } from '../../lib/imageUtils';
 import { VerificacaoEmissaoModal } from './VerificacaoEmissaoModal';
 import { LaudoDocSheets } from './LaudoDocSheets';
+import { montarPacoteAgenteBase, montarArquivoAgenteCompleto } from '../../lib/pacoteAgenteCompleto';
 
 const PRESET_SECTIONS = [
   { 
@@ -140,6 +141,7 @@ export const LaudoEditorView: React.FC = () => {
   const [modalAgenteAberto, setModalAgenteAberto] = useState(false);
   const [textoAgente, setTextoAgente] = useState('');
   const [msgAgente, setMsgAgente] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null);
+  const [gerandoArquivoAgente, setGerandoArquivoAgente] = useState(false);
   const [modalConverterLayoutAberto, setModalConverterLayoutAberto] = useState(false);
   const [modoExibicao, setModoExibicao] = useState<'editor' | 'folhas'>('editor');
   const [abaEstruturada, setAbaEstruturada] = useState<'geral' | 'parecer' | 'ncs' | 'normas_instrumentos'>('geral');
@@ -504,35 +506,47 @@ export const LaudoEditorView: React.FC = () => {
   };
 
   // ===== Ponte com o Agent IA VL (fora do site): pacote de dados -> texto pronto =====
-  const montarPacoteAgente = () => {
+  const opcoesPacoteAgente = () => {
     const tipoDef = categoriasLaudo
       .find(c => c.id === laudoState.categoriaId)?.subcategorias.find(sb => sb.id === laudoState.subcategoriaId)?.tipos.find(t => t.id === laudoState.tipoLaudoId);
-    const semHtml = (h?: string) => (h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
     return {
-      formato: 'vl-laudo-pacote',
-      versao: 1,
-      geradoEm: new Date().toISOString(),
-      laudoId: laudoState.id,
-      numero: laudoState.numero,
-      tipo: taxonomyDetails.tipoNome,
-      categoria: taxonomyDetails.catNome,
-      subcategoria: taxonomyDetails.subNome,
+      laudo: laudoState,
+      tipoNome: taxonomyDetails.tipoNome,
+      catNome: taxonomyDetails.catNome,
+      subNome: taxonomyDetails.subNome,
       normas: laudoState.normasReferencia || tipoDef?.normasRef || '',
-      cliente: { nome: cliente?.razaoSocial || laudoState.clienteNome, cnpj: cliente?.cnpj || laudoState.clienteCnpj, endereco: laudoState.clienteEndereco },
-      ativo: {
-        identificacao: ativo?.identificacao || laudoState.ativoIdentificacao,
-        fabricante: laudoState.ativoFabricante, modelo: laudoState.ativoModelo, serie: laudoState.ativoNumeroSerie,
-        capacidade: laudoState.ativoCapacidade, ano: laudoState.ativoAno,
-      },
-      vistoria: { data: laudoState.dataInspecao, local: laudoState.localVistoria, acompanhante: laudoState.acompanhanteVistoria },
-      responsavel: { nome: laudoState.responsavelNome, crea: laudoState.responsavelCrea },
+      cliente,
+      ativo,
+      checklistOrigem: laudoState.checklistCampoOrigemId ? (checklistsCampo || []).find(c => c.id === laudoState.checklistCampoOrigemId) || null : null,
       camposDoTipo: (tipoDef?.checklistInicial || []).map((c: any) => typeof c === 'string' ? { campo: c } : { campo: c.campo, tipoResposta: c.tipoResposta, unidade: c.unidade, criterio: c.criterioReferencia }),
-      checklist: laudoState.secoes.flatMap(sc => (sc.itens || []).map(i => ({ item: i.requisito, status: i.status, obs: i.observacao }))).slice(0, 120),
-      naoConformidades: (laudoState.naoConformidadesEstruturadas || []).map(n => ({ id: n.id, titulo: n.titulo, descricao: n.descricao, risco: n.risco })),
-      secoes: laudoState.secoes
-        .filter(sc => !sc.ocultaNoPdf)
-        .map(sc => ({ id: sc.id, titulo: sc.titulo, tipo: sc.tipo, textoAtual: semHtml(sc.conteudoHtml).slice(0, 1500) })),
     };
+  };
+  const montarPacoteAgente = () => montarPacoteAgenteBase(opcoesPacoteAgente()).pacote;
+
+  const baixarArquivoAgente = async () => {
+    setGerandoArquivoAgente(true);
+    setMsgAgente({ tipo: 'ok', texto: 'Preparando o arquivo com as fotos...' });
+    try {
+      const r = await montarArquivoAgenteCompleto(opcoesPacoteAgente(), (feito, total) => {
+        if (total) setMsgAgente({ tipo: 'ok', texto: `Preparando as fotos (${feito} de ${total})...` });
+      });
+      const url = URL.createObjectURL(new Blob([r.json], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Laudo_${(laudoState.numero || laudoState.id).replace(/[^\w.-]+/g, '_')}_agente.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      const partes = [`${r.fotosIncluidas} foto(s)`];
+      if (r.fotosFalharam) partes.push(`${r.fotosFalharam} foto(s) não puderam ser baixadas`);
+      partes.push(r.artIncluida ? 'ART incluída' : 'sem ART anexada');
+      setMsgAgente({ tipo: 'ok', texto: `Arquivo baixado (${partes.join(', ')}). No Agent IA VL, vá em Laudos e use "Importar arquivo do site".` });
+    } catch (e: any) {
+      setMsgAgente({ tipo: 'erro', texto: e?.message || 'Não foi possível montar o arquivo.' });
+    } finally {
+      setGerandoArquivoAgente(false);
+    }
   };
 
   const copiarPacoteAgente = async () => {
@@ -2725,8 +2739,14 @@ export const LaudoEditorView: React.FC = () => {
             </div>
             <div className="space-y-1.5">
               <p className="text-xs font-bold text-slate-700 dark:text-slate-300">1. Enviar os dados deste laudo</p>
-              <p className="text-xs text-slate-600 dark:text-slate-400">Copia cliente, ativo, checklist, não conformidades e a estrutura do laudo. Cole no Agent IA VL, na tela Laudos.</p>
-              <button onClick={copiarPacoteAgente} className="px-3 py-2 rounded-xl bg-[#1565D8] hover:bg-blue-600 text-white text-xs font-bold cursor-pointer">Copiar dados do laudo</button>
+              <p className="text-xs text-slate-600 dark:text-slate-400">O arquivo completo leva cliente, ativo, checklist, não conformidades, dados de emissão, as fotos de cada item e a ART. Importe no Agent IA VL, na tela Laudos. A cópia leva só o texto.</p>
+              <div className="flex flex-wrap gap-2">
+                <button onClick={baixarArquivoAgente} disabled={gerandoArquivoAgente} className="px-3 py-2 rounded-xl bg-[#1565D8] hover:bg-blue-600 text-white text-xs font-bold disabled:opacity-60 cursor-pointer inline-flex items-center gap-1.5">
+                  {gerandoArquivoAgente ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+                  Baixar arquivo completo
+                </button>
+                <button onClick={copiarPacoteAgente} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Copiar só o texto</button>
+              </div>
             </div>
             <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-700">
               <p className="text-xs font-bold text-slate-700 dark:text-slate-300">2. Receber o texto pronto</p>
