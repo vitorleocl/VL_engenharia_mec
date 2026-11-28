@@ -232,7 +232,7 @@ async function mcpAcesso(): Promise<string> {
   const agora = Math.floor(Date.now() / 1000);
   const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
   const corpo = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({
-    iss: conta.client_email, scope: 'https://www.googleapis.com/auth/datastore',
+    iss: conta.client_email, scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/devstorage.read_only',
     aud: 'https://oauth2.googleapis.com/token', iat: agora, exp: agora + 3600,
   })}`;
   const assinatura = crypto.createSign('RSA-SHA256').update(corpo).sign(conta.private_key, 'base64url');
@@ -310,6 +310,38 @@ async function mcpServicos(): Promise<{ origem: string; servicos: any[] }> {
   if (Array.isArray(d?.servicos) && d.servicos.length) return { origem: 'site', servicos: d.servicos };
   return { origem: 'padrao', servicos: SERVICOS_BASE };
 }
+/** Fotos de um item de checklist, sem repetir a mesma URL. */
+function mcpFotosItem(i: any): { url: string; legenda?: string }[] {
+  const vistas = new Set<string>();
+  const todas = [
+    ...(i.fotos || []).map((f: any) => ({ url: f?.url, legenda: f?.legenda || f?.titulo || f?.descricao })),
+    ...(i.fotosVinculadas || []).map((f: any) => ({ url: f?.url, legenda: f?.descricao })),
+    ...(i.fotosUrls || []).map((url: any) => ({ url })),
+    ...(i.fotoUrl ? [{ url: i.fotoUrl }] : []),
+  ];
+  return todas.filter((f) => typeof f.url === 'string' && f.url && !vistas.has(f.url) && vistas.add(f.url));
+}
+function mcpFotosChecklist(x: any) {
+  return [...(x.itens || []), ...(x.itensExtras || [])].flatMap((i: any) => mcpFotosItem(i).map((f) => ({
+    ...f, itemNumero: i.numero || i.codigoItem, item: i.descricao || i.campo,
+  })));
+}
+const MCP_FOTO_MAX = 1_400_000;
+const MCP_HOSTS_FOTO = /^(firebasestorage\.googleapis\.com|storage\.googleapis\.com|[a-z0-9-]+\.firebasestorage\.app)$/i;
+/** Baixa uma foto do Storage (ou usa a data URL embutida) e devolve como data URL. */
+async function mcpFotoDataUrl(url: string): Promise<{ dataUrl?: string; erro?: string }> {
+  if (url.startsWith('data:image/')) return url.length > MCP_FOTO_MAX * 1.4 ? { erro: 'foto grande demais' } : { dataUrl: url };
+  let u: URL; try { u = new URL(url); } catch { return { erro: 'endereço inválido' }; }
+  if (u.protocol !== 'https:' || !MCP_HOSTS_FOTO.test(u.hostname)) return { erro: 'endereço fora do Storage' };
+  const semToken = !u.searchParams.get('token');
+  const r = await fetch(u, semToken ? { headers: { Authorization: `Bearer ${await mcpAcesso()}` } } : undefined);
+  if (!r.ok) return { erro: `Storage respondeu ${r.status}` };
+  const tipo = (r.headers.get('content-type') || 'image/jpeg').split(';')[0];
+  if (!tipo.startsWith('image/')) return { erro: 'não é imagem' };
+  const buf = Buffer.from(await r.arrayBuffer());
+  if (buf.length > MCP_FOTO_MAX) return { erro: 'foto grande demais' };
+  return { dataUrl: `data:${tipo};base64,${buf.toString('base64')}` };
+}
 const mcpSubtipoResumo = (t: any) => ({ id: t.id, nome: t.nome, normaRef: t.normaRef, detalhe: t.detalhe });
 
 /** Tira imagens embutidas e textos enormes da resposta. */
@@ -367,6 +399,8 @@ const MCP_FERRAMENTAS = [
     inputSchema: { type: 'object', properties: { clienteId: { type: 'string' }, ativoId: { type: 'string' }, termo: { type: 'string' }, limite: { type: 'integer', minimum: 1, maximum: 100 } } } },
   { name: 'obter_checklist', description: 'Itens de um checklist de campo com status, observações, valores medidos e criticidade. Sem fotos.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'obter_fotos_checklist', description: 'Fotos de um checklist de campo, em lotes: cada foto vem como data URL com o número do item e a legenda. Use inicio para paginar.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' }, inicio: { type: 'integer', minimum: 0 }, limite: { type: 'integer', minimum: 1, maximum: 6 } }, required: ['id'] } },
   { name: 'listar_servicos', description: 'Catálogo de serviços da VL Engenharia (áreas de laudo) com os subtipos de cada um: nome, normas e descrição.',
     inputSchema: { type: 'object', properties: { termo: { type: 'string' } } } },
   { name: 'obter_subtipo', description: 'Detalhe de um subtipo de serviço: normas, descrição, checklist sugerido e seções sugeridas do laudo.',
@@ -434,10 +468,21 @@ async function mcpExecutar(nome: string, a: Record<string, any>): Promise<unknow
       const itens = [...(x.itens || []), ...(x.itensExtras || [])].map((i: any) => ({
         numero: i.numero || i.codigoItem, item: i.descricao || i.campo, status: i.status, valor: i.valor ?? i.valorResposta, unidade: i.unidade,
         obs: i.observacao, criticidade: i.criticidade, norma: i.referenciaNormativa || i.criterioReferencia, acao: i.acaoRecomendada,
-        fotos: (i.fotos?.length || 0) + (i.fotosVinculadas?.length || 0) + (i.fotosUrls?.length || 0) + (i.fotoUrl ? 1 : 0),
+        fotos: mcpFotosItem(i).length,
       }));
       return { id: x.id, numero: x.numero, tipo: x.tipoLaudoNome, clienteId: x.clienteId, clienteNome: x.clienteNome, ativoId: x.ativoId, ativoIdentificacao: x.ativoIdentificacao,
-        data: x.dataPreenchimento, responsavel: x.responsavelNome, conclusao: x.conclusaoAutomatica, itens };
+        data: x.dataPreenchimento, responsavel: x.responsavelNome, conclusao: x.conclusaoAutomatica, fotosTotal: mcpFotosChecklist(x).length, itens };
+    }
+    case 'obter_fotos_checklist': {
+      const x = (await mcpColecao('checklistsCampo')).find((c) => c.id === a.id);
+      if (!x) throw new Error('Checklist não encontrado.');
+      const todas = mcpFotosChecklist(x), inicio = Math.max(0, Number(a.inicio) || 0), lim = Math.min(6, Math.max(1, Number(a.limite) || 3));
+      const fotos = [];
+      for (const [k, f] of todas.slice(inicio, inicio + lim).entries()) {
+        const r = await mcpFotoDataUrl(f.url).catch(() => ({ erro: 'falha ao baixar' } as { dataUrl?: string; erro?: string }));
+        fotos.push({ indice: inicio + k, itemNumero: f.itemNumero, item: String(f.item || '').slice(0, 200), legenda: f.legenda, ...r });
+      }
+      return { id: x.id, total: todas.length, inicio, proximo: inicio + lim < todas.length ? inicio + lim : null, fotos };
     }
     case 'listar_servicos': {
       const { origem, servicos } = await mcpServicos();
@@ -489,7 +534,10 @@ async function mcpResponder(msg: any): Promise<any | null> {
       const nome = String(msg.params?.name || '');
       if (!MCP_FERRAMENTAS.some((f) => f.name === nome)) return erro(-32602, `Ferramenta desconhecida: ${nome}`);
       try {
-        const dados = mcpLimpo(await mcpExecutar(nome, msg.params?.arguments || {}));
+        const bruto = await mcpExecutar(nome, msg.params?.arguments || {});
+        // As fotos já vêm como data URL de propósito: não passam pela limpeza e vão só como texto, para não dobrar o tamanho.
+        if (nome === 'obter_fotos_checklist') return ok({ content: [{ type: 'text', text: JSON.stringify(bruto) }], isError: false });
+        const dados = mcpLimpo(bruto);
         return ok({ content: [{ type: 'text', text: JSON.stringify(dados) }], structuredContent: dados, isError: false });
       } catch (e: any) {
         return ok({ content: [{ type: 'text', text: e?.message || 'Falha ao consultar os dados.' }], isError: true });
