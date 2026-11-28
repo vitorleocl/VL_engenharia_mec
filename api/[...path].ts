@@ -486,9 +486,12 @@ export default async function handler(request: IncomingMessage, response: Server
       await salvarAppDados(request, response);
       return;
     }
-    const rotaMcp = caminho.match(/^\/api\/mcp\/([^/]+)\/?$/);
+    // A Vercel só entrega a esta função caminhos de um segmento (/api/xxx), então a chave
+    // chega como ?chave= (direto ou pela reescrita de /api/mcp/<chave> no vercel.json).
+    const rotaMcp = caminho.match(/^\/api\/mcp(?:\/([^/]+))?\/?$/);
     if (rotaMcp) {
-      await conectorMcp(request, response, decodeURIComponent(rotaMcp[1]), metodo);
+      const chave = rotaMcp[1] ? decodeURIComponent(rotaMcp[1]) : String(url.searchParams.get('chave') || '');
+      await conectorMcp(request, response, chave, metodo);
       return;
     }
     if (caminho === '/api/proxy-image' && metodo === 'GET') {

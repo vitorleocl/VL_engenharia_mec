@@ -6,6 +6,10 @@
   },
   "rewrites": [
     {
+      "source": "/api/mcp/:chave",
+      "destination": "/api/mcp?chave=:chave"
+    },
+    {
       "source": "/admin/:path*",
       "destination": "/"
     }

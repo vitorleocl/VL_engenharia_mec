@@ -27,7 +27,8 @@ Nada é gravado. Imagens embutidas são retiradas das respostas.
    - Opcionais: `FIREBASE_PROJECT_ID` e `FIRESTORE_DATABASE_ID`, se mudarem.
    Depois faça um novo deploy para as variáveis valerem.
 3. **Conector no claude.ai.** Configurações → Conectores → Adicionar conector personalizado.
-   Nome: `VL Engenharia Dados`. URL: o domínio do site seguido de `/api/mcp/` e o `VL_MCP_TOKEN`.
+   Nome: `VL Engenharia Dados`. URL: o domínio do site seguido de `/api/mcp?chave=` e o `VL_MCP_TOKEN`. Autenticação: **Sem login**.
+   (O formato `/api/mcp/<chave>` também funciona, pela reescrita no `vercel.json`.)
 
 Quem tiver a URL completa lê os dados, então trate a URL como senha. Para revogar, troque o
 `VL_MCP_TOKEN` na Vercel e atualize a URL do conector.
