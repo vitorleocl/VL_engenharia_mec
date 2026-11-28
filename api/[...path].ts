@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 /**
  * Handler da API usado pela Vercel.
@@ -196,6 +197,277 @@ async function proxyImagem(req: IncomingMessage, res: ServerResponse, url: URL):
   }
 }
 
+// ======================================================================
+// Conector do Claude (MCP) — só leitura de clientes, ativos, laudos e
+// checklists do Firestore, para o Agent IA VL e o Claude consultarem.
+//
+// Endereço: /api/mcp/<VL_MCP_TOKEN>
+// Variáveis na Vercel:
+//   VL_MCP_TOKEN              chave longa e aleatória (mín. 32 caracteres)
+//   FIREBASE_SERVICE_ACCOUNT  JSON da conta de serviço (texto ou base64)
+//   FIREBASE_PROJECT_ID / FIRESTORE_DATABASE_ID (opcionais)
+// Sem dependências: assina o JWT com node:crypto e usa a API REST do Firestore.
+// ======================================================================
+
+const MCP_PROJETO_PADRAO = 'vl-engenharia-55105';
+const MCP_BANCO_PADRAO = 'ai-studio-vlengenharia-d49d141e-9a79-4062-9b93-1502675c2f71';
+const MCP_VERSOES = ['2025-06-18', '2025-03-26', '2024-11-05'];
+let mcpToken: { valor: string; expira: number } | null = null;
+const mcpCache = new Map<string, { em: number; docs: any[] }>();
+
+function mcpContaServico(): { client_email: string; private_key: string; project_id?: string } {
+  const bruto = String(process.env.FIREBASE_SERVICE_ACCOUNT || '').trim();
+  if (!bruto) throw new Error('FIREBASE_SERVICE_ACCOUNT não configurada na Vercel.');
+  const texto = bruto.startsWith('{') ? bruto : Buffer.from(bruto, 'base64').toString('utf-8');
+  const conta = JSON.parse(texto);
+  if (!conta.client_email || !conta.private_key) throw new Error('FIREBASE_SERVICE_ACCOUNT incompleta.');
+  conta.private_key = String(conta.private_key).replace(/\\n/g, '\n');
+  return conta;
+}
+
+async function mcpAcesso(): Promise<string> {
+  if (mcpToken && mcpToken.expira > Date.now() + 60_000) return mcpToken.valor;
+  const conta = mcpContaServico();
+  const agora = Math.floor(Date.now() / 1000);
+  const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const corpo = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({
+    iss: conta.client_email, scope: 'https://www.googleapis.com/auth/datastore',
+    aud: 'https://oauth2.googleapis.com/token', iat: agora, exp: agora + 3600,
+  })}`;
+  const assinatura = crypto.createSign('RSA-SHA256').update(corpo).sign(conta.private_key, 'base64url');
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: `${corpo}.${assinatura}` }),
+  });
+  const j: any = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error('Não foi possível autenticar no Google com a conta de serviço.');
+  mcpToken = { valor: j.access_token, expira: Date.now() + (Number(j.expires_in) || 3600) * 1000 };
+  return mcpToken.valor;
+}
+
+function mcpValor(v: any): any {
+  if (!v || typeof v !== 'object') return null;
+  if ('stringValue' in v) return v.stringValue;
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('doubleValue' in v) return Number(v.doubleValue);
+  if ('booleanValue' in v) return v.booleanValue;
+  if ('timestampValue' in v) return v.timestampValue;
+  if ('nullValue' in v) return null;
+  if ('mapValue' in v) return mcpCampos(v.mapValue?.fields || {});
+  if ('arrayValue' in v) return (v.arrayValue?.values || []).map(mcpValor);
+  if ('referenceValue' in v) return v.referenceValue;
+  if ('geoPointValue' in v) return v.geoPointValue;
+  return null;
+}
+function mcpCampos(campos: Record<string, any>): Record<string, any> {
+  const out: Record<string, any> = {};
+  for (const [k, v] of Object.entries(campos || {})) out[k] = mcpValor(v);
+  return out;
+}
+
+async function mcpColecao(nome: string): Promise<any[]> {
+  const c = mcpCache.get(nome);
+  if (c && Date.now() - c.em < 60_000) return c.docs;
+  const projeto = process.env.FIREBASE_PROJECT_ID || MCP_PROJETO_PADRAO;
+  const banco = process.env.FIRESTORE_DATABASE_ID || MCP_BANCO_PADRAO;
+  const token = await mcpAcesso();
+  const docs: any[] = [];
+  let pagina = '';
+  for (let i = 0; i < 20; i++) {
+    const u = new URL(`https://firestore.googleapis.com/v1/projects/${projeto}/databases/${encodeURIComponent(banco)}/documents/${nome}`);
+    u.searchParams.set('pageSize', '300');
+    if (pagina) u.searchParams.set('pageToken', pagina);
+    const r = await fetch(u, { headers: { Authorization: `Bearer ${token}` } });
+    const j: any = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`Firestore respondeu ${r.status} ao ler ${nome}.`);
+    for (const d of j.documents || []) docs.push({ id: String(d.name).split('/').pop(), ...mcpCampos(d.fields || {}) });
+    pagina = j.nextPageToken || '';
+    if (!pagina) break;
+  }
+  mcpCache.set(nome, { em: Date.now(), docs });
+  return docs;
+}
+
+/** Tira imagens embutidas e textos enormes da resposta. */
+function mcpLimpo(v: any, prof = 0): any {
+  if (typeof v === 'string') {
+    if (v.startsWith('data:')) return '[arquivo embutido]';
+    return v.length > 4000 ? v.slice(0, 4000) + '…' : v;
+  }
+  if (Array.isArray(v)) return v.slice(0, 300).map((x) => mcpLimpo(x, prof + 1));
+  if (v && typeof v === 'object' && prof < 8) {
+    const o: Record<string, any> = {};
+    for (const [k, x] of Object.entries(v)) o[k] = mcpLimpo(x, prof + 1);
+    return o;
+  }
+  return v;
+}
+const mcpNorm = (s: any) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const mcpTem = (termo: string, ...campos: any[]) => !termo || campos.some((c) => mcpNorm(c).includes(mcpNorm(termo)));
+const mcpLim = (n: any, padrao = 20) => Math.min(100, Math.max(1, Number(n) || padrao));
+const semHtmlMcp = (h?: string) => String(h || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+
+function mcpResumoCliente(c: any) {
+  const e = c.endereco || {};
+  const ct = (c.contatos || [])[0] || {};
+  return {
+    id: c.id, razaoSocial: c.razaoSocial, nomeFantasia: c.nomeFantasia, cpfCnpj: c.cpfCnpj || c.cnpj,
+    cidade: e.cidade, estado: e.estado,
+    endereco: [e.logradouro, e.numero, e.complemento, e.bairro, e.cidade && `${e.cidade}/${e.estado || ''}`, e.cep].filter(Boolean).join(', '),
+    contato: ct.nome ? { nome: ct.nome, cargo: ct.cargo, telefone: ct.telefone, email: ct.email } : undefined,
+  };
+}
+function mcpResumoAtivo(a: any) {
+  return {
+    id: a.id, clienteId: a.clienteId, clienteNome: a.clienteNome, tipo: a.tipo, subcategoria: a.subcategoria,
+    identificacao: a.identificacao, fabricante: a.fabricante || a.marca, modelo: a.modelo, numeroSerie: a.numeroSerie || a.chassi,
+    placa: a.placa, ano: a.ano || a.anoFabricacao, capacidade: a.capacidade, localizacao: a.localizacao,
+  };
+}
+function mcpResumoLaudo(l: any) {
+  return { id: l.id, numero: l.numero, tipo: l.tipo, status: l.status, dataInspecao: l.dataInspecao, clienteId: l.clienteId, clienteNome: l.clienteNome, ativoId: l.ativoId, ativoIdentificacao: l.ativoIdentificacao, parecer: l.parecer, atualizadoEm: l.atualizadoEm };
+}
+
+const MCP_FERRAMENTAS = [
+  { name: 'buscar_clientes', description: 'Busca clientes da VL Engenharia por nome, fantasia, CNPJ/CPF ou cidade. Sem termo, lista os mais recentes.',
+    inputSchema: { type: 'object', properties: { termo: { type: 'string' }, limite: { type: 'integer', minimum: 1, maximum: 100 } } } },
+  { name: 'obter_cliente', description: 'Ficha completa de um cliente (endereço e contatos) com a lista dos ativos dele.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'buscar_ativos', description: 'Busca ativos (máquinas, veículos, vasos, equipamentos) por cliente e/ou termo: identificação, placa, fabricante, modelo, série.',
+    inputSchema: { type: 'object', properties: { clienteId: { type: 'string' }, termo: { type: 'string' }, limite: { type: 'integer', minimum: 1, maximum: 100 } } } },
+  { name: 'buscar_laudos', description: 'Lista laudos por cliente, ativo ou termo (número, tipo).',
+    inputSchema: { type: 'object', properties: { clienteId: { type: 'string' }, ativoId: { type: 'string' }, termo: { type: 'string' }, limite: { type: 'integer', minimum: 1, maximum: 100 } } } },
+  { name: 'obter_laudo', description: 'Dados de um laudo no formato do Agent IA VL (vl-laudo-pacote): cliente, ativo, vistoria, checklist, não conformidades, dados de emissão e seções. Sem fotos.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+  { name: 'buscar_checklists', description: 'Lista checklists de campo por cliente, ativo ou termo.',
+    inputSchema: { type: 'object', properties: { clienteId: { type: 'string' }, ativoId: { type: 'string' }, termo: { type: 'string' }, limite: { type: 'integer', minimum: 1, maximum: 100 } } } },
+  { name: 'obter_checklist', description: 'Itens de um checklist de campo com status, observações, valores medidos e criticidade. Sem fotos.',
+    inputSchema: { type: 'object', properties: { id: { type: 'string' } }, required: ['id'] } },
+];
+
+const recentes = (a: any, b: any) => String(b.atualizadoEm || b.criadoEm || '').localeCompare(String(a.atualizadoEm || a.criadoEm || ''));
+
+async function mcpExecutar(nome: string, a: Record<string, any>): Promise<unknown> {
+  switch (nome) {
+    case 'buscar_clientes': {
+      const cs = (await mcpColecao('clientes')).filter((c) => mcpTem(a.termo, c.razaoSocial, c.nomeFantasia, c.cpfCnpj, c.cnpj, c.endereco?.cidade));
+      return { encontrados: cs.length, clientes: cs.sort(recentes).slice(0, mcpLim(a.limite)).map(mcpResumoCliente) };
+    }
+    case 'obter_cliente': {
+      const c = (await mcpColecao('clientes')).find((x) => x.id === a.id);
+      if (!c) throw new Error('Cliente não encontrado.');
+      const ativos = (await mcpColecao('ativos')).filter((x) => x.clienteId === c.id).map(mcpResumoAtivo);
+      return { ...mcpResumoCliente(c), contatos: c.contatos || [], tipoPessoa: c.tipoPessoa, ativos };
+    }
+    case 'buscar_ativos': {
+      const as = (await mcpColecao('ativos')).filter((x) => (!a.clienteId || x.clienteId === a.clienteId)
+        && mcpTem(a.termo, x.identificacao, x.placa, x.fabricante, x.marca, x.modelo, x.numeroSerie, x.chassi, x.tipo, x.clienteNome));
+      return { encontrados: as.length, ativos: as.sort(recentes).slice(0, mcpLim(a.limite)).map(mcpResumoAtivo) };
+    }
+    case 'buscar_laudos': {
+      const ls = (await mcpColecao('laudos')).filter((x) => (!a.clienteId || x.clienteId === a.clienteId) && (!a.ativoId || x.ativoId === a.ativoId)
+        && mcpTem(a.termo, x.numero, x.tipo, x.clienteNome, x.ativoIdentificacao));
+      return { encontrados: ls.length, laudos: ls.sort(recentes).slice(0, mcpLim(a.limite)).map(mcpResumoLaudo) };
+    }
+    case 'obter_laudo': {
+      const l = (await mcpColecao('laudos')).find((x) => x.id === a.id);
+      if (!l) throw new Error('Laudo não encontrado.');
+      const c = (await mcpColecao('clientes')).find((x) => x.id === l.clienteId);
+      const at = (await mcpColecao('ativos')).find((x) => x.id === l.ativoId);
+      const rc = c ? mcpResumoCliente(c) : null;
+      const secoes: any[] = Array.isArray(l.secoes) ? l.secoes : [];
+      return {
+        formato: 'vl-laudo-pacote', versao: 2, origem: 'conector', laudoId: l.id, numero: l.numero, tipo: l.tipo,
+        normas: l.normasReferencia || '',
+        cliente: { nome: rc?.razaoSocial || l.clienteNome, cnpj: rc?.cpfCnpj || l.clienteCnpj, endereco: l.clienteEndereco || rc?.endereco,
+          contato: l.clienteContato || rc?.contato?.nome, telefone: l.clienteContatoTelefone || rc?.contato?.telefone, email: l.clienteContatoEmail || rc?.contato?.email },
+        ativo: { identificacao: at?.identificacao || l.ativoIdentificacao, fabricante: l.ativoFabricante || at?.fabricante, modelo: l.ativoModelo || at?.modelo,
+          serie: l.ativoNumeroSerie || at?.numeroSerie, capacidade: l.ativoCapacidade || at?.capacidade, ano: l.ativoAno || at?.ano },
+        vistoria: { data: l.dataInspecao, local: l.localVistoria, acompanhante: l.acompanhanteVistoria },
+        responsavel: { nome: l.responsavelNome, crea: l.responsavelCrea },
+        revisao: l.revisao, emitidoEm: l.emitidoEm, artNumero: l.artNumero, codigoVerificacao: l.codigoVerificacao,
+        parecer: l.parecer, justificativaParecer: l.justificativaParecer, metodo: l.metodo, premissasLimitacoes: l.premissasLimitacoes,
+        proximaInspecaoData: l.proximaInspecaoData, instrumentos: l.instrumentos || [],
+        checklist: secoes.flatMap((s) => (s.itens || []).map((i: any) => ({ item: i.requisito, status: i.status, obs: i.observacao, norma: i.normaRef, gravidade: i.gravidade }))),
+        naoConformidades: (l.naoConformidadesEstruturadas || []).map((n: any) => ({ id: n.id, titulo: n.titulo, descricao: n.descricao,
+          risco: n.classificacaoRisco || n.risco, acao: n.acaoRecomendada, prazo: n.prazoAdequacao || n.prazo, item: n.itemRef || n.item })),
+        secoes: secoes.filter((s) => !s.ocultaNoPdf).map((s) => ({ id: s.id, titulo: s.titulo, tipo: s.tipo, textoAtual: semHtmlMcp(s.conteudoHtml).slice(0, 1500) })),
+      };
+    }
+    case 'buscar_checklists': {
+      const cs = (await mcpColecao('checklistsCampo')).filter((x) => (!a.clienteId || x.clienteId === a.clienteId) && (!a.ativoId || x.ativoId === a.ativoId)
+        && mcpTem(a.termo, x.numero, x.tipoLaudoNome, x.clienteNome, x.ativoIdentificacao));
+      return { encontrados: cs.length, checklists: cs.sort(recentes).slice(0, mcpLim(a.limite)).map((x) => ({ id: x.id, numero: x.numero, tipo: x.tipoLaudoNome, status: x.status,
+        data: x.dataPreenchimento, clienteId: x.clienteId, clienteNome: x.clienteNome, ativoId: x.ativoId, ativoIdentificacao: x.ativoIdentificacao, laudoId: x.vinculadoALaudoId })) };
+    }
+    case 'obter_checklist': {
+      const x = (await mcpColecao('checklistsCampo')).find((c) => c.id === a.id);
+      if (!x) throw new Error('Checklist não encontrado.');
+      const itens = [...(x.itens || []), ...(x.itensExtras || [])].map((i: any) => ({
+        numero: i.numero || i.codigoItem, item: i.descricao || i.campo, status: i.status, valor: i.valor ?? i.valorResposta, unidade: i.unidade,
+        obs: i.observacao, criticidade: i.criticidade, norma: i.referenciaNormativa || i.criterioReferencia, acao: i.acaoRecomendada,
+        fotos: (i.fotos?.length || 0) + (i.fotosVinculadas?.length || 0) + (i.fotosUrls?.length || 0) + (i.fotoUrl ? 1 : 0),
+      }));
+      return { id: x.id, numero: x.numero, tipo: x.tipoLaudoNome, clienteId: x.clienteId, clienteNome: x.clienteNome, ativoId: x.ativoId, ativoIdentificacao: x.ativoIdentificacao,
+        data: x.dataPreenchimento, responsavel: x.responsavelNome, conclusao: x.conclusaoAutomatica, itens };
+    }
+    default:
+      throw Object.assign(new Error(`Ferramenta desconhecida: ${nome}`), { codigo: -32602 });
+  }
+}
+
+function mcpChaveValida(token: string): boolean {
+  const esperado = String(process.env.VL_MCP_TOKEN || '');
+  if (esperado.length < 32) return false;
+  const a = Buffer.from(token), b = Buffer.from(esperado);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+async function mcpResponder(msg: any): Promise<any | null> {
+  const id = msg?.id;
+  const ok = (result: unknown) => ({ jsonrpc: '2.0', id, result });
+  const erro = (code: number, message: string) => ({ jsonrpc: '2.0', id: id ?? null, error: { code, message } });
+  if (!msg || msg.jsonrpc !== '2.0' || typeof msg.method !== 'string') return erro(-32600, 'Requisição inválida.');
+  if (id === undefined || id === null) return null; // notificação
+  switch (msg.method) {
+    case 'initialize': {
+      const pedida = msg.params?.protocolVersion;
+      return ok({
+        protocolVersion: MCP_VERSOES.includes(pedida) ? pedida : MCP_VERSOES[0],
+        capabilities: { tools: { listChanged: false } },
+        serverInfo: { name: 'vl-engenharia-dados', version: '1.0.0' },
+        instructions: 'Dados da VL Engenharia Mecânica (só leitura): clientes, ativos, laudos e checklists de campo. Busque o cliente, depois os ativos dele; use obter_laudo para o pacote completo do laudo.',
+      });
+    }
+    case 'ping': return ok({});
+    case 'tools/list': return ok({ tools: MCP_FERRAMENTAS });
+    case 'tools/call': {
+      const nome = String(msg.params?.name || '');
+      if (!MCP_FERRAMENTAS.some((f) => f.name === nome)) return erro(-32602, `Ferramenta desconhecida: ${nome}`);
+      try {
+        const dados = mcpLimpo(await mcpExecutar(nome, msg.params?.arguments || {}));
+        return ok({ content: [{ type: 'text', text: JSON.stringify(dados) }], structuredContent: dados, isError: false });
+      } catch (e: any) {
+        return ok({ content: [{ type: 'text', text: e?.message || 'Falha ao consultar os dados.' }], isError: true });
+      }
+    }
+    default: return erro(-32601, `Método não suportado: ${msg.method}`);
+  }
+}
+
+async function conectorMcp(req: IncomingMessage, res: ServerResponse, token: string, metodo: string): Promise<void> {
+  if (!mcpChaveValida(token)) { responder(res, 404, { error: 'Rota não encontrada.' }); return; }
+  if (metodo === 'GET' || metodo === 'DELETE') { res.statusCode = 405; res.setHeader('Allow', 'POST'); res.end(); return; }
+  if (metodo !== 'POST') { responder(res, 405, { error: 'Use POST.' }); return; }
+  const corpo: any = await lerCorpo(req);
+  const lote = Array.isArray(corpo) ? corpo : [corpo];
+  const respostas = (await Promise.all(lote.map(mcpResponder))).filter(Boolean);
+  if (!respostas.length) { res.statusCode = 202; res.end(); return; }
+  res.setHeader('Cache-Control', 'no-store');
+  responder(res, 200, Array.isArray(corpo) ? respostas : respostas[0]);
+}
+
 export default async function handler(request: IncomingMessage, response: ServerResponse): Promise<void> {
   const url = new URL(String(request.url || '/'), 'http://localhost');
   const caminho = url.pathname;
@@ -212,6 +484,11 @@ export default async function handler(request: IncomingMessage, response: Server
     }
     if (caminho === '/api/app-data' && metodo === 'POST') {
       await salvarAppDados(request, response);
+      return;
+    }
+    const rotaMcp = caminho.match(/^\/api\/mcp\/([^/]+)\/?$/);
+    if (rotaMcp) {
+      await conectorMcp(request, response, decodeURIComponent(rotaMcp[1]), metodo);
       return;
     }
     if (caminho === '/api/proxy-image' && metodo === 'GET') {
