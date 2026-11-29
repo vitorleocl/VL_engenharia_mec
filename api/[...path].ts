@@ -310,7 +310,20 @@ async function mcpServicos(): Promise<{ origem: string; servicos: any[] }> {
   if (Array.isArray(d?.servicos) && d.servicos.length) return { origem: 'site', servicos: d.servicos };
   return { origem: 'padrao', servicos: SERVICOS_BASE };
 }
-/** Fotos de um item de checklist, sem repetir a mesma URL. */
+/** Chave do arquivo da foto: o mesmo arquivo do Storage aparece com tokens e formatos de URL diferentes. */
+function mcpChaveFoto(url: string): string {
+  if (url.startsWith('data:')) return url.length + ':' + url.slice(-200);
+  try {
+    const u = new URL(url);
+    const o = u.pathname.match(/\/o\/([^/]+)$/);
+    if (o) return decodeURIComponent(o[1]);
+    if (/storage\.googleapis\.com$/i.test(u.hostname)) return decodeURIComponent(u.pathname.replace(/^\/[^/]+\//, ''));
+    return u.origin + u.pathname;
+  } catch {
+    return url;
+  }
+}
+/** Fotos de um item de checklist, sem repetir o mesmo arquivo (o site grava a foto em mais de um campo). */
 function mcpFotosItem(i: any): { url: string; legenda?: string }[] {
   const vistas = new Set<string>();
   const todas = [
@@ -319,7 +332,13 @@ function mcpFotosItem(i: any): { url: string; legenda?: string }[] {
     ...(i.fotosUrls || []).map((url: any) => ({ url })),
     ...(i.fotoUrl ? [{ url: i.fotoUrl }] : []),
   ];
-  return todas.filter((f) => typeof f.url === 'string' && f.url && !vistas.has(f.url) && vistas.add(f.url));
+  return todas.filter((f) => {
+    if (typeof f.url !== 'string' || !f.url) return false;
+    const k = mcpChaveFoto(f.url);
+    if (vistas.has(k)) return false;
+    vistas.add(k);
+    return true;
+  });
 }
 function mcpFotosChecklist(x: any) {
   return [...(x.itens || []), ...(x.itensExtras || [])].flatMap((i: any) => mcpFotosItem(i).map((f) => ({
