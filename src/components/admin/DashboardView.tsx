@@ -311,7 +311,7 @@ export const DashboardView: React.FC = () => {
           {laudos.length === 0 ? (
             <div className="py-10 text-center space-y-3">
               <p className="text-[var(--adm-mut,#a9b8cf)] text-[0.92rem]">
-                Nenhum laudo cadastrado ainda. Crie o primeiro laudo a partir de um checklist concluído ou modelo pré-pronto.
+                Nenhum laudo cadastrado ainda. Crie o primeiro laudo a partir de um checklist concluído.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2.5">
                 <Link
