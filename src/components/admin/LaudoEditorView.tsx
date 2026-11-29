@@ -51,7 +51,6 @@ import { converterPdfParaImagem } from '../../lib/pdfToImage';
 import { redimensionarImagemArquivo } from '../../lib/imageUtils';
 import { VerificacaoEmissaoModal } from './VerificacaoEmissaoModal';
 import { LaudoDocSheets } from './LaudoDocSheets';
-import { montarPacoteAgenteBase, montarArquivoAgenteCompleto } from '../../lib/pacoteAgenteCompleto';
 
 const PRESET_SECTIONS = [
   { 
@@ -138,10 +137,6 @@ export const LaudoEditorView: React.FC = () => {
   const [modalImportarChecklistAberto, setModalImportarChecklistAberto] = useState(false);
   const [modalAssociarOrcamentoAberto, setModalAssociarOrcamentoAberto] = useState(false);
   const [modalVerificacaoAberto, setModalVerificacaoAberto] = useState(false);
-  const [modalAgenteAberto, setModalAgenteAberto] = useState(false);
-  const [textoAgente, setTextoAgente] = useState('');
-  const [msgAgente, setMsgAgente] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null);
-  const [gerandoArquivoAgente, setGerandoArquivoAgente] = useState(false);
   const [modalConverterLayoutAberto, setModalConverterLayoutAberto] = useState(false);
   const [modoExibicao, setModoExibicao] = useState<'editor' | 'folhas'>('editor');
   const [abaEstruturada, setAbaEstruturada] = useState<'geral' | 'parecer' | 'ncs' | 'normas_instrumentos'>('geral');
@@ -503,80 +498,6 @@ export const LaudoEditorView: React.FC = () => {
     if (!novaNotaRevisao.trim()) return;
     executarSalvar(laudoState, novaNotaRevisao.trim());
     setNovaNotaRevisao('');
-  };
-
-  // ===== Ponte com o Agent IA VL (fora do site): pacote de dados -> texto pronto =====
-  const opcoesPacoteAgente = () => {
-    const tipoDef = categoriasLaudo
-      .find(c => c.id === laudoState.categoriaId)?.subcategorias.find(sb => sb.id === laudoState.subcategoriaId)?.tipos.find(t => t.id === laudoState.tipoLaudoId);
-    return {
-      laudo: laudoState,
-      tipoNome: taxonomyDetails.tipoNome,
-      catNome: taxonomyDetails.catNome,
-      subNome: taxonomyDetails.subNome,
-      normas: laudoState.normasReferencia || tipoDef?.normasRef || '',
-      cliente,
-      ativo,
-      checklistOrigem: laudoState.checklistCampoOrigemId ? (checklistsCampo || []).find(c => c.id === laudoState.checklistCampoOrigemId) || null : null,
-      camposDoTipo: (tipoDef?.checklistInicial || []).map((c: any) => typeof c === 'string' ? { campo: c } : { campo: c.campo, tipoResposta: c.tipoResposta, unidade: c.unidade, criterio: c.criterioReferencia }),
-    };
-  };
-  const montarPacoteAgente = () => montarPacoteAgenteBase(opcoesPacoteAgente()).pacote;
-
-  const baixarArquivoAgente = async () => {
-    setGerandoArquivoAgente(true);
-    setMsgAgente({ tipo: 'ok', texto: 'Preparando o arquivo com as fotos...' });
-    try {
-      const r = await montarArquivoAgenteCompleto(opcoesPacoteAgente(), (feito, total) => {
-        if (total) setMsgAgente({ tipo: 'ok', texto: `Preparando as fotos (${feito} de ${total})...` });
-      });
-      const url = URL.createObjectURL(new Blob([r.json], { type: 'application/json' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Laudo_${(laudoState.numero || laudoState.id).replace(/[^\w.-]+/g, '_')}_agente.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
-      const partes = [`${r.fotosIncluidas} foto(s)`];
-      if (r.fotosFalharam) partes.push(`${r.fotosFalharam} foto(s) não puderam ser baixadas`);
-      partes.push(r.artIncluida ? 'ART incluída' : 'sem ART anexada');
-      setMsgAgente({ tipo: 'ok', texto: `Arquivo baixado (${partes.join(', ')}). No Agent IA VL, vá em Laudos e use "Importar arquivo do site".` });
-    } catch (e: any) {
-      setMsgAgente({ tipo: 'erro', texto: e?.message || 'Não foi possível montar o arquivo.' });
-    } finally {
-      setGerandoArquivoAgente(false);
-    }
-  };
-
-  const copiarPacoteAgente = async () => {
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(montarPacoteAgente(), null, 2));
-      setMsgAgente({ tipo: 'ok', texto: 'Dados copiados. Abra o Agent IA VL, vá em Laudos e cole lá.' });
-    } catch {
-      setMsgAgente({ tipo: 'erro', texto: 'O navegador bloqueou a cópia. Permita o acesso à área de transferência e tente de novo.' });
-    }
-  };
-
-  const aplicarRespostaAgente = () => {
-    try {
-      const r = JSON.parse(textoAgente.trim());
-      if (r?.formato !== 'vl-laudo-resposta' || !Array.isArray(r.secoes)) throw new Error('Este texto não é uma resposta do Agent IA VL.');
-      if (r.laudoId && r.laudoId !== laudoState.id) throw new Error('Esta resposta é de outro laudo. Copie o pacote deste laudo e gere de novo.');
-      const mapa = new Map<string, string>(r.secoes.filter((x: any) => x?.id && typeof x.conteudoHtml === 'string').map((x: any) => [x.id, x.conteudoHtml]));
-      if (!mapa.size) throw new Error('A resposta não tem nenhuma seção.');
-      let aplicadas = 0;
-      const novas = laudoState.secoes.map(sc => {
-        if (!mapa.has(sc.id)) return sc;
-        aplicadas += 1;
-        return { ...sc, conteudoHtml: mapa.get(sc.id) as string };
-      });
-      agendarAutoSave({ ...laudoState, secoes: novas });
-      setMsgAgente({ tipo: 'ok', texto: `${aplicadas} seção(ões) atualizada(s). Revise o texto e procure por [VERIFICAR antes de assinar.` });
-      setTextoAgente('');
-    } catch (e: any) {
-      setMsgAgente({ tipo: 'erro', texto: e?.message || 'Não foi possível ler a resposta.' });
-    }
   };
 
   // Calcular parecer pericial automaticamente a partir das Não Conformidades (NC)
@@ -1151,14 +1072,6 @@ export const LaudoEditorView: React.FC = () => {
                         >
                           <ClipboardCheck className="w-3.5 h-3.5 text-[#1565D8]" />
                           <span>Importar checklist de campo</span>
-                        </button>
-
-                        <button
-                          onClick={() => { setMenuAcoesAberto(false); setMsgAgente(null); setModalAgenteAberto(true); }}
-                          className="w-full px-3 py-2 flex items-center gap-2 text-left text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-                        >
-                          <FileText className="w-3.5 h-3.5 text-[#1565D8]" />
-                          <span>Trocar dados com o Agent IA VL</span>
                         </button>
 
                         <button
@@ -2726,35 +2639,6 @@ export const LaudoEditorView: React.FC = () => {
               </div>
             </div>
 
-          </div>
-        </div>
-      )}
-
-      {modalAgenteAberto && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 p-5 space-y-3 shadow-xl">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-black text-slate-900 dark:text-white">Trocar dados com o Agent IA VL</h3>
-              <button onClick={() => setModalAgenteAberto(false)} className="text-slate-400 p-1 cursor-pointer"><X className="w-5 h-5" /></button>
-            </div>
-            <div className="space-y-1.5">
-              <p className="text-xs font-bold text-slate-700 dark:text-slate-300">1. Enviar os dados deste laudo</p>
-              <p className="text-xs text-slate-600 dark:text-slate-400">O arquivo completo leva cliente, ativo, checklist, não conformidades, dados de emissão, as fotos de cada item e a ART. Importe no Agent IA VL, na tela Laudos. A cópia leva só o texto.</p>
-              <div className="flex flex-wrap gap-2">
-                <button onClick={baixarArquivoAgente} disabled={gerandoArquivoAgente} className="px-3 py-2 rounded-xl bg-[#1565D8] hover:bg-blue-600 text-white text-xs font-bold disabled:opacity-60 cursor-pointer inline-flex items-center gap-1.5">
-                  {gerandoArquivoAgente ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-                  Baixar arquivo completo
-                </button>
-                <button onClick={copiarPacoteAgente} className="px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer">Copiar só o texto</button>
-              </div>
-            </div>
-            <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-700">
-              <p className="text-xs font-bold text-slate-700 dark:text-slate-300">2. Receber o texto pronto</p>
-              <textarea rows={6} value={textoAgente} onChange={(e) => setTextoAgente(e.target.value)} placeholder="Cole aqui a resposta copiada do Agent IA VL"
-                className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono" />
-              <button onClick={aplicarRespostaAgente} disabled={!textoAgente.trim()} className="px-3 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold disabled:opacity-50 cursor-pointer">Aplicar nas seções do laudo</button>
-            </div>
-            {msgAgente && <p className={`text-xs ${msgAgente.tipo === 'ok' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-600'}`}>{msgAgente.texto}</p>}
           </div>
         </div>
       )}
