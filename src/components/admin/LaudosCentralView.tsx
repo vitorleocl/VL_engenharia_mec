@@ -1,7 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { 
-  FileText, 
   Plus, 
   Search, 
   FileCheck2, 
@@ -13,7 +12,6 @@ import {
   Download,
   Share2,
   Trash2,
-  Sparkles,
   FileUp,
   Globe
 } from 'lucide-react';
@@ -86,7 +84,6 @@ export const LaudosCentralView: React.FC = () => {
   const [toastMensagem, setToastMensagem] = useState<string | null>(null);
 
   // Template & Form State for Novo Laudo
-  const [modoPreenchimento, setModoPreenchimento] = useState<'pre_preenchido' | 'em_branco'>('pre_preenchido');
   const [categoriaIndex, setCategoriaIndex] = useState(0);
   const [subtipoIndex, setSubtipoIndex] = useState(0);
   const [novoClienteId, setNovoClienteId] = useState(clientes[0]?.id || '');
@@ -317,54 +314,12 @@ export const LaudosCentralView: React.FC = () => {
 
     const clienteSelecionado = clienteSel;
 
-    const ehPrePreenchido = modoPreenchimento === 'pre_preenchido';
-
-    // Gerar seções técnicas a partir do modelo pré-pronto
-    const secoesModelo = ehPrePreenchido && activeSubtipo.secoesSugeridas
-      ? activeSubtipo.secoesSugeridas.map((titulo, idx) => ({
-          id: `sec-${idx + 1}`,
-          titulo: titulo,
-          ordem: idx + 1,
-          conteudoHtml: `<p class="leading-relaxed">Verificação técnica pericial realizada em estrita conformidade com as diretrizes da norma <strong>${activeSubtipo.normaRef}</strong>. Inspeção efetuada no ativo <strong>${equip}</strong> para o cliente <strong>${clienteSelecionado.razaoSocial || clienteSelecionado.nomeFantasia}</strong>, atestando conformidade estrutural, operacional e atendimento pleno aos requisitos regulamentares aplicáveis.</p>`,
-          itens: [],
-          fotos: []
-        }))
-      : [
-          {
-            id: 'sec-1',
-            titulo: '1. Identificação do Ativo e Escopo da Vistoria',
-            ordem: 1,
-            conteudoHtml: '',
-            itens: [],
-            fotos: []
-          },
-          {
-            id: 'sec-2',
-            titulo: '2. Avaliação de Conformidade e Normas Aplicáveis',
-            ordem: 2,
-            conteudoHtml: '',
-            itens: [],
-            fotos: []
-          }
-        ];
-
-    // Gerar checklist a partir do modelo pré-pronto
-    const checklistModelo = ehPrePreenchido && activeSubtipo.checklistDetalhado?.length
-      ? activeSubtipo.checklistDetalhado.map((item, idx) => ({
-          id: `ck-${idx + 1}`,
-          descricao: `${item.numero} · ${item.item}`,
-          criterioConformidade: item.criterio,
-          status: 'conforme' as const,
-          observacao: 'Conforme requisitos técnicos verificados in loco e ensaios operacionais de campo.'
-        }))
-      : ehPrePreenchido && activeSubtipo.checklistSugerido
-      ? activeSubtipo.checklistSugerido.map((itemDesc, idx) => ({
-          id: `ck-${idx + 1}`,
-          descricao: itemDesc,
-          status: 'conforme' as const,
-          observacao: 'Conforme requisitos técnicos verificados in loco e ensaios operacionais de campo.'
-        }))
-      : [];
+    // Laudo sempre nasce em branco: o conteúdo técnico é gerado fora do site, no Agent IA VL.
+    const secoesModelo = [
+      { id: 'sec-1', titulo: '1. Identificação do Ativo e Escopo da Vistoria', ordem: 1, conteudoHtml: '', itens: [], fotos: [] },
+      { id: 'sec-2', titulo: '2. Avaliação de Conformidade e Normas Aplicáveis', ordem: 2, conteudoHtml: '', itens: [], fotos: [] },
+    ];
+    const checklistModelo: never[] = [];
 
     const primContato = clienteSel?.contatos?.[0];
     const endStr = clienteSel?.endereco?.cidade
@@ -392,15 +347,15 @@ export const LaudosCentralView: React.FC = () => {
       resumoExecutivo: `Laudo técnico de ${activeSubtipo.nome} referente ao equipamento ${equip}. Normas de referência: ${activeSubtipo.normaRef}. Escopo: ${activeSubtipo.detalhe}`,
       apresentacao: `O presente laudo técnico pericial tem por escopo inspecionar, avaliar e homologar as condições mecânicas, estruturais e de segurança operacional de ${equip}, em estrita conformidade com as diretrizes de ${activeSubtipo.normaRef}.`,
       metodologia: `A metodologia adotada contemplou inspeção visual minuciosa, análise dimensional e estrutural, conferência de componentes críticos e apreciação de risco em conformidade com os preceitos da ABNT e normas do Ministério do Trabalho.`,
-      conclusao: `Com base nas verificações técnicas realizadas, conclui-se que o equipamento/ativo analisado atende aos padrões de segurança e operacionalidade preconizados pela norma ${activeSubtipo.normaRef}, estando apto para operação regular sob acompanhamento das rotinas de manutenção.`,
+      conclusao: '',
       secoes: secoesModelo,
       checklist: checklistModelo,
-      modoCriacao: ehPrePreenchido ? 'sugestao_ia' : 'em_branco'
+      modoCriacao: 'em_branco'
     });
 
     setModalNovoAberto(false);
     setSearchParams({});
-    showToast(ehPrePreenchido ? 'Laudo criado a partir do modelo pré-pronto com sucesso!' : 'Rascunho de laudo criado com sucesso!');
+    showToast('Rascunho de laudo criado com sucesso!');
     navigate(`/admin/laudos/${novoId}`);
   };
 
@@ -425,7 +380,7 @@ export const LaudosCentralView: React.FC = () => {
             Central de Laudos
           </h1>
           <p className="text-[var(--muted)] text-[15px] sm:text-[16px] mt-0.5">
-            {laudos.length} documentos emitidos · Modelos pré-prontos de {servicosCatalogo.length} especialidades.
+            {laudos.length} documentos emitidos.
           </p>
         </div>
 
@@ -444,18 +399,6 @@ export const LaudosCentralView: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              setModoPreenchimento('pre_preenchido');
-              setModalNovoAberto(true);
-            }}
-            className="btn-tech pri text-[14.5px] px-4 py-2"
-          >
-            <Sparkles className="w-4 h-4 mr-1.5" />
-            <span>Usar modelo pré-pronto</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setModoPreenchimento('em_branco');
               setModalNovoAberto(true);
             }}
             className="btn-tech text-[14.5px] px-3.5 py-2"
@@ -732,7 +675,7 @@ export const LaudosCentralView: React.FC = () => {
               <div>
                 <h2 className="text-[18px] font-bold">Novo laudo</h2>
                 <p className="text-[var(--muted)] text-[12.5px] mt-0.5">
-                  Escolha o serviço, o cliente e o ativo periciado. O conteúdo técnico é montado no editor.
+                  Escolha o serviço, o cliente e o ativo periciado. O texto técnico do laudo é gerado no Agent IA VL.
                 </p>
               </div>
               <button
@@ -748,34 +691,6 @@ export const LaudosCentralView: React.FC = () => {
             </div>
 
             <div className="px-6 py-5 space-y-4 overflow-y-auto">
-
-            {/* Mode Switcher: Pré-Pronto vs Em branco */}
-            <div className="flex items-center gap-1 p-1 bg-[var(--paper)] rounded-lg border border-[var(--line)]">
-              <button
-                type="button"
-                onClick={() => setModoPreenchimento('pre_preenchido')}
-                className={`flex-1 py-1.5 px-3 rounded-md text-[12.5px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  modoPreenchimento === 'pre_preenchido'
-                    ? 'bg-[var(--blue)] text-[var(--onblue)]'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                <Sparkles className="w-4 h-4" />
-                <span>Modelo pré-pronto</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setModoPreenchimento('em_branco')}
-                className={`flex-1 py-1.5 px-3 rounded-md text-[12.5px] font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  modoPreenchimento === 'em_branco'
-                    ? 'bg-[var(--blue)] text-[var(--onblue)]'
-                    : 'text-[var(--muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                <FileText className="w-4 h-4" />
-                <span>Em branco</span>
-              </button>
-            </div>
 
                 {/* 1. Especialidade (7 core services) */}
                 <label className="block text-[12px] font-semibold">
@@ -797,7 +712,7 @@ export const LaudosCentralView: React.FC = () => {
                   </select>
                 </label>
 
-                {/* 2. Subtipo / Modelo Pré-Pronto */}
+                {/* 2. Subtipo técnico */}
                 <label className="block text-[12px] font-semibold">
                   <span className="mb-1 block">Modelo de laudo / subtipo técnico</span>
                   <select
@@ -822,22 +737,10 @@ export const LaudosCentralView: React.FC = () => {
                     <div className="p-3.5 rounded-lg border border-[var(--blue)]/30 bg-[var(--blue)]/5 space-y-1.5 text-xs sm:text-sm">
                       <div className="flex items-center justify-between font-semibold text-[var(--blue)]">
                         <span>Norma: {activeSub.normaRef}</span>
-                        {modoPreenchimento === 'pre_preenchido' && (
-                          <span className="text-[11px] bg-[var(--blue)] text-[var(--onblue)] px-2 py-0.5 rounded-full font-bold">
-                            Checklist e seções prontas
-                          </span>
-                        )}
                       </div>
                       <p className="text-[var(--muted)] text-[12.5px] leading-relaxed">
                         {activeSub.detalhe}
                       </p>
-                      {modoPreenchimento === 'pre_preenchido' && (
-                        <div className="pt-2 border-t border-[var(--blue)]/20 flex flex-wrap gap-3 text-xs text-[var(--muted)]">
-                          <span>✓ {activeSub.checklistSugerido?.length || 5} itens de checklist</span>
-                          <span>✓ {activeSub.secoesSugeridas?.length || 4} seções técnicas</span>
-                          <span>✓ Metodologia oficial</span>
-                        </div>
-                      )}
                     </div>
                   );
                 })()}
