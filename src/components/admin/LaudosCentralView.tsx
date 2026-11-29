@@ -20,6 +20,7 @@ import { useAuth } from '../../context/AuthContext';
 import { LaudoPdfExportModal } from './LaudoPdfExportModal';
 import { AnexarLaudoAssinadoModal } from './AnexarLaudoAssinadoModal';
 import { PublicarNoSiteModal } from './PublicarNoSiteModal';
+import { EditarDadosLaudoModal } from './EditarDadosLaudoModal';
 import { Laudo, TrabalhoPublicadoSite } from '../../types';
 import { resolverUrlPdfVisualizacao } from '../../lib/pdfStorage';
 
@@ -47,6 +48,7 @@ export const LaudosCentralView: React.FC = () => {
   const [modalNovoAberto, setModalNovoAberto] = useState(searchParams.get('novo') === '1');
   const [laudoExportandoPdf, setLaudoExportandoPdf] = useState<Laudo | null>(null);
   const [laudoParaExcluir, setLaudoParaExcluir] = useState<Laudo | null>(null);
+  const [laudoEditandoDados, setLaudoEditandoDados] = useState<Laudo | null>(null);
   const [modalPdfAssinadoAberto, setModalPdfAssinadoAberto] = useState(false);
   const [laudoParaAnexarPdf, setLaudoParaAnexarPdf] = useState<Laudo | null>(null);
   const [laudoVisualizandoPdfAssinado, setLaudoVisualizandoPdfAssinado] = useState<Laudo | null>(null);
@@ -91,6 +93,8 @@ export const LaudosCentralView: React.FC = () => {
   const [novoAtivoId, setNovoAtivoId] = useState('');
   const [erroAtivoNovo, setErroAtivoNovo] = useState<string | null>(null);
   const [novaData, setNovaData] = useState(new Date().toISOString().split('T')[0]);
+  const [novoNumero, setNovoNumero] = useState('');
+  const [erroNumeroNovo, setErroNumeroNovo] = useState<string | null>(null);
 
   const ativosDoCliente = useMemo(
     () => ativos.filter((a) => a.clienteId === novoClienteId),
@@ -293,6 +297,13 @@ export const LaudosCentralView: React.FC = () => {
     }
     setErroClienteNovo(null);
 
+    const numeroEscolhido = novoNumero.trim();
+    if (numeroEscolhido && laudos.some(l => (l.numero || '').trim().toLowerCase() === numeroEscolhido.toLowerCase())) {
+      setErroNumeroNovo(`Já existe um laudo com o número ${numeroEscolhido}.`);
+      return;
+    }
+    setErroNumeroNovo(null);
+
     const ativoSel = ativosDoCliente.find(a => a.id === novoAtivoId);
     if (!ativoSel) {
       setErroAtivoNovo(
@@ -343,6 +354,7 @@ export const LaudosCentralView: React.FC = () => {
       ativoNumeroSerie: ativoSel.numeroSerie || '',
       ativoCapacidade: ativoSel.capacidade || '',
       dataInspecao: novaData,
+      ...(numeroEscolhido ? { numero: numeroEscolhido } : {}),
       normasReferencia: activeSubtipo.normaRef,
       resumoExecutivo: `Laudo técnico de ${activeSubtipo.nome} referente ao equipamento ${equip}. Normas de referência: ${activeSubtipo.normaRef}. Escopo: ${activeSubtipo.detalhe}`,
       apresentacao: `O presente laudo técnico pericial tem por escopo inspecionar, avaliar e homologar as condições mecânicas, estruturais e de segurança operacional de ${equip}, em estrita conformidade com as diretrizes de ${activeSubtipo.normaRef}.`,
@@ -353,6 +365,7 @@ export const LaudosCentralView: React.FC = () => {
       modoCriacao: 'em_branco'
     });
 
+    setNovoNumero('');
     setModalNovoAberto(false);
     setSearchParams({});
     showToast('Rascunho de laudo criado com sucesso!');
@@ -496,7 +509,7 @@ export const LaudosCentralView: React.FC = () => {
                 return (
                   <tr key={laudo.id} className="hover:bg-[var(--paper)] transition-colors">
                     <td className="py-3 px-4 align-top">
-                      <b className="block text-[var(--ink)] font-semibold">{laudo.numero}</b>
+                      <Link to={`/admin/laudos/${laudo.id}`} className="block text-[var(--ink)] font-semibold hover:text-[var(--blue)] hover:underline" title="Abrir o laudo">{laudo.numero}</Link>
                       <small className="text-[var(--muted)] text-xs block max-w-[240px] truncate">
                         {laudo.tipo}
                       </small>
@@ -622,9 +635,9 @@ export const LaudosCentralView: React.FC = () => {
 
                       <button
                         type="button"
-                        onClick={() => navigate(`/admin/laudos/${laudo.id}`)}
+                        onClick={() => setLaudoEditandoDados(laudo)}
                         className="btn-tech sm text-xs py-1 px-2"
-                        title="Editar laudo"
+                        title="Editar dados do laudo (número, cliente, ativo…)"
                       >
                         <Edit className="w-3.5 h-3.5" />
                       </button>
@@ -691,6 +704,17 @@ export const LaudosCentralView: React.FC = () => {
             </div>
 
             <div className="px-6 py-5 space-y-4 overflow-y-auto">
+
+                <label className="block text-[12px] font-semibold">
+                  <span className="mb-1 block">Número do laudo</span>
+                  <input
+                    value={novoNumero}
+                    onChange={(e) => { setNovoNumero(e.target.value); setErroNumeroNovo(null); }}
+                    placeholder={`${gerarNumeroLaudo()} (padrão, deixe em branco para usar)`}
+                    className={`w-full p-2.5 border rounded-lg bg-[var(--paper)] text-[var(--ink)] font-medium ${erroNumeroNovo ? 'border-rose-500' : 'border-[var(--line)]'}`}
+                  />
+                  {erroNumeroNovo && <span className="text-xs text-rose-500 font-semibold mt-1 block">{erroNumeroNovo}</span>}
+                </label>
 
                 {/* 1. Especialidade (7 core services) */}
                 <label className="block text-[12px] font-semibold">
@@ -968,6 +992,14 @@ export const LaudosCentralView: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {laudoEditandoDados && (
+        <EditarDadosLaudoModal
+          laudo={laudoEditandoDados}
+          onClose={() => setLaudoEditandoDados(null)}
+          onSalvo={showToast}
+        />
       )}
 
       {/* PDF Export Modal */}
