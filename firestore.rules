@@ -11,8 +11,6 @@ service cloud.firestore {
     function isMaster() {
       return isAuthenticated() && (
         request.auth.token.email == "vitorleonardocl@gmail.com" ||
-        request.auth.token.email == "vlengenhariamec@gmail.com" ||
-        request.auth.token.email == "atendimento@vlengenhariamecanica.com.br" ||
         (exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
          get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.role == "master")
       );
@@ -26,6 +24,20 @@ service cloud.firestore {
          get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.role == "colaborador" &&
          get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.ativo != false)
       );
+    }
+
+    // Helper function to check client role
+    function isCliente() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.role == "cliente" &&
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.ativo != false;
+    }
+
+    // Helper: client can read only records linked to their own clienteId
+    function isClienteOwner(clienteId) {
+      return isCliente() &&
+        get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.clienteId == clienteId;
     }
 
     // Public contact form submission (Creation allowed without auth, reading/modifying forbidden)
@@ -71,7 +83,8 @@ service cloud.firestore {
 
     // Clients collection
     match /clientes/{clienteId} {
-      allow read, write: if isColaborador() || isMaster();
+      allow read: if isColaborador() || isMaster() || isClienteOwner(clienteId);
+      allow write: if isColaborador() || isMaster();
     }
 
     // Assets / Equipments
@@ -86,12 +99,14 @@ service cloud.firestore {
 
     // Technical Reports (Laudos)
     match /laudos/{laudoId} {
-      allow read, write: if isColaborador() || isMaster();
+      allow read: if isColaborador() || isMaster() || isClienteOwner(resource.data.clienteId);
+      allow write: if isColaborador() || isMaster();
     }
 
     // Field Checklists
     match /checklistsCampo/{checklistId} {
-      allow read, write: if isColaborador() || isMaster();
+      allow read: if isColaborador() || isMaster() || isClienteOwner(resource.data.clienteId);
+      allow write: if isColaborador() || isMaster();
     }
 
     // Report Templates

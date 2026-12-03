@@ -56,7 +56,16 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
 
   const isMaster = currentUser.role === 'master';
   const isColaborador = currentUser.role === 'colaborador' || isMaster;
+  const isCliente = currentUser.role === 'cliente';
   const orcamentosAbertosCount = orcamentos.filter(o => o.status === 'enviado' || o.status === 'rascunho').length;
+
+  // Cliente só acessa laudos e checklists vinculados ao seu cadastro.
+  const clientePathsPermitidos = ['/admin/laudos', '/admin/checklists-campo'];
+  useEffect(() => {
+    if (!isCliente) return;
+    const permitido = clientePathsPermitidos.some((p) => location.pathname === p);
+    if (!permitido) navigate('/admin/laudos', { replace: true });
+  }, [isCliente, location.pathname, navigate]);
 
   // Menu lateral na ordem definida pelo usuário. Ativos sai do menu e passa a
   // ser uma aba dentro de Clientes (/admin/clientes?aba=ativos).
@@ -68,7 +77,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
       icon: LayoutDashboard,
       badge: '',
       title: 'Visão geral do painel técnico',
-      visible: true
+      visible: !isCliente
     },
     {
       id: 'clientes',
@@ -99,12 +108,21 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
     },
     {
       id: 'central-laudos',
-      label: 'Central de Laudos',
+      label: isCliente ? 'Meus Laudos' : 'Central de Laudos',
       path: '/admin/laudos',
       icon: FileText,
-      badge: String(laudos.length),
-      title: `${laudos.length} laudos registrados`,
+      badge: String(isCliente && currentUser.clienteId ? laudos.filter(l => l.clienteId === currentUser.clienteId).length : laudos.length),
+      title: isCliente ? 'Laudos disponíveis para sua empresa' : `${laudos.length} laudos registrados`,
       visible: true
+    },
+    {
+      id: 'meus-checklists',
+      label: 'Meus Checklists',
+      path: '/admin/checklists-campo',
+      icon: ShieldCheck,
+      badge: '',
+      title: 'Checklists vinculados à sua empresa',
+      visible: isCliente
     },
     {
       id: 'faturamento',

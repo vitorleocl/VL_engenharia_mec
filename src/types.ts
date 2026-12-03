@@ -21,6 +21,10 @@ export interface SolicitacaoAcesso {
   dataSolicitacao: string;
   status: 'pendente' | 'aprovado' | 'recusado';
   motivo?: string;
+  /** Papel concedido na aprovação (quando já processada). */
+  roleAprovado?: UserRole;
+  /** Cliente vinculado quando aprovado como cliente. */
+  clienteIdVinculado?: string;
 }
 
 export interface ClienteContato {

@@ -101,8 +101,15 @@ export const LaudosCentralView: React.FC = () => {
     [ativos, novoClienteId]
   );
 
+  const isCliente = currentUser?.role === 'cliente';
+  const laudosBase = useMemo(() => {
+    if (!isCliente) return laudos;
+    if (!currentUser?.clienteId) return [];
+    return laudos.filter((l) => l.clienteId === currentUser.clienteId);
+  }, [laudos, isCliente, currentUser?.clienteId]);
+
   useEffect(() => {
-    if (searchParams.get('novo') === '1') {
+    if (!isCliente && searchParams.get('novo') === '1') {
       setModalNovoAberto(true);
     }
     const st = searchParams.get('status');
@@ -113,7 +120,7 @@ export const LaudosCentralView: React.FC = () => {
     } else if (st === 'Aguard' || st === 'rascunho') {
       setStatusFiltro('Aguard');
     }
-  }, [searchParams]);
+  }, [searchParams, isCliente]);
 
   useEffect(() => {
     let ativo = true;
@@ -188,16 +195,17 @@ export const LaudosCentralView: React.FC = () => {
     setTimeout(() => setToastMensagem(null), 3000);
   };
 
+
   const contagemStatus = useMemo(() => ({
-    todos: laudos.length,
-    art: laudos.filter(l => l.status === 'finalizado').length,
-    em: laudos.filter(l => l.status === 'em_andamento').length,
-    aguard: laudos.filter(l => l.status === 'rascunho' || l.status === 'em_revisao' || !l.status).length,
-  }), [laudos]);
+    todos: laudosBase.length,
+    art: laudosBase.filter(l => l.status === 'finalizado').length,
+    em: laudosBase.filter(l => l.status === 'em_andamento').length,
+    aguard: laudosBase.filter(l => l.status === 'rascunho' || l.status === 'em_revisao' || !l.status).length,
+  }), [laudosBase]);
 
   // Filtered reports
   const laudosFiltrados = useMemo(() => {
-    return laudos.filter((l) => {
+    return laudosBase.filter((l) => {
       const cliente = clientes.find(c => c.id === l.clienteId);
       const textQuery = `${l.numero} ${l.tipo} ${cliente?.nomeFantasia || ''} ${cliente?.razaoSocial || ''}`.toLowerCase();
       const matchSearch = textQuery.includes(busca.toLowerCase());
@@ -393,33 +401,35 @@ export const LaudosCentralView: React.FC = () => {
             Central de Laudos
           </h1>
           <p className="text-[var(--muted)] text-[15px] sm:text-[16px] mt-0.5">
-            {laudos.length} documentos emitidos.
+            {laudosBase.length} {isCliente ? 'documento(s) disponível(is) para você.' : 'documentos emitidos.'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <button
-            type="button"
-            onClick={() => {
-              setLaudoParaAnexarPdf(null);
-              setModalPdfAssinadoAberto(true);
-            }}
-            className="btn-tech text-[14.5px] px-3.5 py-2 border-[var(--blue)]/40 text-[var(--blue)] hover:bg-[var(--blue)]/10"
-          >
-            <FileUp className="w-4 h-4 mr-1.5" />
-            <span>Anexar laudo assinado (PDF)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setModalNovoAberto(true);
-            }}
-            className="btn-tech text-[14.5px] px-3.5 py-2"
-          >
-            <Plus className="w-4 h-4 mr-1.5" />
-            <span>Novo laudo</span>
-          </button>
-        </div>
+        {!isCliente && (
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                setLaudoParaAnexarPdf(null);
+                setModalPdfAssinadoAberto(true);
+              }}
+              className="btn-tech text-[14.5px] px-3.5 py-2 border-[var(--blue)]/40 text-[var(--blue)] hover:bg-[var(--blue)]/10"
+            >
+              <FileUp className="w-4 h-4 mr-1.5" />
+              <span>Anexar laudo assinado (PDF)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setModalNovoAberto(true);
+              }}
+              className="btn-tech text-[14.5px] px-3.5 py-2"
+            >
+              <Plus className="w-4 h-4 mr-1.5" />
+              <span>Novo laudo</span>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Filter and Search Bar */}
@@ -494,7 +504,7 @@ export const LaudosCentralView: React.FC = () => {
                 <th className="py-2.5 px-4 font-semibold">Cliente</th>
                 <th className="py-2.5 px-4 font-semibold">Data</th>
                 <th className="py-2.5 px-4 font-semibold">Status</th>
-                <th className="py-2.5 px-4 font-semibold">No site</th>
+                {!isCliente && <th className="py-2.5 px-4 font-semibold">No site</th>}
                 <th className="py-2.5 px-4 font-semibold text-right">Ações</th>
               </tr>
             </thead>
@@ -509,7 +519,11 @@ export const LaudosCentralView: React.FC = () => {
                 return (
                   <tr key={laudo.id} className="hover:bg-[var(--paper)] transition-colors">
                     <td className="py-3 px-4 align-top">
-                      <Link to={`/admin/laudos/${laudo.id}`} className="block text-[var(--ink)] font-semibold hover:text-[var(--blue)] hover:underline" title="Abrir o laudo">{laudo.numero}</Link>
+                      {isCliente ? (
+                        <span className="block text-[var(--ink)] font-semibold" title={laudo.numero}>{laudo.numero}</span>
+                      ) : (
+                        <Link to={`/admin/laudos/${laudo.id}`} className="block text-[var(--ink)] font-semibold hover:text-[var(--blue)] hover:underline" title="Abrir o laudo">{laudo.numero}</Link>
+                      )}
                       <small className="text-[var(--muted)] text-xs block max-w-[240px] truncate">
                         {laudo.tipo}
                       </small>
@@ -563,64 +577,68 @@ export const LaudosCentralView: React.FC = () => {
                     </td>
 
                     {/* Botão Publicar no Site */}
-                    <td className="py-3 px-4 align-top">
-                      {isFinalizado || temPdfAssinado ? (
-                        estaPublicadoNoSite ? (
-                          <div className="flex flex-col items-start gap-1">
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-500/10 text-emerald-700 border border-emerald-500/30">
-                              <Globe className="w-3 h-3" />
-                              <span>Publicado ✓</span>
-                            </span>
-                            <div className="flex items-center gap-2.5">
-                              <button
-                                type="button"
-                                onClick={() => setLaudoParaPublicar(laudo)}
-                                className="text-[11px] font-semibold text-[var(--blue)] hover:underline cursor-pointer"
-                              >
-                                Editar foto/título
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDespublicarDoSite(laudo)}
-                                className="text-[11px] font-semibold text-[var(--muted)] hover:text-rose-600 underline cursor-pointer"
-                              >
-                                Remover
-                              </button>
+                    {!isCliente && (
+                      <td className="py-3 px-4 align-top">
+                        {isFinalizado || temPdfAssinado ? (
+                          estaPublicadoNoSite ? (
+                            <div className="flex flex-col items-start gap-1">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-500/10 text-emerald-700 border border-emerald-500/30">
+                                <Globe className="w-3 h-3" />
+                                <span>Publicado ✓</span>
+                              </span>
+                              <div className="flex items-center gap-2.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setLaudoParaPublicar(laudo)}
+                                  className="text-[11px] font-semibold text-[var(--blue)] hover:underline cursor-pointer"
+                                >
+                                  Editar foto/título
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDespublicarDoSite(laudo)}
+                                  className="text-[11px] font-semibold text-[var(--muted)] hover:text-rose-600 underline cursor-pointer"
+                                >
+                                  Remover
+                                </button>
+                              </div>
                             </div>
-                          </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setLaudoParaPublicar(laudo)}
+                              className="btn-tech sm text-xs py-1 px-2.5 inline-flex items-center gap-1"
+                              title="Escolher foto e publicar este trabalho na página inicial pública"
+                            >
+                              <Globe className="w-3 h-3" />
+                              <span>Publicar no site</span>
+                            </button>
+                          )
                         ) : (
-                          <button
-                            type="button"
-                            onClick={() => setLaudoParaPublicar(laudo)}
-                            className="btn-tech sm text-xs py-1 px-2.5 inline-flex items-center gap-1"
-                            title="Escolher foto e publicar este trabalho na página inicial pública"
-                          >
-                            <Globe className="w-3 h-3" />
-                            <span>Publicar no site</span>
-                          </button>
-                        )
-                      ) : (
-                        <span className="text-[var(--muted)] text-xs">—</span>
-                      )}
-                    </td>
+                          <span className="text-[var(--muted)] text-xs">—</span>
+                        )}
+                      </td>
+                    )}
 
                     {/* Quick actions */}
                     <td className="py-3 px-4 align-top text-right space-x-1 whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setLaudoParaAnexarPdf(laudo);
-                          setModalPdfAssinadoAberto(true);
-                        }}
-                        className={`btn-tech sm text-xs py-1 px-2 ${
-                          temPdfAssinado
-                            ? 'text-emerald-600 border-emerald-500/40'
-                            : 'text-[var(--blue)]'
-                        }`}
-                        title={temPdfAssinado ? 'Gerenciar / substituir PDF assinado' : 'Anexar PDF já finalizado e assinado'}
-                      >
-                        <FileUp className="w-3.5 h-3.5" />
-                      </button>
+                      {!isCliente && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLaudoParaAnexarPdf(laudo);
+                            setModalPdfAssinadoAberto(true);
+                          }}
+                          className={`btn-tech sm text-xs py-1 px-2 ${
+                            temPdfAssinado
+                              ? 'text-emerald-600 border-emerald-500/40'
+                              : 'text-[var(--blue)]'
+                          }`}
+                          title={temPdfAssinado ? 'Gerenciar / substituir PDF assinado' : 'Anexar PDF já finalizado e assinado'}
+                        >
+                          <FileUp className="w-3.5 h-3.5" />
+                        </button>
+                      )}
 
                       {temPdfAssinado && (
                         <button
@@ -633,32 +651,36 @@ export const LaudosCentralView: React.FC = () => {
                         </button>
                       )}
 
-                      <button
-                        type="button"
-                        onClick={() => setLaudoEditandoDados(laudo)}
-                        className="btn-tech sm text-xs py-1 px-2"
-                        title="Editar dados do laudo (número, cliente, ativo…)"
-                      >
-                        <Edit className="w-3.5 h-3.5" />
-                      </button>
+                      {!isCliente && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setLaudoEditandoDados(laudo)}
+                            className="btn-tech sm text-xs py-1 px-2"
+                            title="Editar dados do laudo (número, cliente, ativo…)"
+                          >
+                            <Edit className="w-3.5 h-3.5" />
+                          </button>
 
-                      <button
-                        type="button"
-                        onClick={() => setLaudoExportandoPdf(laudo)}
-                        className="btn-tech sm text-xs py-1 px-2"
-                        title="Exportar documento PDF"
-                      >
-                        <Download className="w-3.5 h-3.5" />
-                      </button>
+                          <button
+                            type="button"
+                            onClick={() => setLaudoExportandoPdf(laudo)}
+                            className="btn-tech sm text-xs py-1 px-2"
+                            title="Exportar documento PDF"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                          </button>
 
-                      <button
-                        type="button"
-                        onClick={() => setLaudoParaExcluir(laudo)}
-                        className="btn-tech sm text-xs py-1 px-2 text-rose-500 hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50/10 cursor-pointer"
-                        title="Excluir este laudo"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                          <button
+                            type="button"
+                            onClick={() => setLaudoParaExcluir(laudo)}
+                            className="btn-tech sm text-xs py-1 px-2 text-rose-500 hover:text-rose-700 hover:border-rose-300 hover:bg-rose-50/10 cursor-pointer"
+                            title="Excluir este laudo"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
                     </td>
                   </tr>
                 );
@@ -666,7 +688,7 @@ export const LaudosCentralView: React.FC = () => {
 
               {laudosFiltrados.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="text-center py-12 text-[var(--muted)]">
+                  <td colSpan={isCliente ? 5 : 6} className="text-center py-12 text-[var(--muted)]">
                     Nenhum laudo encontrado com os filtros selecionados.
                   </td>
                 </tr>
@@ -677,7 +699,7 @@ export const LaudosCentralView: React.FC = () => {
       </div>
 
       {/* Modal: Novo Laudo */}
-      {modalNovoAberto && (
+      {modalNovoAberto && !isCliente && (
         <div 
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(5,14,28,0.7)] backdrop-blur-xs"
           role="dialog"
@@ -926,7 +948,7 @@ export const LaudosCentralView: React.FC = () => {
       )}
 
       {/* Modal: Confirmação de Exclusão de Laudo */}
-      {laudoParaExcluir && (
+      {laudoParaExcluir && !isCliente && (
         <div 
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(5,14,28,0.7)] backdrop-blur-xs"
           role="dialog"
@@ -994,7 +1016,7 @@ export const LaudosCentralView: React.FC = () => {
         </div>
       )}
 
-      {laudoEditandoDados && (
+      {laudoEditandoDados && !isCliente && (
         <EditarDadosLaudoModal
           laudo={laudoEditandoDados}
           onClose={() => setLaudoEditandoDados(null)}
@@ -1003,7 +1025,7 @@ export const LaudosCentralView: React.FC = () => {
       )}
 
       {/* PDF Export Modal */}
-      {laudoExportandoPdf && (
+      {laudoExportandoPdf && !isCliente && (
         <LaudoPdfExportModal
           isOpen={true}
           laudo={laudoExportandoPdf}
@@ -1013,7 +1035,7 @@ export const LaudosCentralView: React.FC = () => {
 
       {/* Modal: Anexar Laudo Finalizado e Assinado (PDF) */}
       <AnexarLaudoAssinadoModal
-        isOpen={modalPdfAssinadoAberto}
+        isOpen={modalPdfAssinadoAberto && !isCliente}
         laudoExistente={laudoParaAnexarPdf}
         clientes={clientes}
         ativos={ativos}
@@ -1069,19 +1091,21 @@ export const LaudosCentralView: React.FC = () => {
                     <span>Baixar PDF</span>
                   </a>
                 )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    const alvo = laudoVisualizandoPdfAssinado;
-                    setLaudoVisualizandoPdfAssinado(null);
-                    setLaudoParaAnexarPdf(alvo);
-                    setModalPdfAssinadoAberto(true);
-                  }}
-                  className="btn-tech sm text-xs py-1.5 px-3 inline-flex items-center gap-1.5"
-                >
-                  <FileUp className="w-3.5 h-3.5" />
-                  <span>Substituir</span>
-                </button>
+                {!isCliente && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const alvo = laudoVisualizandoPdfAssinado;
+                      setLaudoVisualizandoPdfAssinado(null);
+                      setLaudoParaAnexarPdf(alvo);
+                      setModalPdfAssinadoAberto(true);
+                    }}
+                    className="btn-tech sm text-xs py-1.5 px-3 inline-flex items-center gap-1.5"
+                  >
+                    <FileUp className="w-3.5 h-3.5" />
+                    <span>Substituir</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setLaudoVisualizandoPdfAssinado(null)}
@@ -1114,7 +1138,7 @@ export const LaudosCentralView: React.FC = () => {
 
       {/* Modal: Publicar no site com escolha de foto e título */}
       <PublicarNoSiteModal
-        isOpen={Boolean(laudoParaPublicar)}
+        isOpen={Boolean(laudoParaPublicar) && !isCliente}
         laudo={laudoParaPublicar}
         cliente={clientes.find(c => c.id === laudoParaPublicar?.clienteId)}
         publicacaoExistente={laudoParaPublicar ? publicacoesMap[laudoParaPublicar.id] : null}

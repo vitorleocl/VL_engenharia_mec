@@ -96,7 +96,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       if (user && user.email) {
         const userEmailLower = user.email.toLowerCase().trim();
-        const isMaster = userEmailLower === MASTER_EMAIL || userEmailLower === 'vlengenhariamec@gmail.com' || userEmailLower === 'atendimento@vlengenhariamecanica.com.br';
+        const isMaster = userEmailLower === MASTER_EMAIL;
 
         if (isMaster) {
           // O e-mail master vitorleonardocl@gmail.com SEMPRE tem acesso total como Master
@@ -214,7 +214,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const result = await signInWithPopup(auth, googleProvider);
       if (result?.user) {
         const emailLower = (result.user.email || '').toLowerCase().trim();
-        if (emailLower === MASTER_EMAIL || emailLower === 'vlengenhariamec@gmail.com' || emailLower === 'atendimento@vlengenhariamecanica.com.br') {
+        if (emailLower === MASTER_EMAIL) {
           const masterUser: Usuario = {
             uid: result.user.uid,
             nome: 'Eng. Vitor Leonardo',

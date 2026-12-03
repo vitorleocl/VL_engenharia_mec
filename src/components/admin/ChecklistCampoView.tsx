@@ -47,7 +47,8 @@ export const ChecklistCampoView: React.FC = () => {
     removerChecklistCampo,
     gerarOuAtualizarLaudoDeChecklist,
   } = useData();
-  const { isOnline, firebaseUser, loginWithGoogle } = useAuth();
+  const { isOnline, firebaseUser, loginWithGoogle, currentUser } = useAuth();
+  const isCliente = currentUser?.role === 'cliente';
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -167,7 +168,10 @@ export const ChecklistCampoView: React.FC = () => {
 
   // Ordenar mais recentes primeiro e filtrar
   const checklistsFiltrados = useMemo(() => {
-    return [...checklistsCampo]
+    const base = isCliente
+      ? (currentUser?.clienteId ? checklistsCampo.filter((c) => c.clienteId === currentUser.clienteId) : [])
+      : checklistsCampo;
+    return [...base]
       .sort((a, b) => {
         const ta = new Date(a.dataPreenchimento || a.criadoEm || 0).getTime();
         const tb = new Date(b.dataPreenchimento || b.criadoEm || 0).getTime();
@@ -190,7 +194,7 @@ export const ChecklistCampoView: React.FC = () => {
         }
         return true;
       });
-  }, [checklistsCampo, filtroStatus, buscaTexto, clientes, ativos, orcamentos]);
+  }, [checklistsCampo, filtroStatus, buscaTexto, clientes, ativos, orcamentos, isCliente, currentUser?.clienteId]);
 
   const abrirNovoChecklist = () => {
     setChecklistParaEditar(null);
@@ -237,6 +241,7 @@ export const ChecklistCampoView: React.FC = () => {
           </p>
         </div>
 
+        {!isCliente && (
         <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
           {/* Indicador de Sincronização B6 */}
           <button
@@ -340,28 +345,31 @@ export const ChecklistCampoView: React.FC = () => {
             <span className="hidden sm:inline">Modelos</span>
           </button>
         </div>
+        )}
       </div>
 
       <nav aria-label="Seções de Serviços" className="flex w-full gap-2 overflow-x-auto border-b border-[var(--adm-line)]">
-        <button
-          type="button"
-          onClick={() => navigate('/admin/servicos')}
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 border-transparent px-4 text-sm font-bold text-[var(--adm-mut)] transition hover:border-[var(--adm-blue,#2160db)] hover:text-[var(--adm-text)]"
-        >
-          Serviços
-        </button>
+        {!isCliente && (
+          <button
+            type="button"
+            onClick={() => navigate('/admin/servicos')}
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 border-transparent px-4 text-sm font-bold text-[var(--adm-mut)] transition hover:border-[var(--adm-blue,#2160db)] hover:text-[var(--adm-text)]"
+          >
+            Serviços
+          </button>
+        )}
         <button
           type="button"
           aria-current="page"
           className="inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 border-[var(--adm-blue,#2160db)] px-4 text-sm font-bold uppercase text-[var(--adm-blue-soft,#6ea1ff)]"
         >
-          CHECKLIST
+          {isCliente ? 'MEUS CHECKLISTS' : 'CHECKLIST'}
           <span className="rounded-full bg-[var(--adm-card)] px-2 py-0.5 text-xs">{checklistsFiltrados.length}</span>
         </button>
       </nav>
 
       {/* Sem sessão do Firebase o aparelho fica isolado: mostra apenas dados locais */}
-      {!firebaseUser && (
+      {!isCliente && !firebaseUser && (
         <div className="rounded-xl border border-red-500/50 bg-red-500/10 px-4 py-3 text-xs text-red-600 dark:text-red-400 flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
@@ -393,7 +401,7 @@ export const ChecklistCampoView: React.FC = () => {
       )}
 
       {/* Checklists que existem só neste aparelho (localStorage estourado / sem rede) */}
-      {pendingSyncCount > 0 && (
+      {!isCliente && pendingSyncCount > 0 && (
         <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-600 dark:text-amber-400 flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <div className="space-y-0.5">
@@ -409,7 +417,7 @@ export const ChecklistCampoView: React.FC = () => {
       )}
 
       {/* Resultado da busca no armazenamento local */}
-      {resultadoRecuperacao && (
+      {!isCliente && resultadoRecuperacao && (
         <div className="rounded-xl border border-[var(--adm-blue-soft,#6ea1ff)]/40 bg-[var(--adm-card)] px-4 py-3 text-xs text-[var(--adm-text)] flex items-start justify-between gap-3">
           <div className="space-y-1">
             <p className="font-bold">Busca no armazenamento deste aparelho</p>
@@ -459,17 +467,19 @@ export const ChecklistCampoView: React.FC = () => {
       )}
 
       {/* Botão Primário + Nova vistoria */}
-      <button
-        type="button"
-        onClick={abrirNovoChecklist}
-        className="w-full min-h-[46px] px-4 py-3 rounded-xl bg-[var(--adm-blue,#2160db)] hover:brightness-110 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
-      >
-        <Plus className="w-4 h-4" />
-        <span>Nova vistoria</span>
-      </button>
+      {!isCliente && (
+        <button
+          type="button"
+          onClick={abrirNovoChecklist}
+          className="w-full min-h-[46px] px-4 py-3 rounded-xl bg-[var(--adm-blue,#2160db)] hover:brightness-110 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition cursor-pointer shadow-xs"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Nova vistoria</span>
+        </button>
+      )}
 
       {/* Avisos de Conflito Offline B6 */}
-      {syncConflicts.length > 0 && (
+      {!isCliente && syncConflicts.length > 0 && (
         <div className="space-y-2.5">
           {syncConflicts.map((conf, cIdx) => (
             <div
@@ -563,30 +573,33 @@ export const ChecklistCampoView: React.FC = () => {
             Nenhuma vistoria encontrada
           </h3>
           <p className="text-xs text-[var(--adm-mut)] max-w-sm mx-auto">
-            Se você já salvou uma vistoria neste aparelho, toque em <strong>Recuperar do aparelho</strong>.
-            Caso contrário, inicie uma nova vistoria técnica ligada a um orçamento aprovado e ativo.
+            {isCliente
+              ? 'Quando houver checklists vinculados ao seu cadastro, eles aparecerão aqui.'
+              : 'Se você já salvou uma vistoria neste aparelho, toque em Recuperar do aparelho. Caso contrário, inicie uma nova vistoria técnica ligada a um orçamento aprovado e ativo.'}
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <button
-              type="button"
-              onClick={abrirNovoChecklist}
-              className="px-4 py-2 rounded-xl bg-[var(--adm-blue,#2160db)] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Nova vistoria</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleRecuperarDoAparelho}
-              disabled={recuperandoLocal}
-              className="px-4 py-2 rounded-xl border border-[var(--adm-line)] text-[var(--adm-text)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-            >
-              {recuperandoLocal
-                ? <RefreshCw className="w-4 h-4 animate-spin" />
-                : <HardDriveDownload className="w-4 h-4" />}
-              <span>Recuperar do aparelho</span>
-            </button>
-          </div>
+          {!isCliente && (
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={abrirNovoChecklist}
+                className="px-4 py-2 rounded-xl bg-[var(--adm-blue,#2160db)] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Nova vistoria</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleRecuperarDoAparelho}
+                disabled={recuperandoLocal}
+                className="px-4 py-2 rounded-xl border border-[var(--adm-line)] text-[var(--adm-text)] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+              >
+                {recuperandoLocal
+                  ? <RefreshCw className="w-4 h-4 animate-spin" />
+                  : <HardDriveDownload className="w-4 h-4" />}
+                <span>Recuperar do aparelho</span>
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-3.5">
@@ -671,7 +684,7 @@ Este é um resumo do checklist de campo. Para esclarecimentos, responda a esta m
                         {orcamento.codigoProposta || orcamento.id}
                       </span>
                     )}
-                    {laudoVinculado && (
+                    {!isCliente && laudoVinculado && (
                       <button
                         type="button"
                         onClick={() => navigate(`/admin/laudos/${laudoVinculado.id}`)}
@@ -682,24 +695,28 @@ Este é um resumo do checklist de campo. Para esclarecimentos, responda a esta m
                         <span>{laudoVinculado.numero}</span>
                       </button>
                     )}
-                    <button
-                      type="button"
-                      onClick={() => abrirEditarChecklist(chk)}
-                      className="p-2 rounded-lg text-[var(--adm-mut)] hover:text-[var(--adm-text)] hover:bg-[var(--adm-bg)] transition cursor-pointer"
-                      title="Editar itens (mesmo concluído)"
-                      aria-label="Editar itens"
-                    >
-                      <Edit3 className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleExcluirChecklist(chk)}
-                      className="p-2 rounded-lg text-rose-500 hover:bg-rose-500/10 transition cursor-pointer"
-                      title="Excluir checklist"
-                      aria-label="Excluir checklist"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                    {!isCliente && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => abrirEditarChecklist(chk)}
+                          className="p-2 rounded-lg text-[var(--adm-mut)] hover:text-[var(--adm-text)] hover:bg-[var(--adm-bg)] transition cursor-pointer"
+                          title="Editar itens (mesmo concluído)"
+                          aria-label="Editar itens"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleExcluirChecklist(chk)}
+                          className="p-2 rounded-lg text-rose-500 hover:bg-rose-500/10 transition cursor-pointer"
+                          title="Excluir checklist"
+                          aria-label="Excluir checklist"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </>
+                    )}
                   </div>
                 </div>
 
@@ -757,15 +774,17 @@ Este é um resumo do checklist de campo. Para esclarecimentos, responda a esta m
 
                 {/* Botões de Ação */}
                 {emAndamento ? (
-                  <button
-                    type="button"
-                    onClick={() => abrirEditarChecklist(chk)}
-                    className="w-full min-h-[42px] py-2.5 px-4 rounded-xl bg-[var(--adm-blue,#2160db)] hover:brightness-110 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
-                  >
-                    Continuar
-                  </button>
+                  !isCliente ? (
+                    <button
+                      type="button"
+                      onClick={() => abrirEditarChecklist(chk)}
+                      className="w-full min-h-[42px] py-2.5 px-4 rounded-xl bg-[var(--adm-blue,#2160db)] hover:brightness-110 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+                    >
+                      Continuar
+                    </button>
+                  ) : null
                 ) : (
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className={`grid gap-2.5 ${isCliente ? 'grid-cols-1' : 'grid-cols-2'}`}>
                     <button
                       type="button"
                       onClick={() => setChecklistVisualizandoPdf(chk)}
@@ -774,49 +793,55 @@ Este é um resumo do checklist de campo. Para esclarecimentos, responda a esta m
                       Ver PDF
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => abrirEditarChecklist(chk)}
-                      className="min-h-[44px] py-2.5 px-4 rounded-xl border border-[var(--adm-blue-soft)] bg-[var(--adm-blue,#2160db)]/10 text-[var(--adm-blue,#2160db)] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 hover:brightness-110 transition cursor-pointer"
-                      title="Editar itens mesmo com a vistoria concluída"
-                    >
-                      <Edit3 className="w-3.5 h-3.5" />
-                      Editar itens
-                    </button>
+                    {!isCliente && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => abrirEditarChecklist(chk)}
+                          className="min-h-[44px] py-2.5 px-4 rounded-xl border border-[var(--adm-blue-soft)] bg-[var(--adm-blue,#2160db)]/10 text-[var(--adm-blue,#2160db)] text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 hover:brightness-110 transition cursor-pointer"
+                          title="Editar itens mesmo com a vistoria concluída"
+                        >
+                          <Edit3 className="w-3.5 h-3.5" />
+                          Editar itens
+                        </button>
 
-                    <button
-                      type="button"
-                      onClick={enviarResumoWhatsApp}
-                      className="min-h-[42px] py-2.5 px-2 sm:px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-sm font-semibold transition cursor-pointer inline-flex items-center justify-center gap-1"
-                      title="Enviar resumo deste checklist ao cliente pelo WhatsApp"
-                    >
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      WhatsApp
-                    </button>
+                        <button
+                          type="button"
+                          onClick={enviarResumoWhatsApp}
+                          className="min-h-[42px] py-2.5 px-2 sm:px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] sm:text-sm font-semibold transition cursor-pointer inline-flex items-center justify-center gap-1"
+                          title="Enviar resumo deste checklist ao cliente pelo WhatsApp"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          WhatsApp
+                        </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleGerarOuAbrirLaudo(chk)}
-                      className="min-h-[42px] py-2.5 px-4 rounded-xl border border-[var(--adm-line)] bg-transparent hover:border-[var(--adm-blue-soft)] text-[var(--adm-text)] text-xs sm:text-sm font-semibold transition cursor-pointer"
-                      title={
-                        laudoVinculado
-                          ? `Abrir ou atualizar o laudo ${laudoVinculado.numero} sem duplicar`
-                          : 'Gerar rascunho de laudo preenchido a partir desta vistoria'
-                      }
-                    >
-                      {laudoVinculado ? 'Abrir laudo' : 'Gerar laudo'}
-                    </button>
+                        <button
+                          type="button"
+                          onClick={() => handleGerarOuAbrirLaudo(chk)}
+                          className="min-h-[42px] py-2.5 px-4 rounded-xl border border-[var(--adm-line)] bg-transparent hover:border-[var(--adm-blue-soft)] text-[var(--adm-text)] text-xs sm:text-sm font-semibold transition cursor-pointer"
+                          title={
+                            laudoVinculado
+                              ? `Abrir ou atualizar o laudo ${laudoVinculado.numero} sem duplicar`
+                              : 'Gerar rascunho de laudo preenchido a partir desta vistoria'
+                          }
+                        >
+                          {laudoVinculado ? 'Abrir laudo' : 'Gerar laudo'}
+                        </button>
+                      </>
+                    )}
                   </div>
                 )}
-                <button
-                  type="button"
-                  onClick={() => handleExcluirChecklist(chk)}
-                  className="w-full min-h-[44px] mt-2 rounded-xl border border-rose-500/45 bg-rose-500/5 text-rose-500 text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-rose-500/15 transition cursor-pointer"
-                  title="Excluir este checklist definitivamente"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  Excluir checklist
-                </button>
+                {!isCliente && (
+                  <button
+                    type="button"
+                    onClick={() => handleExcluirChecklist(chk)}
+                    className="w-full min-h-[44px] mt-2 rounded-xl border border-rose-500/45 bg-rose-500/5 text-rose-500 text-xs font-bold inline-flex items-center justify-center gap-1.5 hover:bg-rose-500/15 transition cursor-pointer"
+                    title="Excluir este checklist definitivamente"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Excluir checklist
+                  </button>
+                )}
               </article>
             );
           })}
@@ -824,7 +849,7 @@ Este é um resumo do checklist de campo. Para esclarecimentos, responda a esta m
       )}
 
       {/* Modal de Formulário da Vistoria */}
-      {modalFormAberto && (
+      {modalFormAberto && !isCliente && (
         <ChecklistCampoFormModal
           checklistParaEditar={checklistParaEditar}
           onSaved={() => {
@@ -847,7 +872,7 @@ Este é um resumo do checklist de campo. Para esclarecimentos, responda a esta m
       )}
 
       {/* Modal de Configuração de Modelos de Checklist (B4) */}
-      {modalModelosAberto && (
+      {modalModelosAberto && !isCliente && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-2 sm:p-5 overflow-y-auto">
           <div className="bg-[var(--adm-bg)] text-[var(--adm-text)] border border-[var(--adm-line)] rounded-2xl max-w-5xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl my-auto">
             <div className="px-5 py-3.5 border-b border-[var(--adm-line)] bg-[var(--adm-card)] flex items-center justify-between">

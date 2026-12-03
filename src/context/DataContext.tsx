@@ -60,7 +60,9 @@ import {
   onSnapshot, 
   getDocFromServer,
   deleteField,
-  arrayUnion
+  arrayUnion,
+  query,
+  where
 } from 'firebase/firestore';
 import { getHojeLocalYmd } from '../lib/dateUtils';
 import { 
@@ -156,7 +158,7 @@ interface DataContextType {
   removerUsuario: (uid: string) => void;
   atualizarPapelUsuario: (uid: string, novoRole: Usuario['role'], clienteId?: string) => void;
   adicionarUsuarioConvidado: (usuario: Omit<Usuario, 'uid' | 'criadoEm'>) => void;
-  aprovarSolicitacaoAcesso: (id: string, role: UserRole, cargo?: string) => Promise<void>;
+  aprovarSolicitacaoAcesso: (id: string, role: UserRole, cargo?: string, clienteId?: string) => Promise<void>;
   recusarSolicitacaoAcesso: (id: string) => Promise<void>;
   forcarSincronizacaoNuvem: () => Promise<void>;
 
@@ -1006,13 +1008,36 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const limpos = (Array.isArray(loaded) ? loaded : []).filter(
       u => u?.uid && !removidosSet.has(u.uid) && !FICTITIOUS_IDS.usuarios.has(u.uid)
     );
-    const temMaster = limpos.some(u => u.email?.toLowerCase() === 'vitorleonardocl@gmail.com');
-    const resultado = !temMaster
-      ? [masterVitor, ...limpos]
-      : limpos.map(u => u.email?.toLowerCase() === 'vitorleonardocl@gmail.com' ? { ...u, role: 'master' as const, ativo: true } : u);
-    if (resultado.length !== loaded.length) {
-      saveStorage('vl_usuarios', resultado);
+
+    // Normaliza: apenas vitorleonardocl@gmail.com é master; remove duplicatas por e-mail.
+    const porEmail = new Map<string, Usuario>();
+    for (const u of limpos) {
+      const email = (u.email || '').toLowerCase().trim();
+      if (!email) continue;
+      const isMasterEmail = email === 'vitorleonardocl@gmail.com';
+      const normalizado: Usuario = {
+        ...u,
+        email,
+        role: isMasterEmail ? 'master' : (u.role === 'master' ? 'colaborador' : u.role),
+        ativo: isMasterEmail ? true : u.ativo,
+      };
+      const existente = porEmail.get(email);
+      if (!existente) {
+        porEmail.set(email, normalizado);
+      } else {
+        const preferirAtual =
+          (isMasterEmail && normalizado.role === 'master') ||
+          (normalizado.criadoEm || '') > (existente.criadoEm || '');
+        if (preferirAtual) porEmail.set(email, normalizado);
+      }
     }
+
+    if (!porEmail.has('vitorleonardocl@gmail.com')) {
+      porEmail.set('vitorleonardocl@gmail.com', masterVitor);
+    }
+
+    const resultado = Array.from(porEmail.values());
+    saveStorage('vl_usuarios', resultado);
     return resultado;
   });
 
@@ -1428,7 +1453,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     // SÓ conecta listeners e sincroniza com o Firestore se houver usuário real autenticado no Firebase Auth E autorizado
     if (!firebaseUser || !auth?.currentUser || !currentUser || !db) return;
-    if (currentUser.role !== 'master' && currentUser.role !== 'colaborador') return;
+    if (currentUser.role !== 'master' && currentUser.role !== 'colaborador' && currentUser.role !== 'cliente') return;
 
     let cancelado = false;
 
@@ -1441,6 +1466,54 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       if (cancelado) return;
+
+      // Portal do cliente: acesso somente leitura aos próprios laudos/checklists.
+      if (currentUser.role === 'cliente') {
+        const clienteId = currentUser.clienteId;
+        if (!clienteId) return;
+
+        const unsubClienteDoc = onSnapshot(doc(db, 'clientes', clienteId), (snap) => {
+          if (snap.exists()) {
+            const docData = { ...(snap.data() as Cliente), id: snap.id };
+            setClientes((prev) => {
+              const merged = mesclarColecaoPorId(prev, [docData], new Set(), FICTITIOUS_IDS.clientes, 'id');
+              saveStorage('vl_clientes', merged);
+              return merged;
+            });
+          }
+        }, (error) => {
+          handleFirestoreError(error, OperationType.GET, 'clientes');
+        });
+
+        const qLaudos = query(collection(db, 'laudos'), where('clienteId', '==', clienteId));
+        const unsubLaudosCliente = onSnapshot(qLaudos, (snapshot) => {
+          const docs = snapshot.docs.map((d) => normalizarLaudoPadrao({ ...(d.data() as Laudo), id: d.id }, clientes));
+          setLaudos((prev) => {
+            const outros = prev.filter((l) => l.clienteId !== clienteId);
+            const merged = [...outros, ...docs].sort((a, b) => (b.criadoEm || '').localeCompare(a.criadoEm || ''));
+            saveStorage('vl_laudos', merged);
+            return merged;
+          });
+        }, (error) => {
+          handleFirestoreError(error, OperationType.GET, 'laudos');
+        });
+
+        const qChecklists = query(collection(db, 'checklistsCampo'), where('clienteId', '==', clienteId));
+        const unsubChecklistsCliente = onSnapshot(qChecklists, (snapshot) => {
+          const docs = normalizarChecklistsCampo(snapshot.docs.map((d) => ({ ...(d.data() as ChecklistCampo), id: d.id })));
+          setChecklistsCampo((prev) => {
+            const outros = prev.filter((c) => c.clienteId !== clienteId);
+            const merged = normalizarChecklistsCampo([...outros, ...docs]);
+            saveStorage('vl_checklists_campo', merged);
+            return merged;
+          });
+        }, (error) => {
+          handleFirestoreError(error, OperationType.GET, 'checklistsCampo');
+        });
+
+        unsubs.push(unsubClienteDoc, unsubLaudosCliente, unsubChecklistsCliente);
+        return;
+      }
 
       // Listeners em tempo real mesclando sem sobrescrever edições locais ou registros não sincronizados
       const unsubClientes = onSnapshot(collection(db, 'clientes'), (snapshot) => {
@@ -3166,39 +3239,58 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     registrarLog('usuarios', uid, 'criar', `Novo usuário autorizado: ${novo.email} (${novo.role})`);
   };
 
-  const aprovarSolicitacaoAcesso = async (id: string, role: UserRole, cargo?: string) => {
+  const aprovarSolicitacaoAcesso = async (id: string, role: UserRole, cargo?: string, clienteId?: string) => {
     const solicitacao = solicitacoesAcesso.find(s => s.id === id);
     if (!solicitacao) return;
+
+    const clienteVinculado = clienteId ? clientes.find(c => c.id === clienteId) : undefined;
+    const cargoPadrao =
+      role === 'colaborador'
+        ? 'Técnico / Inspetor Autorizado'
+        : role === 'cliente'
+          ? 'Cliente / Acesso a Laudos'
+          : 'Acesso Homologado';
 
     const novoUsuario: Usuario = {
       uid: id,
       nome: solicitacao.nome || solicitacao.email,
-      email: solicitacao.email,
+      email: solicitacao.email.toLowerCase().trim(),
       role,
-      cargo: cargo || (role === 'colaborador' ? 'Técnico / Inspetor Autorizado' : 'Acesso Homologado'),
+      cargo: cargo || cargoPadrao,
+      ...(role === 'cliente' && clienteId ? { clienteId } : {}),
       ativo: true,
       aprovadoPor: 'vitorleonardocl@gmail.com',
       criadoEm: new Date().toISOString()
     };
 
     setUsuarios(prev => {
-      const lista = [novoUsuario, ...prev.filter(u => u.uid !== id)];
+      const lista = [novoUsuario, ...prev.filter(u => u.uid !== id && u.email.toLowerCase() !== solicitacao.email.toLowerCase())];
       saveStorage('vl_usuarios', lista);
       salvarServidorDireto({ usuarios: lista });
       return lista;
     });
-    setSolicitacoesAcesso(prev => prev.map(s => s.id === id ? { ...s, status: 'aprovado' as const } : s));
+    setSolicitacoesAcesso(prev => prev.map(s => s.id === id ? {
+      ...s,
+      status: 'aprovado' as const,
+      roleAprovado: role,
+      clienteIdVinculado: role === 'cliente' ? clienteId : undefined,
+    } : s));
 
     if (db && auth?.currentUser && !isFirestoreWriteQuotaBlocked()) {
       try {
         await setDoc(doc(db, 'usuarios', id), novoUsuario, { merge: true });
-        await setDoc(doc(db, 'solicitacoesAcesso', id), { status: 'aprovado' }, { merge: true });
+        await setDoc(doc(db, 'solicitacoesAcesso', id), {
+          status: 'aprovado',
+          roleAprovado: role,
+          clienteIdVinculado: role === 'cliente' ? (clienteId || null) : null,
+        }, { merge: true });
       } catch (err) {
         console.warn('[Firestore] Erro ao aprovar solicitação:', err);
       }
     }
 
-    registrarLog('usuarios', id, 'criar', `Acesso aprovado pelo Master para: ${solicitacao.email} (${role})`);
+    const detalheCliente = clienteVinculado ? ` · cliente: ${clienteVinculado.nomeFantasia || clienteVinculado.razaoSocial}` : '';
+    registrarLog('usuarios', id, 'criar', `Acesso aprovado pelo Master para: ${solicitacao.email} (${role}${detalheCliente})`);
   };
 
   const recusarSolicitacaoAcesso = async (id: string) => {
