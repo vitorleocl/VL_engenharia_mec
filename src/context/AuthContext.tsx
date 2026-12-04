@@ -192,7 +192,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               email: user.email,
               nome: user.displayName || user.email
             });
-            await fbSignOut(auth);
+            // Mantém a sessão do Firebase ativa somente para permitir gravar a
+            // solicitação de acesso em `solicitacoesAcesso` (regra exige auth).
+            // O acesso ao painel continua bloqueado: currentUser/firebaseUser ficam nulos.
           }
         }
       } else {
@@ -305,11 +307,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const solicitarAcesso = async (motivo?: string): Promise<boolean> => {
-    const emailSolicitante = unauthorizedAttempt || pendingGoogleUser?.email;
+    const emailSolicitante = (unauthorizedAttempt || pendingGoogleUser?.email || '').toLowerCase().trim();
     if (!emailSolicitante) return false;
+    if (!db) {
+      console.warn('[Auth] Firestore indisponível: solicitação de acesso não enviada.');
+      return false;
+    }
+    if (!auth?.currentUser) {
+      console.warn('[Auth] Sessão do Firebase ausente: solicitação de acesso não enviada.');
+      return false;
+    }
 
     try {
-      const id = pendingGoogleUser?.uid || `solic-${Date.now()}`;
+      const id = pendingGoogleUser?.uid || auth.currentUser.uid || `solic-${Date.now()}`;
       const solicitacao: SolicitacaoAcesso = {
         id,
         email: emailSolicitante,
@@ -319,18 +329,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         motivo: motivo || 'Acesso à Área Técnica e Administrativa'
       };
 
-      if (db && auth?.currentUser) {
-        await setDoc(doc(db, 'solicitacoesAcesso', id), solicitacao, { merge: true });
+      // Grava na nuvem para o master visualizar em "Log de acesso".
+      await setDoc(doc(db, 'solicitacoesAcesso', id), solicitacao, { merge: true });
+
+      // Cópia local (fallback) com e-mails normalizados.
+      try {
+        const saved = localStorage.getItem('vl_solicitacoes_acesso');
+        const list: SolicitacaoAcesso[] = saved ? JSON.parse(saved) : [];
+        const updated = [
+          solicitacao,
+          ...list.filter(s => (s.email || '').toLowerCase().trim() !== emailSolicitante),
+        ];
+        localStorage.setItem('vl_solicitacoes_acesso', JSON.stringify(updated));
+      } catch {
+        // ignore storage errors
       }
 
-      const saved = localStorage.getItem('vl_solicitacoes_acesso');
-      const list: SolicitacaoAcesso[] = saved ? JSON.parse(saved) : [];
-      const updated = [solicitacao, ...list.filter(s => s.email !== emailSolicitante)];
-      localStorage.setItem('vl_solicitacoes_acesso', JSON.stringify(updated));
+      // Encerra a sessão temporária depois de registrar o pedido.
+      try {
+        await fbSignOut(auth);
+      } catch {
+        // ignore sign-out errors
+      }
 
       return true;
     } catch (err) {
-      console.warn('[Auth] Aviso ao enviar solicitação de acesso:', err);
+      console.warn('[Auth] Falha ao enviar solicitação de acesso:', err);
       return false;
     }
   };
@@ -349,6 +373,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const clearUnauthorized = () => {
     setUnauthorizedAttempt(null);
     setPendingGoogleUser(null);
+    // Se o usuário desistir, não deixa a sessão temporária do Firebase aberta.
+    if (auth?.currentUser) {
+      void fbSignOut(auth);
+    }
   };
 
   const clearAuthError = () => {

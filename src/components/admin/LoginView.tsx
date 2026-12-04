@@ -19,6 +19,7 @@ export const LoginView: React.FC = () => {
   const [motivoSolicitacao, setMotivoSolicitacao] = useState('');
   const [enviandoSolicitacao, setEnviandoSolicitacao] = useState(false);
   const [mostrarFormSolicitacao, setMostrarFormSolicitacao] = useState(false);
+  const [erroSolicitacao, setErroSolicitacao] = useState<string | null>(null);
 
   // Redireciona automaticamente para o painel se já estiver autenticado
   if (currentUser) {
@@ -28,6 +29,7 @@ export const LoginView: React.FC = () => {
   const handleLoginGoogle = async () => {
     setSolicitacaoEnviada(false);
     setMostrarFormSolicitacao(false);
+    setErroSolicitacao(null);
     clearAuthError();
     try {
       await loginWithGoogle();
@@ -39,11 +41,16 @@ export const LoginView: React.FC = () => {
   const handleEnviarSolicitacao = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!motivoSolicitacao.trim()) return;
+    setErroSolicitacao(null);
     setEnviandoSolicitacao(true);
     const ok = await solicitarAcesso(motivoSolicitacao.trim());
     setEnviandoSolicitacao(false);
     if (ok) {
       setSolicitacaoEnviada(true);
+    } else {
+      setErroSolicitacao(
+        'Não foi possível registrar o pedido. Entre novamente com o Google e repita a solicitação.'
+      );
     }
   };
 
@@ -166,6 +173,11 @@ export const LoginView: React.FC = () => {
                     </button>
                   </div>
                 </form>
+              )}
+              {erroSolicitacao && (
+                <p className="text-[#ff8a8a] text-[0.8rem] mt-2" role="alert">
+                  {erroSolicitacao}
+                </p>
               )}
             </div>
           )}
