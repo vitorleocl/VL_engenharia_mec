@@ -57,6 +57,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const isMaster = currentUser.role === 'master';
   const isColaborador = currentUser.role === 'colaborador' || isMaster;
   const isCliente = currentUser.role === 'cliente';
+  // Foto: usa a foto editada no perfil; o master mantém a foto padrão como fallback.
+  const fotoPerfil = currentUser.fotoUrl || (isMaster ? vitorPhoto : '');
+  const cargoPerfil =
+    currentUser.cargo ||
+    (isMaster ? 'Perfil Master' : isCliente ? 'Cliente' : 'Técnico Homologado');
   const orcamentosAbertosCount = orcamentos.filter(o => o.status === 'enviado' || o.status === 'rascunho').length;
 
   // Cliente só acessa laudos e checklists vinculados ao seu cadastro.
@@ -302,17 +307,17 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
           <div className="hidden md:flex items-center gap-3 pt-4 pb-1 border-t border-[var(--adm-line,rgba(159,176,200,0.16))] mt-auto">
             <div 
               className="w-11 h-11 rounded-full bg-[var(--adm-blue,#2160db)] bg-cover bg-center flex items-center justify-center font-semibold text-white flex-none overflow-hidden text-[0.9rem]"
-              style={vitorPhoto ? { backgroundImage: `url(${vitorPhoto})` } : undefined}
+              style={fotoPerfil ? { backgroundImage: `url(${fotoPerfil})` } : undefined}
               aria-hidden="true"
             >
-              {!vitorPhoto && (currentUser?.nome ? currentUser.nome.charAt(0).toUpperCase() : 'V')}
+              {!fotoPerfil && (currentUser?.nome ? currentUser.nome.charAt(0).toUpperCase() : 'V')}
             </div>
             <div className="min-w-0 leading-tight">
               <b className="block font-semibold text-[var(--adm-text,#f4f7fc)] truncate text-[0.92rem]">
                 {currentUser?.nome || 'Vitor Leonardo'}
               </b>
-              <span className="text-[0.8rem] text-[var(--adm-mut,#a9b8cf)]">
-                {isMaster ? 'Perfil Master' : 'Técnico Homologado'}
+              <span className="block text-[0.8rem] text-[var(--adm-mut,#a9b8cf)] truncate" title={cargoPerfil}>
+                {cargoPerfil}
               </span>
             </div>
           </div>

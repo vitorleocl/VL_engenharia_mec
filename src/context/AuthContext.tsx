@@ -23,6 +23,8 @@ interface AuthContextType {
   loginWithGoogle: () => Promise<void>;
   loginAsMasterDirect: () => Promise<void>;
   solicitarAcesso: (motivo?: string) => Promise<boolean>;
+  /** Atualiza em memória os dados do usuário logado (usado após edição de perfil). */
+  atualizarPerfilAtual: (dados: Partial<Usuario>) => void;
   logout: () => Promise<void>;
   clearUnauthorized: () => void;
   clearAuthError: () => void;
@@ -100,7 +102,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
         if (isMaster) {
           // O e-mail master vitorleonardocl@gmail.com SEMPRE tem acesso total como Master
-          const masterUser: Usuario = {
+          const masterBase: Usuario = {
             uid: user.uid,
             nome: user.displayName || 'Eng. Vitor Leonardo',
             email: user.email,
@@ -110,11 +112,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             ativo: true,
             criadoEm: new Date().toISOString(),
           };
+          let masterUser = masterBase;
 
           try {
             if (db && !isFirestoreWriteQuotaBlocked()) {
               const userSnap = await getDoc(doc(db, 'usuarios', user.uid));
-              if (!userSnap.exists() || userSnap.data()?.role !== 'master') {
+              if (userSnap.exists()) {
+                const dados = userSnap.data() as Usuario;
+                // Preserva nome, cargo e foto editados no painel.
+                masterUser = {
+                  ...masterBase,
+                  ...dados,
+                  role: 'master',
+                  ativo: true,
+                  fotoUrl: dados.fotoUrl,
+                };
+                if (dados.role !== 'master') {
+                  await setDoc(doc(db, 'usuarios', user.uid), { role: 'master', ativo: true }, { merge: true });
+                }
+              } else {
                 await setDoc(doc(db, 'usuarios', user.uid), masterUser, { merge: true });
               }
             }
@@ -173,6 +189,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
           } catch (err) {
             console.warn('[Auth] Aviso ao verificar permissões no Firestore:', err);
+          }
+
+          if (authorizedUser && !authorizedUser.fotoUrl && user.photoURL) {
+            authorizedUser = { ...authorizedUser, fotoUrl: user.photoURL };
           }
 
           if (authorizedUser) {
@@ -324,6 +344,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         id,
         email: emailSolicitante,
         nome: pendingGoogleUser?.nome || emailSolicitante,
+        fotoUrl: auth.currentUser.photoURL || undefined,
         dataSolicitacao: new Date().toISOString(),
         status: 'pendente',
         motivo: motivo || 'Acesso à Área Técnica e Administrativa'
@@ -357,6 +378,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       console.warn('[Auth] Falha ao enviar solicitação de acesso:', err);
       return false;
     }
+  };
+
+  const atualizarPerfilAtual = (dados: Partial<Usuario>) => {
+    setCurrentUser(prev => (prev ? { ...prev, ...dados } : prev));
   };
 
   const logout = async () => {
@@ -396,6 +421,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         loginWithGoogle,
         loginAsMasterDirect,
         solicitarAcesso,
+        atualizarPerfilAtual,
         logout,
         clearUnauthorized,
         clearAuthError,

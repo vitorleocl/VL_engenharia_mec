@@ -533,7 +533,7 @@ function normalizarLaudoPadrao(l: Laudo, clientesLista: Cliente[]): Laudo {
 }
 
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { currentUser, firebaseUser, isOnline } = useAuth();
+  const { currentUser, firebaseUser, isOnline, atualizarPerfilAtual } = useAuth();
 
   const [clientes, setClientes] = useState<Cliente[]>(() => {
     const removidosSet = new Set<string>(loadStorage('vl_clientes_removidos_ids', []));
@@ -3188,6 +3188,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
     }
     registrarLog('usuarios', uid, 'editar', `Dados do usuário atualizados: ${dados.nome || dados.email || uid}`);
+    if (currentUser?.uid === uid) {
+      atualizarPerfilAtual(dados);
+    }
   };
 
   const removerUsuario = (uid: string) => {
@@ -3258,6 +3261,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       role,
       cargo: cargo || cargoPadrao,
       ...(role === 'cliente' && clienteId ? { clienteId } : {}),
+      ...(solicitacao.fotoUrl ? { fotoUrl: solicitacao.fotoUrl } : {}),
       ativo: true,
       aprovadoPor: 'vitorleonardocl@gmail.com',
       criadoEm: new Date().toISOString()

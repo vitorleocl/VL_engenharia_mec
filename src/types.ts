@@ -9,6 +9,7 @@ export interface Usuario {
   cargo?: string;
   crea?: string;
   ativo?: boolean;
+  fotoUrl?: string;
   criadoEm: string;
   aprovadoPor?: string;
 }
