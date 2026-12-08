@@ -578,6 +578,27 @@ async function conectorMcp(req: IncomingMessage, res: ServerResponse, token: str
   responder(res, 200, Array.isArray(corpo) ? respostas : respostas[0]);
 }
 
+
+/* Verificação pública (QR code do laudo): quem escaneia não está logado e as regras do
+   Firestore não deixam ler laudos. Esta rota lê no servidor e devolve só os campos que a
+   página /verificar mostra, sem anexos, contatos nem textos internos. */
+const normCodigo = (v: any) => String(v || '').toUpperCase().replace(/^LAU-/, 'LAR-').replace(/[^A-Z0-9]/g, '');
+async function verificarLaudoPublico(res: ServerResponse, url: URL): Promise<void> {
+  const codigo = normCodigo(url.searchParams.get('codigo'));
+  if (codigo.length < 4 || codigo.length > 60) { responder(res, 400, { error: 'Informe o código do laudo.' }); return; }
+  const laudos = await mcpColecao('laudos');
+  const l = laudos.find((x) => normCodigo(x.codigoVerificacao) === codigo || normCodigo(x.numero) === codigo);
+  res.setHeader('Cache-Control', 'no-store');
+  if (!l) { responder(res, 404, { encontrado: false }); return; }
+  const campos = ['id', 'numero', 'tipo', 'status', 'revisao', 'emitidoEm', 'dataInspecao', 'clienteId', 'clienteNome', 'clienteCnpj',
+    'ativoId', 'ativoIdentificacao', 'ativoFabricante', 'ativoModelo', 'ativoNumeroSerie', 'localVistoria', 'artNumero', 'parecer',
+    'justificativaParecer', 'codigoVerificacao', 'hashPdf'];
+  const laudo: Record<string, unknown> = {};
+  for (const c of campos) if (l[c] != null && l[c] !== '') laudo[c] = l[c];
+  if (l.artArquivoUrl) laudo.artArquivoUrl = 'anexada';
+  responder(res, 200, { encontrado: true, laudo });
+}
+
 export default async function handler(request: IncomingMessage, response: ServerResponse): Promise<void> {
   const url = new URL(String(request.url || '/'), 'http://localhost');
   const caminho = url.pathname;
@@ -602,6 +623,10 @@ export default async function handler(request: IncomingMessage, response: Server
     if (rotaMcp) {
       const chave = rotaMcp[1] ? decodeURIComponent(rotaMcp[1]) : String(url.searchParams.get('chave') || '');
       await conectorMcp(request, response, chave, metodo);
+      return;
+    }
+    if (caminho === '/api/verificar' && metodo === 'GET') {
+      await verificarLaudoPublico(response, url);
       return;
     }
     if (caminho === '/api/proxy-image' && metodo === 'GET') {

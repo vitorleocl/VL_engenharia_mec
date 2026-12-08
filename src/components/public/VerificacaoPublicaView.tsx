@@ -34,7 +34,7 @@ export const VerificacaoPublicaView: React.FC = () => {
   const codigoNormalizado = codigoInput.trim().toUpperCase();
 
   // Busca o laudo pelo código de verificação ou pelo número do laudo
-  const laudo = useMemo(() => {
+  const laudoLocal = useMemo(() => {
     if (!codigoNormalizado) return null;
     const normalizar = (val?: string) =>
       (val || '')
@@ -52,6 +52,30 @@ export const VerificacaoPublicaView: React.FC = () => {
       return matchVerif || matchNum || matchId || matchNormVerif || matchNormNum;
     });
   }, [laudos, codigoNormalizado]);
+
+  // Quem escaneia o QR code não está logado: sem laudo local, consulta o servidor.
+  const [laudoRemoto, setLaudoRemoto] = useState<any | null>(null);
+  const [consultando, setConsultando] = useState(false);
+  useEffect(() => {
+    setLaudoRemoto(null);
+    if (!codigoNormalizado || laudoLocal) return;
+    let ativoReq = true;
+    const t = setTimeout(async () => {
+      setConsultando(true);
+      try {
+        const r = await fetch('/api/verificar?codigo=' + encodeURIComponent(codigoNormalizado));
+        const j = r.ok ? await r.json() : null;
+        if (ativoReq) setLaudoRemoto(j?.encontrado ? j.laudo : null);
+      } catch {
+        if (ativoReq) setLaudoRemoto(null);
+      } finally {
+        if (ativoReq) setConsultando(false);
+      }
+    }, 350);
+    return () => { ativoReq = false; clearTimeout(t); };
+  }, [codigoNormalizado, laudoLocal]);
+
+  const laudo: any = laudoLocal || laudoRemoto;
 
   const cliente = useMemo(() => {
     if (!laudo) return null;
@@ -250,15 +274,19 @@ export const VerificacaoPublicaView: React.FC = () => {
                         Código de Verificação Pública
                       </span>
                       <span className="font-mono text-sm text-blue-300 font-bold block mt-0.5">
-                        {laudo.codigoVerificacao || `${laudo.numero}-7K4Q`}
+                        {laudo.codigoVerificacao || laudo.numero}
                       </span>
-                      <span className="text-[10px] text-slate-400 block mt-1 font-mono">
-                        Hash SHA-256: {laudo.hashPdf || 'd4e5f6...a1b2'}
-                      </span>
+                      {laudo.hashPdf && (
+                        <span className="text-[10px] text-slate-400 block mt-1 font-mono">
+                          Hash SHA-256: {laudo.hashPdf}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
               </div>
+            ) : consultando ? (
+              <div className="p-8 text-center text-sm text-slate-400" role="status">Consultando o registro…</div>
             ) : (
               <div className="p-8 text-center">
                 <AlertTriangle className="w-12 h-12 text-rose-500 mx-auto mb-3" />
