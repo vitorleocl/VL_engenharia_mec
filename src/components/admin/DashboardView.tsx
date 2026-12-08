@@ -369,7 +369,7 @@ export const DashboardView: React.FC = () => {
                     return (
                       <tr 
                         key={laudo.id} 
-                        onClick={() => navigate(`/admin/laudos/${laudo.id}`)}
+                        onClick={() => navigate(`/admin/laudos/${laudo.id}/imprimir`)}
                         className="group hover:bg-[rgba(110,161,255,0.06)] transition-colors cursor-pointer"
                       >
                         <td className="py-4 px-3 align-top">

@@ -882,7 +882,7 @@ export const ChecklistCampoFormModal: React.FC<ChecklistCampoFormModalProps> = (
 
     const { laudoId } = gerarOuAtualizarLaudoDeChecklist(res.registro);
     onSaved(res.id);
-    navigate(`/admin/laudos/${laudoId}`);
+    navigate(`/admin/laudos/${laudoId}/imprimir`);
   };
 
   return (

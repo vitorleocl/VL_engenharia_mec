@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useParams, useSearchParams, Link } from 'react-router-dom';
 import { 
   Printer, 
   ArrowLeft, 
@@ -13,7 +13,6 @@ import { LaudoDocSheets } from './LaudoDocSheets';
 export const LaudoPrintView: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const { laudos, clientes, ativos } = useData();
 
   const laudo = useMemo(() => {
@@ -29,7 +28,7 @@ export const LaudoPrintView: React.FC = () => {
   }, [ativos, laudo]);
 
   const clienteNome = laudo?.clienteNome || cliente?.razaoSocial || cliente?.nomeFantasia || 'Cliente';
-  const numeroLaudo = (laudo?.numero || 'LAR-2026-001').replace('/', '-');
+  const numeroLaudo = (laudo?.numero || 'VL-LTP-2026-0001').replace('/', '-');
   const revisao = laudo?.revisao || '00';
 
   // Configurar título do documento para o nome do arquivo no download nativo
@@ -76,13 +75,13 @@ export const LaudoPrintView: React.FC = () => {
       {/* Barra superior de controle na tela (Oculta na impressão @media print) */}
       <header className="no-print sticky top-0 z-50 bg-[#0B1E3D] text-white px-4 py-3 shadow-lg flex flex-wrap items-center justify-between gap-3 border-b border-blue-900/50">
         <div className="flex items-center gap-3">
-          <button 
-            onClick={() => navigate(`/admin/laudos/${laudo.id}`)}
+          <Link 
+            to="/admin/laudos"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition"
           >
             <ArrowLeft className="w-4 h-4" />
-            Voltar ao Editor
-          </button>
+            Voltar para Central de Laudos
+          </Link>
           <div className="hidden sm:block">
             <span className="text-xs text-blue-200 block">Laudo de Inspeção e Conformidade</span>
             <strong className="text-sm text-white font-mono">{laudo.numero} • {clienteNome}</strong>

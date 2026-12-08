@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { 
   Plus, 
   Search, 
@@ -20,7 +20,7 @@ import { useAuth } from '../../context/AuthContext';
 import { LaudoPdfExportModal } from './LaudoPdfExportModal';
 import { AnexarLaudoAssinadoModal } from './AnexarLaudoAssinadoModal';
 import { PublicarNoSiteModal } from './PublicarNoSiteModal';
-import { EditarDadosLaudoModal } from './EditarDadosLaudoModal';
+import { RenomearLaudoModal } from './RenomearLaudoModal';
 import { Laudo, TrabalhoPublicadoSite } from '../../types';
 import { resolverUrlPdfVisualizacao } from '../../lib/pdfStorage';
 
@@ -37,7 +37,6 @@ export const LaudosCentralView: React.FC = () => {
     servicosCatalogo,
   } = useData();
   const { currentUser } = useAuth();
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   // Search & Status Filter
@@ -48,7 +47,7 @@ export const LaudosCentralView: React.FC = () => {
   const [modalNovoAberto, setModalNovoAberto] = useState(searchParams.get('novo') === '1');
   const [laudoExportandoPdf, setLaudoExportandoPdf] = useState<Laudo | null>(null);
   const [laudoParaExcluir, setLaudoParaExcluir] = useState<Laudo | null>(null);
-  const [laudoEditandoDados, setLaudoEditandoDados] = useState<Laudo | null>(null);
+  const [laudoRenomeando, setLaudoRenomeando] = useState<Laudo | null>(null);
   const [modalPdfAssinadoAberto, setModalPdfAssinadoAberto] = useState(false);
   const [laudoParaAnexarPdf, setLaudoParaAnexarPdf] = useState<Laudo | null>(null);
   const [laudoVisualizandoPdfAssinado, setLaudoVisualizandoPdfAssinado] = useState<Laudo | null>(null);
@@ -345,7 +344,7 @@ export const LaudosCentralView: React.FC = () => {
       ? `${clienteSel.endereco.logradouro ? clienteSel.endereco.logradouro + ', ' : ''}${clienteSel.endereco.numero ? clienteSel.endereco.numero + ' - ' : ''}${clienteSel.endereco.bairro ? clienteSel.endereco.bairro + ' - ' : ''}${clienteSel.endereco.cidade}/${clienteSel.endereco.estado || 'PE'}`.trim()
       : '';
 
-    const novoId = criarNovoLaudo({
+    criarNovoLaudo({
       tipo: activeSubtipo.nome,
       clienteId: clienteSel.id,
       clienteNome: clienteSel.razaoSocial || clienteSel.nomeFantasia,
@@ -377,7 +376,6 @@ export const LaudosCentralView: React.FC = () => {
     setModalNovoAberto(false);
     setSearchParams({});
     showToast('Rascunho de laudo criado com sucesso!');
-    navigate(`/admin/laudos/${novoId}`);
   };
 
   return (
@@ -522,7 +520,7 @@ export const LaudosCentralView: React.FC = () => {
                       {isCliente ? (
                         <span className="block text-[var(--ink)] font-semibold" title={laudo.numero}>{laudo.numero}</span>
                       ) : (
-                        <Link to={`/admin/laudos/${laudo.id}`} className="block text-[var(--ink)] font-semibold hover:text-[var(--blue)] hover:underline" title="Abrir o laudo">{laudo.numero}</Link>
+                        <Link to={`/admin/laudos/${laudo.id}/imprimir`} className="block text-[var(--ink)] font-semibold hover:text-[var(--blue)] hover:underline" title="Visualizar o laudo (somente leitura)">{laudo.numero}</Link>
                       )}
                       <small className="text-[var(--muted)] text-xs block max-w-[240px] truncate">
                         {laudo.tipo}
@@ -655,9 +653,9 @@ export const LaudosCentralView: React.FC = () => {
                         <>
                           <button
                             type="button"
-                            onClick={() => setLaudoEditandoDados(laudo)}
+                            onClick={() => setLaudoRenomeando(laudo)}
                             className="btn-tech sm text-xs py-1 px-2"
-                            title="Editar dados do laudo (número, cliente, ativo…)"
+                            title="Renomear laudo (nome/número)"
                           >
                             <Edit className="w-3.5 h-3.5" />
                           </button>
@@ -1016,10 +1014,10 @@ export const LaudosCentralView: React.FC = () => {
         </div>
       )}
 
-      {laudoEditandoDados && !isCliente && (
-        <EditarDadosLaudoModal
-          laudo={laudoEditandoDados}
-          onClose={() => setLaudoEditandoDados(null)}
+      {laudoRenomeando && !isCliente && (
+        <RenomearLaudoModal
+          laudo={laudoRenomeando}
+          onClose={() => setLaudoRenomeando(null)}
           onSalvo={showToast}
         />
       )}

@@ -225,7 +225,7 @@ export const ChecklistCampoView: React.FC = () => {
 
   const handleGerarOuAbrirLaudo = (chk: ChecklistCampo) => {
     const { laudoId } = gerarOuAtualizarLaudoDeChecklist(chk);
-    navigate(`/admin/laudos/${laudoId}`);
+    navigate(`/admin/laudos/${laudoId}/imprimir`);
   };
 
   return (
@@ -687,7 +687,7 @@ Este é um resumo do checklist de campo. Para esclarecimentos, responda a esta m
                     {!isCliente && laudoVinculado && (
                       <button
                         type="button"
-                        onClick={() => navigate(`/admin/laudos/${laudoVinculado.id}`)}
+                        onClick={() => navigate(`/admin/laudos/${laudoVinculado.id}/imprimir`)}
                         className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/35 text-emerald-500 hover:underline inline-flex items-center gap-1 cursor-pointer"
                         title="Abrir laudo vinculado"
                       >

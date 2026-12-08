@@ -818,7 +818,7 @@ export const FaturamentoView: React.FC = () => {
                                   <button
                                     key={l.id}
                                     type="button"
-                                    onClick={() => navigate(`/admin/laudos/${l.id}`)}
+                                    onClick={() => navigate(`/admin/laudos/${l.id}/imprimir`)}
                                     className="text-left p-2.5 rounded-lg border border-[var(--adm-line,rgba(159,176,200,0.16))] hover:border-[var(--adm-blue-soft,#6ea1ff)] bg-[var(--adm-card,#0f2038)] transition flex items-center justify-between gap-2 cursor-pointer"
                                   >
                                     <div className="min-w-0">

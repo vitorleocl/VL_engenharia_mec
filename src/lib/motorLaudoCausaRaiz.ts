@@ -84,7 +84,7 @@ DIRETRIZES DE PERSONA E LINGUAGEM:
 3. Imparcialidade e Isenção: A análise pericial é puramente técnica, baseada na materialidade das evidências, quilometragem percorrida, dados de odômetro e intervalos cronológicos documentados.
 4. Estrutura Obrigatória do Documento Final:
    O laudo deve seguir exatamente a seguinte estrutura encadeada de seções:
-   1. Cabeçalho Institucional (padrão sequencial LAR-AAAA-NNN, ART CREA-PE, qualificação do perito)
+   1. Cabeçalho Institucional (padrão sequencial VL-LTP-AAAA-NNNN, ART CREA-PE, qualificação do perito)
    2. Carta de Apresentação (ofício formal com resumo cronológico e limitações comerciais/sigilo de terceiros)
    3. Sumário Executivo (estruturado conforme seções preenchidas)
    4. Destinatário e Qualificação do Responsável Técnico
@@ -137,7 +137,7 @@ ${dados.escopo.quesitosEspecificos ? `- Quesitos Específicos do Contratante: "$
 
 DADOS DA EMISSÃO:
 - Cliente / Contratante: ${dados.clienteNome || 'Cliente Corporativo'} (${dados.clienteCnpj || 'CNPJ sob consulta'})
-- Laudo Número: ${dados.laudoNumero || `LAR-${new Date().getFullYear()}-001`}
+- Laudo Número: ${dados.laudoNumero || `VL-LTP-${new Date().getFullYear()}-0001`}
 - ART CREA-PE Vinculada: ${dados.artNumero || 'Pendente de registro'}
 - Perito: Eng. Vitor Leonardo (CREA-PE 1822299490)
 
@@ -174,7 +174,7 @@ export function gerarLaudoCausaRaizOffline(dados: DadosEntradaCausaRaiz): Result
   const kmIntervalo = kmDiffNum > 0 ? `${kmDiffNum.toLocaleString('pt-BR')} km` : dados.contexto.kmIntervalo ? `${dados.contexto.kmIntervalo}` : 'Ciclo operacional integral';
   const veiculoDesc = `${dados.ativo.marca || 'Veículo'} ${dados.ativo.modelo || ''} (Ano: ${dados.ativo.anoModelo || 'N/I'}, Placa: ${dados.ativo.placa || 'N/I'})`;
   const clienteNome = dados.clienteNome || 'Cliente Corporativo';
-  const laudoNumero = dados.laudoNumero || `LAR-${new Date().getFullYear()}-001`;
+  const laudoNumero = dados.laudoNumero || `VL-LTP-${new Date().getFullYear()}-0001`;
   const artNumero = dados.artNumero || 'Pendente de registro';
   const dataHoje = dados.dataEmissao || new Date().toLocaleDateString('pt-BR');
 

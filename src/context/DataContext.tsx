@@ -1918,10 +1918,10 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setLogsAuditoria(prev => [novoLog, ...prev]);
   };
 
-  // Atomic Sequence Generator (e.g. LAR-2026-001 or NR12-2026-001)
+  // Atomic Sequence Generator (e.g. VL-LTP-2026-0001 or NR12-2026-0001)
   const gerarNumeroLaudo = (prefixoPersonalizado?: string): string => {
     const anoAtual = new Date().getFullYear();
-    const prefixo = prefixoPersonalizado ? `${prefixoPersonalizado}-${anoAtual}-` : `LAR-${anoAtual}-`;
+    const prefixo = prefixoPersonalizado ? `${prefixoPersonalizado}-${anoAtual}-` : `VL-LTP-${anoAtual}-`;
     
     // Find highest sequential number this year for this prefix
     let maxNum = 0;
@@ -1935,7 +1935,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
 
     const proximoNum = maxNum + 1;
-    return `${prefixo}${String(proximoNum).padStart(3, '0')}`;
+    return `${prefixo}${String(proximoNum).padStart(4, '0')}`;
   };
 
   // Atualizar Taxonomia

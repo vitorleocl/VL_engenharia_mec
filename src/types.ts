@@ -612,7 +612,7 @@ export interface Laudo {
   revisao?: string; // ex: '00'
   revisaoCongelada?: boolean;
   emitidoEm?: string;
-  codigoVerificacao?: string; // ex: 'LAR-2026-001-7K4Q'
+  codigoVerificacao?: string; // ex: 'VL-LTP-2026-0001-7K4Q'
   hashPdf?: string;
   parecer?: 'liberado' | 'liberado_restricoes' | 'nao_liberado';
   justificativaParecer?: string;

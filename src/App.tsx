@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
 import { ThemeProvider } from './context/ThemeContext';
@@ -22,13 +22,17 @@ import { OrcamentoEditorView } from './components/admin/OrcamentoEditorView';
 import { FaturamentoView } from './components/admin/FaturamentoView';
 import { AgendaView } from './components/admin/AgendaView';
 import { LaudosCentralView } from './components/admin/LaudosCentralView';
-import { LaudoEditorView } from './components/admin/LaudoEditorView';
 import { ChecklistCampoView } from './components/admin/ChecklistCampoView';
 import { ServicosView } from './components/admin/ServicosView';
 import { GestaoView } from './components/admin/GestaoView';
 import { PropostaPrintView } from './components/admin/PropostaPrintView';
 import { LaudoPrintView } from './components/admin/LaudoPrintView';
 import { VerificacaoPublicaView } from './components/public/VerificacaoPublicaView';
+function RedirecionarLaudoParaVisualizacao() {
+  const { id } = useParams<{ id: string }>();
+  return <Navigate to={id ? `/admin/laudos/${id}/imprimir` : '/admin/laudos'} replace />;
+}
+
 function FloatingContactHelper() {
   const location = useLocation();
   // Don't show WhatsApp floating badge inside operations admin panel or login routes
@@ -182,11 +186,7 @@ export default function App() {
               />
               <Route
                 path="/admin/laudos/:id"
-                element={
-                  <AdminLayout>
-                    <LaudoEditorView />
-                  </AdminLayout>
-                }
+                element={<RedirecionarLaudoParaVisualizacao />}
               />
               <Route
                 path="/admin/laudos/:id/imprimir"

@@ -25,7 +25,7 @@ export const LaudoDocSheets: React.FC<LaudoDocSheetsProps> = ({
   const medidorRef = useRef<HTMLDivElement>(null);
 
   // Identificação e controle
-  const numero = laudo.numero || 'LAR-2026-001';
+  const numero = laudo.numero || 'VL-LTP-2026-0001';
   const revisao = laudo.revisao || '00';
   const dataVistoria = laudo.dataInspecao || '30/10/2026';
   const emitidoEm = laudo.emitidoEm || '11/11/2026';
