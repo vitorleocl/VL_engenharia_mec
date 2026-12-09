@@ -13,7 +13,8 @@ import {
   Share2,
   Trash2,
   FileUp,
-  Globe
+  Globe,
+  Send
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
@@ -21,6 +22,7 @@ import { LaudoPdfExportModal } from './LaudoPdfExportModal';
 import { AnexarLaudoAssinadoModal } from './AnexarLaudoAssinadoModal';
 import { PublicarNoSiteModal } from './PublicarNoSiteModal';
 import { RenomearLaudoModal } from './RenomearLaudoModal';
+import { EnviarLaudoClienteModal } from './EnviarLaudoClienteModal';
 import { Laudo, TrabalhoPublicadoSite } from '../../types';
 import { resolverUrlPdfVisualizacao } from '../../lib/pdfStorage';
 
@@ -51,6 +53,7 @@ export const LaudosCentralView: React.FC = () => {
   const [modalPdfAssinadoAberto, setModalPdfAssinadoAberto] = useState(false);
   const [laudoParaAnexarPdf, setLaudoParaAnexarPdf] = useState<Laudo | null>(null);
   const [laudoVisualizandoPdfAssinado, setLaudoVisualizandoPdfAssinado] = useState<Laudo | null>(null);
+  const [laudoParaEnviar, setLaudoParaEnviar] = useState<Laudo | null>(null);
   const [pdfPreviewSrc, setPdfPreviewSrc] = useState<string | null>(null);
   const [pdfPreviewErro, setPdfPreviewErro] = useState<string | null>(null);
   const [laudoParaPublicar, setLaudoParaPublicar] = useState<Laudo | null>(null);
@@ -530,6 +533,17 @@ export const LaudosCentralView: React.FC = () => {
                         >
                           <FileCheck2 className="w-3 h-3" />
                           <span>PDF Assinado</span>
+                        </button>
+                      )}
+                      {temPdfAssinado && !isCliente && (
+                        <button
+                          type="button"
+                          onClick={() => setLaudoParaEnviar(laudo)}
+                          className="mt-1.5 ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#25D366]/10 text-[#128C4B] border border-[#25D366]/40 hover:bg-[#25D366]/20 transition-colors cursor-pointer"
+                          title="Enviar o laudo assinado ao cliente por WhatsApp ou e-mail"
+                        >
+                          <Send className="w-3 h-3" />
+                          <span>Enviar</span>
                         </button>
                       )}
                     </td>
@@ -1044,6 +1058,10 @@ export const LaudosCentralView: React.FC = () => {
       />
 
       {/* Modal: Visualizador In-App do PDF Assinado */}
+      {laudoParaEnviar && (
+        <EnviarLaudoClienteModal laudo={laudoParaEnviar} onClose={() => setLaudoParaEnviar(null)} />
+      )}
+
       {laudoVisualizandoPdfAssinado && laudoVisualizandoPdfAssinado.laudoAssinadoPdfUrl && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(5,14,28,0.78)] backdrop-blur-xs"
