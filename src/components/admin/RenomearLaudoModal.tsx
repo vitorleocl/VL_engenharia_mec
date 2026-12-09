@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { X, PencilLine, AlertTriangle } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { X, PencilLine, AlertTriangle, Sparkles } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { Laudo } from '../../types';
 
@@ -12,19 +12,60 @@ interface Props {
 const campo = 'w-full p-2.5 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] font-medium';
 
 /**
- * Renomeia apenas o número/nome do laudo, sem abrir nenhuma edição de conteúdo.
- * Também atualiza o código de verificação e as menções ao número antigo dentro do documento.
+ * Permite corrigir apenas o nome/número e o tipo do laudo, sem abrir edição de conteúdo.
+ * Também mantém coerentes o código de verificação, o orçamento vinculado e as menções
+ * ao número antigo dentro do documento.
  */
 export const RenomearLaudoModal: React.FC<Props> = ({ laudo, onClose, onSalvo }) => {
-  const { laudos, orcamentos, atualizarLaudo, atualizarOrcamento } = useData();
+  const { laudos, orcamentos, servicosCatalogo, atualizarLaudo, atualizarOrcamento } = useData();
 
   const [numero, setNumero] = useState(laudo.numero || '');
+  const [tipo, setTipo] = useState(laudo.tipo || '');
   const [erro, setErro] = useState<string | null>(null);
+
+  // Orçamento que deu origem (ou está vinculado) a este laudo.
+  const orcamentoVinculado = useMemo(
+    () =>
+      (orcamentos || []).find(
+        (o) => o.laudoGeradoId === laudo.id || (!!laudo.orcamentoOrigemId && o.id === laudo.orcamentoOrigemId)
+      ),
+    [orcamentos, laudo.id, laudo.orcamentoOrigemId]
+  );
+
+  // Subtipos do catálogo de serviços, indexados pelo nome, para sugerir o tipo
+  // e manter norma de referência / tipoLaudoId coerentes quando houver correspondência.
+  const subtiposPorNome = useMemo(() => {
+    const mapa = new Map<string, { id?: string; normaRef?: string }>();
+    (servicosCatalogo || []).forEach((servico) => {
+      (servico.subtipos || []).forEach((sub) => {
+        if (sub.nome) mapa.set(sub.nome.trim(), { id: sub.id, normaRef: sub.normaRef });
+      });
+    });
+    return mapa;
+  }, [servicosCatalogo]);
+
+  const sugestoesTipo = useMemo(() => {
+    const nomes = new Set<string>();
+    subtiposPorNome.forEach((_valor, nome) => nomes.add(nome));
+    (laudos || []).forEach((l) => {
+      if (l.tipo) nomes.add(l.tipo.trim());
+    });
+    if (orcamentoVinculado?.servico) nomes.add(orcamentoVinculado.servico.trim());
+    return Array.from(nomes).filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }, [subtiposPorNome, laudos, orcamentoVinculado?.servico]);
 
   const salvar = () => {
     const numeroLimpo = numero.trim();
+    const tipoLimpo = tipo.trim();
+    const numeroAtual = (laudo.numero || '').trim();
+    const tipoAtual = (laudo.tipo || '').trim();
+
     if (!numeroLimpo) {
       setErro('Informe o novo nome/número do laudo.');
+      return;
+    }
+    if (!tipoLimpo) {
+      setErro('Informe o tipo do laudo.');
       return;
     }
     if (laudos.some((l) => l.id !== laudo.id && (l.numero || '').trim().toLowerCase() === numeroLimpo.toLowerCase())) {
@@ -32,39 +73,67 @@ export const RenomearLaudoModal: React.FC<Props> = ({ laudo, onClose, onSalvo })
       return;
     }
 
-    if (numeroLimpo === laudo.numero) {
+    const numeroMudou = numeroLimpo !== numeroAtual;
+    const tipoMudou = tipoLimpo !== tipoAtual;
+
+    if (!numeroMudou && !tipoMudou) {
       onClose();
       return;
     }
 
-    const patch: Record<string, any> = { numero: numeroLimpo };
+    const patch: Record<string, any> = {};
 
-    // Mantém o código de verificação coerente quando ele foi gerado a partir do número.
-    if (laudo.numero && laudo.codigoVerificacao?.startsWith(laudo.numero)) {
-      patch.codigoVerificacao = `${numeroLimpo}${laudo.codigoVerificacao.slice(laudo.numero.length)}`;
+    if (numeroMudou) {
+      patch.numero = numeroLimpo;
+
+      // Mantém o código de verificação coerente quando ele foi gerado a partir do número.
+      if (laudo.numero && laudo.codigoVerificacao?.startsWith(laudo.numero)) {
+        patch.codigoVerificacao = `${numeroLimpo}${laudo.codigoVerificacao.slice(laudo.numero.length)}`;
+      }
+
+      // Atualiza menções ao número antigo dentro do conteúdo técnico já gerado.
+      if (laudo.numero && Array.isArray(laudo.secoes) && laudo.secoes.length > 0) {
+        patch.secoes = laudo.secoes.map((sec) => {
+          const html = sec.conteudoHtml || '';
+          return html.includes(laudo.numero)
+            ? { ...sec, conteudoHtml: html.split(laudo.numero).join(numeroLimpo) }
+            : sec;
+        });
+      }
     }
 
-    // Atualiza menções ao número antigo dentro do conteúdo técnico já gerado.
-    if (laudo.numero && Array.isArray(laudo.secoes) && laudo.secoes.length > 0) {
-      patch.secoes = laudo.secoes.map((sec) => {
-        const html = sec.conteudoHtml || '';
-        return html.includes(laudo.numero)
-          ? { ...sec, conteudoHtml: html.split(laudo.numero).join(numeroLimpo) }
-          : sec;
-      });
+    if (tipoMudou) {
+      patch.tipo = tipoLimpo;
+
+      const subtipo = subtiposPorNome.get(tipoLimpo);
+      if (subtipo) {
+        if (subtipo.id) patch.tipoLaudoId = subtipo.id;
+        if (subtipo.normaRef) patch.normasReferencia = subtipo.normaRef;
+      } else if (laudo.tipoLaudoId) {
+        // Tipo livre digitado pelo usuário: remove o vínculo antigo com o catálogo.
+        patch.tipoLaudoId = null;
+      }
     }
 
     atualizarLaudo(laudo.id, patch);
 
-    (orcamentos || [])
-      .filter((o) => o.laudoGeradoId === laudo.id)
-      .forEach((o) => atualizarOrcamento(o.id, { laudoGeradoNumero: numeroLimpo } as any));
+    if (numeroMudou) {
+      (orcamentos || [])
+        .filter((o) => o.laudoGeradoId === laudo.id)
+        .forEach((o) => atualizarOrcamento(o.id, { laudoGeradoNumero: numeroLimpo } as any));
+    }
 
-    onSalvo(`Laudo renomeado para ${numeroLimpo}.`);
+    const alteracoes = [numeroMudou ? 'nome/número' : null, tipoMudou ? 'tipo' : null]
+      .filter(Boolean)
+      .join(' e ');
+    onSalvo(`Laudo atualizado (${alteracoes}).`);
     onClose();
   };
 
   const finalizado = laudo.status === 'finalizado' || !!laudo.artNumero;
+  const tipoDiferenteDoOrcamento =
+    !!orcamentoVinculado?.servico &&
+    orcamentoVinculado.servico.trim().toLowerCase() !== tipo.trim().toLowerCase();
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(5,14,28,0.7)]" role="dialog" aria-modal="true">
@@ -75,9 +144,9 @@ export const RenomearLaudoModal: React.FC<Props> = ({ laudo, onClose, onSalvo })
               <PencilLine className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-[18px] font-bold">Renomear laudo</h2>
+              <h2 className="text-[18px] font-bold">Editar laudo</h2>
               <p className="text-[var(--muted)] text-[12.5px] mt-0.5">
-                Altere apenas o nome/número. O conteúdo do laudo não é editado aqui.
+                Altere apenas o nome/número e o tipo. O conteúdo do laudo não é editado aqui.
               </p>
             </div>
           </div>
@@ -122,6 +191,68 @@ export const RenomearLaudoModal: React.FC<Props> = ({ laudo, onClose, onSalvo })
             </span>
           </label>
 
+          <label className="block text-[12px] font-semibold">
+            <span className="mb-1 block">Tipo do laudo</span>
+            <input
+              value={tipo}
+              onChange={(e) => {
+                setTipo(e.target.value);
+                setErro(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') salvar();
+              }}
+              list="sugestoes-tipo-laudo"
+              className={campo}
+              placeholder="Ex.: Laudo de Conformidade NR-12"
+            />
+            <datalist id="sugestoes-tipo-laudo">
+              {sugestoesTipo.map((nome) => (
+                <option key={nome} value={nome} />
+              ))}
+            </datalist>
+            <span className="block text-[11.5px] text-[var(--muted)] mt-1.5 font-normal">
+              Selecione uma sugestão do catálogo ou digite um tipo livre.
+            </span>
+          </label>
+
+          {orcamentoVinculado && (
+            <div className="rounded-lg border border-[var(--line)] bg-[var(--paper)] p-3 space-y-2 text-[12px]">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+                    Orçamento vinculado
+                  </span>
+                  <strong className="block text-[var(--ink)]">
+                    Proposta · {orcamentoVinculado.codigoProposta || orcamentoVinculado.id}
+                  </strong>
+                  <span className="block text-[var(--muted)] truncate" title={orcamentoVinculado.servico}>
+                    Serviço: {orcamentoVinculado.servico}
+                  </span>
+                </div>
+                {tipoDiferenteDoOrcamento && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTipo(orcamentoVinculado.servico);
+                      setErro(null);
+                    }}
+                    className="btn-tech sm text-[11px] py-1 px-2 inline-flex items-center gap-1 shrink-0"
+                    title="Copiar o serviço do orçamento para o tipo do laudo"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    <span>Usar este tipo</span>
+                  </button>
+                )}
+              </div>
+              {tipoDiferenteDoOrcamento && (
+                <p className="text-[11px] text-amber-600 dark:text-amber-400 font-medium">
+                  O tipo do laudo está diferente do serviço da proposta. Use o botão acima para alinhar.
+                </p>
+              )}
+            </div>
+          )}
+
           {erro && <p className="text-xs text-rose-500 font-semibold">{erro}</p>}
         </div>
 
@@ -130,7 +261,7 @@ export const RenomearLaudoModal: React.FC<Props> = ({ laudo, onClose, onSalvo })
             Cancelar
           </button>
           <button type="button" onClick={salvar} className="btn-tech pri text-[14px] px-4 py-2">
-            Salvar nome
+            Salvar alterações
           </button>
         </div>
       </div>

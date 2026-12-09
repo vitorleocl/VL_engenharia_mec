@@ -517,11 +517,7 @@ export const LaudosCentralView: React.FC = () => {
                 return (
                   <tr key={laudo.id} className="hover:bg-[var(--paper)] transition-colors">
                     <td className="py-3 px-4 align-top">
-                      {isCliente ? (
-                        <span className="block text-[var(--ink)] font-semibold" title={laudo.numero}>{laudo.numero}</span>
-                      ) : (
-                        <Link to={`/admin/laudos/${laudo.id}/imprimir`} className="block text-[var(--ink)] font-semibold hover:text-[var(--blue)] hover:underline" title="Visualizar o laudo (somente leitura)">{laudo.numero}</Link>
-                      )}
+                      <span className="block text-[var(--ink)] font-semibold" title={laudo.numero}>{laudo.numero}</span>
                       <small className="text-[var(--muted)] text-xs block max-w-[240px] truncate">
                         {laudo.tipo}
                       </small>
@@ -655,7 +651,7 @@ export const LaudosCentralView: React.FC = () => {
                             type="button"
                             onClick={() => setLaudoRenomeando(laudo)}
                             className="btn-tech sm text-xs py-1 px-2"
-                            title="Renomear laudo (nome/número)"
+                            title="Editar nome/número e tipo do laudo"
                           >
                             <Edit className="w-3.5 h-3.5" />
                           </button>
