@@ -12,6 +12,14 @@
     {
       "source": "/admin/:path*",
       "destination": "/"
+    },
+    {
+      "source": "/verificar",
+      "destination": "/"
+    },
+    {
+      "source": "/verificar/:path*",
+      "destination": "/"
     }
   ]
 }
