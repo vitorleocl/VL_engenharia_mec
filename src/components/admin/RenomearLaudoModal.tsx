@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { X, PencilLine, AlertTriangle, Sparkles } from 'lucide-react';
+import { X, PencilLine, AlertTriangle, Sparkles, Search, ChevronRight, ChevronDown, Check } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { Laudo } from '../../types';
 
@@ -21,6 +21,15 @@ export const RenomearLaudoModal: React.FC<Props> = ({ laudo, onClose, onSalvo })
 
   const [numero, setNumero] = useState(laudo.numero || '');
   const [tipo, setTipo] = useState(laudo.tipo || '');
+  const [busca, setBusca] = useState('');
+  const [servicoAberto, setServicoAberto] = useState<string | null>(() => {
+    const atual = (laudo.tipo || '').trim();
+    const dono = (servicosCatalogo || []).find((sv) =>
+      (sv.subtipos || []).some((sb) => sb.id === laudo.tipoLaudoId || sb.nome.trim() === atual)
+    );
+    return dono ? dono.id || dono.nome : null;
+  });
+  const [tipoLivre, setTipoLivre] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
   // Orçamento que deu origem (ou está vinculado) a este laudo.
@@ -53,6 +62,42 @@ export const RenomearLaudoModal: React.FC<Props> = ({ laudo, onClose, onSalvo })
     if (orcamentoVinculado?.servico) nomes.add(orcamentoVinculado.servico.trim());
     return Array.from(nomes).filter(Boolean).sort((a, b) => a.localeCompare(b, 'pt-BR'));
   }, [subtiposPorNome, laudos, orcamentoVinculado?.servico]);
+
+  // Árvore serviço (macro) → subtipo (micro), filtrada pela busca em nome, subtipo e norma.
+  const normalizar = (v?: string) =>
+    (v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const arvore = useMemo(() => {
+    const termos = normalizar(busca).split(/\s+/).filter(Boolean);
+    const casa = (...campos: (string | undefined)[]) => {
+      const alvo = normalizar(campos.join(' '));
+      return termos.every((t) => alvo.includes(t));
+    };
+    return (servicosCatalogo || [])
+      .map((servico) => {
+        const servicoCasa = termos.length === 0 || casa(servico.nome, servico.norma);
+        const subtipos = (servico.subtipos || []).filter(
+          (sub) => servicoCasa || casa(servico.nome, sub.nome, sub.normaRef)
+        );
+        return { servico, subtipos };
+      })
+      .filter((g) => g.subtipos.length > 0);
+  }, [servicosCatalogo, busca]);
+
+  const selecionado = useMemo(() => {
+    for (const servico of servicosCatalogo || []) {
+      const sub = (servico.subtipos || []).find(
+        (s) => (laudo.tipoLaudoId && s.id === laudo.tipoLaudoId && s.nome.trim() === tipo.trim()) || s.nome.trim() === tipo.trim()
+      );
+      if (sub) return { servico, sub };
+    }
+    return null;
+  }, [servicosCatalogo, tipo, laudo.tipoLaudoId]);
+
+  const escolherSubtipo = (nome: string) => {
+    setTipo(nome);
+    setErro(null);
+    setBusca('');
+  };
 
   const salvar = () => {
     const numeroLimpo = numero.trim();
@@ -191,30 +236,129 @@ export const RenomearLaudoModal: React.FC<Props> = ({ laudo, onClose, onSalvo })
             </span>
           </label>
 
-          <label className="block text-[12px] font-semibold">
-            <span className="mb-1 block">Tipo do laudo</span>
-            <input
-              value={tipo}
-              onChange={(e) => {
-                setTipo(e.target.value);
-                setErro(null);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') salvar();
-              }}
-              list="sugestoes-tipo-laudo"
-              className={campo}
-              placeholder="Ex.: Laudo de Conformidade NR-12"
-            />
-            <datalist id="sugestoes-tipo-laudo">
-              {sugestoesTipo.map((nome) => (
-                <option key={nome} value={nome} />
-              ))}
-            </datalist>
-            <span className="block text-[11.5px] text-[var(--muted)] mt-1.5 font-normal">
-              Selecione uma sugestão do catálogo ou digite um tipo livre.
-            </span>
-          </label>
+          <div className="text-[12px] font-semibold">
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <span>Tipo do laudo</span>
+              <button
+                type="button"
+                onClick={() => setTipoLivre((v) => !v)}
+                className="text-[11.5px] font-medium text-[var(--blue)] hover:underline cursor-pointer"
+              >
+                {tipoLivre ? 'Escolher do catálogo' : 'Digitar tipo livre'}
+              </button>
+            </div>
+
+            {selecionado ? (
+              <div className="rounded-lg border border-[var(--blue)]/40 bg-[var(--blue)]/5 px-3 py-2.5 mb-2">
+                <span className="block text-[11px] font-medium text-[var(--muted)]">{selecionado.servico.nome}</span>
+                <span className="flex items-center gap-1.5 text-[13.5px] font-semibold text-[var(--ink)]">
+                  <Check className="w-4 h-4 text-[var(--blue)] shrink-0" />
+                  {selecionado.sub.nome}
+                </span>
+                {selecionado.sub.normaRef && (
+                  <span className="block text-[11px] font-normal text-[var(--muted)] mt-0.5">{selecionado.sub.normaRef}</span>
+                )}
+              </div>
+            ) : tipo.trim() ? (
+              <p className="text-[11.5px] font-normal text-[var(--muted)] mb-2">
+                Atual (tipo livre): <strong className="text-[var(--ink)] font-semibold">{tipo}</strong>
+              </p>
+            ) : null}
+
+            {tipoLivre ? (
+              <>
+                <input
+                  value={tipo}
+                  onChange={(e) => {
+                    setTipo(e.target.value);
+                    setErro(null);
+                  }}
+                  list="sugestoes-tipo-laudo"
+                  className={campo}
+                  placeholder="Ex.: Laudo de Conformidade NR-12"
+                />
+                <datalist id="sugestoes-tipo-laudo">
+                  {sugestoesTipo.map((nome) => (
+                    <option key={nome} value={nome} />
+                  ))}
+                </datalist>
+              </>
+            ) : (
+              <div className="rounded-lg border border-[var(--line)] bg-[var(--paper)] overflow-hidden">
+                <div className="relative border-b border-[var(--line)]">
+                  <Search className="w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    value={busca}
+                    onChange={(e) => setBusca(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2.5 bg-transparent text-[var(--ink)] font-medium outline-none"
+                    placeholder="Pesquisar serviço, subtipo ou norma"
+                    aria-label="Pesquisar tipo de laudo"
+                  />
+                </div>
+                <div className="max-h-64 overflow-y-auto" role="listbox" aria-label="Serviços e subtipos">
+                  {arvore.length === 0 && (
+                    <p className="px-3 py-4 text-center text-[12px] font-normal text-[var(--muted)]">
+                      Nada encontrado. Tente outra palavra ou use "Digitar tipo livre".
+                    </p>
+                  )}
+                  {arvore.map(({ servico, subtipos }) => {
+                    const chave = servico.id || servico.nome;
+                    const aberto = !!busca.trim() || servicoAberto === chave;
+                    return (
+                      <div key={chave} className="border-b border-[var(--line)] last:border-0">
+                        <button
+                          type="button"
+                          onClick={() => setServicoAberto(aberto && !busca.trim() ? null : chave)}
+                          className="w-full flex items-center justify-between gap-2 px-3 py-2 text-left hover:bg-[var(--blue)]/5 cursor-pointer"
+                          aria-expanded={aberto}
+                        >
+                          <span className="min-w-0">
+                            <span className="block text-[12.5px] font-semibold text-[var(--ink)] truncate">{servico.nome}</span>
+                            <span className="block text-[11px] font-normal text-[var(--muted)]">
+                              {subtipos.length} {subtipos.length === 1 ? 'subtipo' : 'subtipos'}
+                            </span>
+                          </span>
+                          {aberto ? (
+                            <ChevronDown className="w-4 h-4 text-[var(--muted)] shrink-0" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4 text-[var(--muted)] shrink-0" />
+                          )}
+                        </button>
+                        {aberto && (
+                          <ul className="pb-1.5">
+                            {subtipos.map((sub) => {
+                              const ativo = sub.nome.trim() === tipo.trim();
+                              return (
+                                <li key={sub.id || sub.nome}>
+                                  <button
+                                    type="button"
+                                    role="option"
+                                    aria-selected={ativo}
+                                    onClick={() => escolherSubtipo(sub.nome)}
+                                    className={`w-full text-left pl-6 pr-3 py-1.5 cursor-pointer flex items-start gap-2 ${
+                                      ativo ? 'bg-[var(--blue)]/10' : 'hover:bg-[var(--blue)]/5'
+                                    }`}
+                                  >
+                                    <span className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${ativo ? 'bg-[var(--blue)]' : 'bg-[var(--line)]'}`} />
+                                    <span className="min-w-0">
+                                      <span className="block text-[12.5px] font-medium text-[var(--ink)]">{sub.nome}</span>
+                                      {sub.normaRef && (
+                                        <span className="block text-[11px] font-normal text-[var(--muted)] truncate">{sub.normaRef}</span>
+                                      )}
+                                    </span>
+                                  </button>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
 
           {orcamentoVinculado && (
             <div className="rounded-lg border border-[var(--line)] bg-[var(--paper)] p-3 space-y-2 text-[12px]">
