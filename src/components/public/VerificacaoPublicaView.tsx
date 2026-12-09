@@ -1,22 +1,67 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useParams, useSearchParams, Link } from 'react-router-dom';
-import { 
-  ShieldCheck, 
-  AlertTriangle, 
-  Search, 
-  CheckCircle2, 
-  FileText, 
-  Building, 
-  Calendar, 
-  UserCheck, 
-  Hash, 
-  ArrowLeft,
-  ExternalLink,
-  Lock,
-  Printer
+import { useParams, useSearchParams } from 'react-router-dom';
+import {
+  ShieldCheck,
+  Search,
+  FileText,
+  Building2,
+  Truck,
+  UserCheck,
+  Copy,
+  Check,
+  Phone,
+  Mail,
+  Clock,
+  SearchX,
+  ChevronRight,
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { VlLogoVector } from '../admin/PropostaViewerModal';
+
+/* Dados públicos do responsável técnico, os mesmos impressos no PDF do laudo. */
+const RT = {
+  nome: 'Eng. Vitor Leonardo Cordeiro Linhares',
+  crea: 'CREA-PE 182229949-0',
+  telefone: '(81) 98444-2592',
+  telefoneLink: 'tel:+5581984442592',
+  email: 'atendimento@vlengenhariamecanica.com.br',
+};
+
+/* "2026-11-19" ou ISO completo → "19/11/2026". Outros formatos passam como vieram. */
+const formatarData = (v?: string) => {
+  if (!v) return '';
+  const m = String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(v);
+};
+
+const PARECERES: Record<string, { label: string; cls: string; dot: string }> = {
+  liberado: { label: 'Liberado para operação', cls: 'bg-emerald-50 text-emerald-800 ring-emerald-200', dot: 'bg-emerald-500' },
+  liberado_restricoes: { label: 'Liberado com restrições', cls: 'bg-amber-50 text-amber-800 ring-amber-200', dot: 'bg-amber-500' },
+  nao_liberado: { label: 'Não liberado', cls: 'bg-rose-50 text-rose-800 ring-rose-200', dot: 'bg-rose-500' },
+};
+
+const Linha: React.FC<{ rotulo: string; valor?: React.ReactNode; mono?: boolean; empilhar?: boolean }> = ({ rotulo, valor, mono, empilhar }) =>
+  valor && empilhar ? (
+    <div className="py-2.5 border-b border-slate-100 last:border-0">
+      <dt className="text-[13px] text-slate-500">{rotulo}</dt>
+      <dd className="text-[14px] text-slate-900 font-medium leading-snug mt-0.5 break-words">{valor}</dd>
+    </div>
+  ) : valor ? (
+    <div className="flex items-baseline justify-between gap-4 py-2.5 border-b border-slate-100 last:border-0">
+      <dt className="text-[13px] text-slate-500 shrink-0">{rotulo}</dt>
+      <dd className={`text-[14px] text-slate-900 text-right font-medium break-words min-w-0 ${mono ? 'font-mono' : ''}`}>{valor}</dd>
+    </div>
+  ) : null;
+
+const Cartao: React.FC<{ icone: React.ReactNode; titulo: string; children: React.ReactNode }> = ({ icone, titulo, children }) => (
+  <section className="bg-white rounded-2xl ring-1 ring-slate-200/80 shadow-[0_1px_2px_rgba(11,36,71,0.04)] px-4 pt-3.5 pb-1">
+    <h3 className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 mb-0.5">
+      <span className="text-[#1E5BD8]">{icone}</span>
+      {titulo}
+    </h3>
+    <dl>{children}</dl>
+  </section>
+);
 
 export const VerificacaoPublicaView: React.FC = () => {
   const { codigo } = useParams<{ codigo?: string }>();
@@ -87,235 +132,224 @@ export const VerificacaoPublicaView: React.FC = () => {
     return ativos.find(a => a.id === laudo.ativoId || a.identificacao === laudo.ativoIdentificacao);
   }, [ativos, laudo]);
 
-  const clienteNome = laudo?.clienteNome || cliente?.razaoSocial || 'Cliente Registrado';
-  const cnpjCliente = laudo?.clienteCnpj || cliente?.cpfCnpj || cliente?.cnpj || 'Consulte documento';
-  const ativoTag = laudo?.ativoIdentificacao || ativo?.identificacao || 'Ativo Avaliado';
-  const fabricante = laudo?.ativoFabricante || ativo?.fabricante || 'Geral';
-  const modelo = laudo?.ativoModelo || ativo?.modelo || 'Não especificado';
+  const clienteNome = laudo?.clienteNome || cliente?.razaoSocial || '';
+  const cnpjCliente = laudo?.clienteCnpj || cliente?.cpfCnpj || cliente?.cnpj || '';
+  const ativoTag = laudo?.ativoIdentificacao || ativo?.identificacao || '';
+  const fabricanteModelo = [laudo?.ativoFabricante || ativo?.fabricante, laudo?.ativoModelo || ativo?.modelo].filter(Boolean).join(' · ');
 
   const isEmitido = laudo?.status === 'finalizado';
   const temArt = Boolean(laudo?.artNumero && laudo?.artNumero !== 'Pendente' && laudo?.artArquivoUrl);
   const isAutentico = Boolean(laudo && isEmitido && temArt);
+  const parecer = laudo?.parecer ? PARECERES[laudo.parecer] : undefined;
+  const codigoExibido = laudo?.codigoVerificacao || laudo?.numero || codigoNormalizado;
 
-  const formatarParecer = (p?: string) => {
-    switch (p) {
-      case 'liberado':
-        return { label: 'LIBERADO PARA OPERAÇÃO', color: 'emerald' };
-      case 'liberado_restricoes':
-        return { label: 'LIBERADO COM RESTRIÇÕES TÉCNICAS', color: 'amber' };
-      case 'nao_liberado':
-        return { label: 'NÃO LIBERADO / INTERDITADO', color: 'rose' };
-      default:
-        return { label: 'EM PROCESSO DE ANÁLISE / MINUTA', color: 'slate' };
-    }
+  const [copiado, setCopiado] = useState(false);
+  const copiarCodigo = async () => {
+    try {
+      await navigator.clipboard.writeText(codigoExibido);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 1800);
+    } catch { /* sem permissão de área de transferência: ignora */ }
   };
 
-  const parecerInfo = formatarParecer(laudo?.parecer);
+  const [buscaAberta, setBuscaAberta] = useState(!codigo && !searchParams.get('c'));
+  const mostrarBusca = buscaAberta || !codigoNormalizado || (!laudo && !consultando);
 
   return (
-    <div className="min-h-screen bg-[#0B1528] text-slate-100 flex flex-col justify-between selection:bg-blue-600 selection:text-white">
-      {/* Top Header */}
-      <header className="border-b border-slate-800 bg-[#0E1A34]/80 backdrop-blur-md sticky top-0 z-20 px-4 py-3 sm:px-8">
-        <div className="max-w-4xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <VlLogoVector className="h-8 w-auto" style={{ width: '150px', height: '28px' }} />
-            <div className="hidden sm:block border-l border-slate-700 pl-3">
-              <span className="text-[11px] uppercase tracking-wider text-slate-400 block font-semibold">
-                Portal de Autenticidade Digital
-              </span>
-              <span className="text-[10px] text-slate-500">
-                Resolução CONFEA / CREA-PE nº 1.025
-              </span>
-            </div>
-          </div>
-
-          <Link
-            to="/admin/laudos"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-semibold transition"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Acessar Painel Técnico</span>
-          </Link>
+    <div className="min-h-[100dvh] bg-[#F4F6FA] text-slate-900 flex flex-col antialiased">
+      <header className="bg-white/90 backdrop-blur border-b border-slate-200/80 sticky top-0 z-20">
+        <div className="max-w-xl mx-auto px-4 h-14 flex items-center justify-between">
+          <a href="/" aria-label="VL Engenharia Mecânica, página inicial">
+            <VlLogoVector className="h-7 w-auto" style={{ width: '132px', height: '26px' }} />
+          </a>
+          <span className="text-[11px] font-semibold text-[#0B2447] bg-[#0B2447]/[0.06] px-2.5 py-1 rounded-full">
+            Verificação de laudo
+          </span>
         </div>
       </header>
 
-      {/* Main Container */}
-      <main className="max-w-4xl mx-auto w-full p-4 sm:p-8 flex-1 flex flex-col justify-center">
-        {/* Search Bar if needed */}
-        <div className="mb-6 bg-slate-900/60 border border-slate-800 p-4 rounded-2xl shadow-xl">
-          <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
-            Verificar Autenticidade de Laudo Técnico ou ART
-          </label>
-          <div className="flex gap-2">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-              <input
-                type="text"
-                value={codigoInput}
-                onChange={(e) => setCodigoInput(e.target.value)}
-                placeholder="Ex: VL-LTP-2026-0001-7K4Q ou VL-LTP-2026-0001"
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white text-sm focus:border-blue-500 focus:outline-hidden font-mono uppercase"
-              />
-            </div>
+      <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-5 pb-8 space-y-3">
+        {codigoNormalizado && consultando && !laudo && (
+          <div className="bg-white rounded-3xl ring-1 ring-slate-200/80 p-6 animate-pulse" role="status" aria-live="polite">
+            <div className="w-14 h-14 rounded-2xl bg-slate-100 mb-4" />
+            <div className="h-5 w-2/3 bg-slate-100 rounded mb-2" />
+            <div className="h-4 w-1/2 bg-slate-100 rounded" />
+            <span className="sr-only">Consultando o registro…</span>
           </div>
-        </div>
+        )}
 
-        {/* Verification Result Card */}
-        {codigoNormalizado && (
-          <div className="bg-[#0f1d38] border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden transition-all">
-            {laudo ? (
-              <div>
-                {/* Result Status Banner */}
-                <div className={`p-6 border-b ${
-                  isAutentico 
-                    ? 'bg-gradient-to-r from-emerald-950/80 to-teal-950/60 border-emerald-800/60' 
-                    : 'bg-gradient-to-r from-amber-950/80 to-orange-950/60 border-amber-800/60'
-                }`}>
-                  <div className="flex items-start gap-4">
-                    <div className={`p-3 rounded-2xl ${isAutentico ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}`}>
-                      {isAutentico ? <ShieldCheck className="w-8 h-8" /> : <AlertTriangle className="w-8 h-8" />}
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                          isAutentico ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'
-                        }`}>
-                          {isAutentico ? 'Registro Válido e Autenticado' : 'Documento em Revisão / Minuta'}
-                        </span>
-                        <span className="text-xs text-slate-400 font-mono">
-                          Revisão {laudo.revisao || '00'}
-                        </span>
-                      </div>
-                      <h2 className="text-xl font-bold text-white tracking-tight">
-                        {isAutentico 
-                          ? 'Laudo Técnico Pericial Homologado' 
-                          : 'Minuta Técnica Ilustrativa (Não Homologada)'}
-                      </h2>
-                      <p className="text-xs text-slate-300 mt-1 max-w-2xl">
-                        {isAutentico
-                          ? 'Este documento pericial foi emitido com responsabilidade técnica formalizada e possui ART registrada perante o Conselho Regional de Engenharia e Agronomia (CREA-PE).'
-                          : 'Este registro ainda não possui ART homologada ou status de emissão final. Não possui validade como laudo conclusivo.'}
-                      </p>
-                    </div>
-                  </div>
+        {codigoNormalizado && laudo && (
+          <>
+            {/* Resultado */}
+            <section
+              className={`rounded-3xl p-5 text-white shadow-lg ${
+                isAutentico
+                  ? 'bg-gradient-to-br from-[#0B2447] to-[#12407A]'
+                  : 'bg-gradient-to-br from-[#5A3A0A] to-[#8A5A12]'
+              }`}
+              aria-live="polite"
+            >
+              <div className="flex items-center gap-3">
+                <div className={`w-12 h-12 rounded-2xl grid place-items-center shrink-0 ${isAutentico ? 'bg-emerald-400/20 text-emerald-300' : 'bg-amber-300/20 text-amber-200'}`}>
+                  {isAutentico ? <ShieldCheck className="w-7 h-7" /> : <Clock className="w-7 h-7" />}
                 </div>
-
-                {/* Details Grid */}
-                <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                  <div className="p-3.5 bg-slate-900/60 rounded-xl border border-slate-800/80">
-                    <div className="flex items-center gap-2 text-slate-400 mb-1">
-                      <FileText className="w-4 h-4 text-blue-400" />
-                      <span className="font-semibold uppercase tracking-wider text-[10px]">Identificação do Laudo</span>
-                    </div>
-                    <p className="text-sm font-bold text-white font-mono">{laudo.numero}</p>
-                    <p className="text-slate-300 mt-0.5">{laudo.tipo || 'Laudo de Inspeção e Integridade Estrutural'}</p>
-                    <div className="mt-2 pt-2 border-t border-slate-800 flex justify-between text-slate-400">
-                      <span>Data da Vistoria: <b>{laudo.dataInspecao}</b></span>
-                      <span>Emissão: <b>{laudo.emitidoEm || 'Pendente'}</b></span>
-                    </div>
-                  </div>
-
-                  <div className="p-3.5 bg-slate-900/60 rounded-xl border border-slate-800/80">
-                    <div className="flex items-center gap-2 text-slate-400 mb-1">
-                      <Building className="w-4 h-4 text-blue-400" />
-                      <span className="font-semibold uppercase tracking-wider text-[10px]">Contratante / Proprietário</span>
-                    </div>
-                    <p className="text-sm font-bold text-white">{clienteNome}</p>
-                    <p className="text-slate-300 mt-0.5">CNPJ: {cnpjCliente}</p>
-                    <p className="text-slate-400 mt-0.5">Local: {laudo.localVistoria || 'Região Metropolitana de Recife, PE'}</p>
-                  </div>
-
-                  <div className="p-3.5 bg-slate-900/60 rounded-xl border border-slate-800/80">
-                    <div className="flex items-center gap-2 text-slate-400 mb-1">
-                      <Lock className="w-4 h-4 text-blue-400" />
-                      <span className="font-semibold uppercase tracking-wider text-[10px]">Equipamento Inspecionado</span>
-                    </div>
-                    <p className="text-sm font-bold text-white font-mono">{ativoTag}</p>
-                    <p className="text-slate-300 mt-0.5">{fabricante} • {modelo}</p>
-                    <p className="text-slate-400 mt-0.5">Série: {laudo.ativoNumeroSerie || 'Cadastrada em ficha'}</p>
-                  </div>
-
-                  <div className="p-3.5 bg-slate-900/60 rounded-xl border border-slate-800/80">
-                    <div className="flex items-center gap-2 text-slate-400 mb-1">
-                      <UserCheck className="w-4 h-4 text-blue-400" />
-                      <span className="font-semibold uppercase tracking-wider text-[10px]">Responsabilidade Técnica</span>
-                    </div>
-                    <p className="text-sm font-bold text-white">Eng. Vitor Leonardo Cordeiro Leão</p>
-                    <p className="text-slate-300 mt-0.5">CREA-PE: 062837 • Engenheiro Mecânico</p>
-                    <p className="text-emerald-400 mt-0.5 font-semibold">
-                      ART CREA-PE: {laudo.artNumero || 'Em tramitação'}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Parecer Pericial Block */}
-                <div className="px-6 pb-6">
-                  <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                    <div>
-                      <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                        Conclusão e Parecer Pericial do Engenheiro
-                      </span>
-                      <span className={`text-sm font-bold px-3 py-1 rounded-md inline-block ${
-                        parecerInfo.color === 'emerald' ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' :
-                        parecerInfo.color === 'amber' ? 'bg-amber-950 text-amber-300 border border-amber-800' :
-                        'bg-rose-950 text-rose-300 border border-rose-800'
-                      }`}>
-                        {parecerInfo.label}
-                      </span>
-                      {laudo.justificativaParecer && (
-                        <p className="text-xs text-slate-300 mt-2 italic max-w-xl">
-                          "{laudo.justificativaParecer}"
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="border-t md:border-t-0 md:border-l border-slate-800 pt-3 md:pt-0 md:pl-4 text-right">
-                      <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block">
-                        Código de Verificação Pública
-                      </span>
-                      <span className="font-mono text-sm text-blue-300 font-bold block mt-0.5">
-                        {laudo.codigoVerificacao || laudo.numero}
-                      </span>
-                      {laudo.hashPdf && (
-                        <span className="text-[10px] text-slate-400 block mt-1 font-mono">
-                          Hash SHA-256: {laudo.hashPdf}
-                        </span>
-                      )}
-                    </div>
-                  </div>
+                <div className="min-w-0">
+                  <p className={`text-[11px] font-semibold uppercase tracking-[0.1em] ${isAutentico ? 'text-emerald-300' : 'text-amber-200'}`}>
+                    {isAutentico ? 'Documento autêntico' : 'Documento em emissão'}
+                  </p>
+                  <h1 className="text-[19px] leading-tight font-bold tracking-tight">
+                    {isAutentico ? 'Laudo emitido pela VL Engenharia' : 'Laudo ainda sem emissão final'}
+                  </h1>
                 </div>
               </div>
-            ) : consultando ? (
-              <div className="p-8 text-center text-sm text-slate-400" role="status">Consultando o registro…</div>
-            ) : (
-              <div className="p-8 text-center">
-                <AlertTriangle className="w-12 h-12 text-rose-500 mx-auto mb-3" />
-                <h3 className="text-lg font-bold text-white">Registro não localizado</h3>
-                <p className="text-xs text-slate-400 max-w-md mx-auto mt-1 mb-4">
-                  Não encontramos nenhum laudo ou documento técnico correspondente ao código <b>{codigoNormalizado}</b>. Verifique se o código foi digitado corretamente ou consulte a empresa emissora.
-                </p>
-              </div>
+              <p className="text-[13.5px] leading-relaxed text-white/80 mt-3">
+                {isAutentico
+                  ? 'Este laudo consta no registro da VL Engenharia Mecânica, com ART registrada no CREA-PE.'
+                  : 'Este laudo está cadastrado, mas ainda não foi finalizado com ART registrada. Ele só tem validade após a emissão final.'}
+              </p>
+
+              <button
+                type="button"
+                onClick={copiarCodigo}
+                className="mt-4 w-full flex items-center justify-between gap-3 bg-white/10 hover:bg-white/15 active:bg-white/20 rounded-2xl px-4 py-3 transition text-left"
+                aria-label="Copiar código do laudo"
+              >
+                <span className="min-w-0">
+                  <span className="block text-[11px] text-white/60">Código do laudo</span>
+                  <span className="block font-mono font-semibold text-[15px] tracking-wide truncate">{codigoExibido}</span>
+                </span>
+                <span className="flex items-center gap-1 text-[12px] text-white/80 shrink-0">
+                  {copiado ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+                  {copiado ? 'Copiado' : 'Copiar'}
+                </span>
+              </button>
+            </section>
+
+            {/* Parecer */}
+            {(parecer || laudo.justificativaParecer) && (
+              <section className="bg-white rounded-2xl ring-1 ring-slate-200/80 p-4">
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 mb-2">Parecer técnico</h2>
+                {parecer && (
+                  <span className={`inline-flex items-center gap-2 text-[14px] font-semibold px-3 py-1.5 rounded-full ring-1 ${parecer.cls}`}>
+                    <span className={`w-2 h-2 rounded-full ${parecer.dot}`} />
+                    {parecer.label}
+                  </span>
+                )}
+                {laudo.justificativaParecer && (
+                  <p className="text-[14px] leading-relaxed text-slate-700 mt-3">{laudo.justificativaParecer}</p>
+                )}
+              </section>
             )}
-          </div>
+
+            <Cartao icone={<FileText className="w-4 h-4" />} titulo="Laudo">
+              <Linha rotulo="Número" valor={laudo.numero} mono />
+              <Linha rotulo="Tipo" valor={laudo.tipo} empilhar />
+              <Linha rotulo="Revisão" valor={laudo.revisao || '00'} />
+              <Linha rotulo="Vistoria" valor={formatarData(laudo.dataInspecao)} />
+              <Linha rotulo="Emissão" valor={formatarData(laudo.emitidoEm) || (isEmitido ? '' : 'Pendente')} />
+            </Cartao>
+
+            <Cartao icone={<Building2 className="w-4 h-4" />} titulo="Contratante">
+              <Linha rotulo="Empresa" valor={clienteNome} empilhar />
+              <Linha rotulo="CNPJ" valor={cnpjCliente} mono />
+              <Linha rotulo="Local" valor={laudo.localVistoria} empilhar />
+            </Cartao>
+
+            {(ativoTag || fabricanteModelo || laudo.ativoNumeroSerie) && (
+              <Cartao icone={<Truck className="w-4 h-4" />} titulo="Equipamento">
+                <Linha rotulo="Identificação" valor={ativoTag} mono />
+                <Linha rotulo="Fabricante" valor={fabricanteModelo} />
+                <Linha rotulo="Nº de série" valor={laudo.ativoNumeroSerie} mono />
+              </Cartao>
+            )}
+
+            <Cartao icone={<UserCheck className="w-4 h-4" />} titulo="Responsável técnico">
+              <Linha rotulo="Engenheiro" valor={RT.nome} empilhar />
+              <Linha rotulo="Registro" valor={RT.crea} />
+              <Linha rotulo="ART" valor={temArt ? laudo.artNumero : 'Ainda não anexada'} mono={temArt} />
+            </Cartao>
+
+            {laudo.hashPdf && (
+              <p className="text-[11px] text-slate-400 font-mono break-all px-1">SHA-256 do PDF: {laudo.hashPdf}</p>
+            )}
+          </>
+        )}
+
+        {codigoNormalizado && !laudo && !consultando && (
+          <section className="bg-white rounded-3xl ring-1 ring-slate-200/80 p-6 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 grid place-items-center mx-auto mb-3">
+              <SearchX className="w-7 h-7" />
+            </div>
+            <h1 className="text-[18px] font-bold text-slate-900">Laudo não encontrado</h1>
+            <p className="text-[14px] leading-relaxed text-slate-600 mt-1.5">
+              Não há laudo com o código <span className="font-mono font-semibold text-slate-900 break-all">{codigoNormalizado}</span> no registro da VL Engenharia.
+              Confira o código impresso no laudo ou fale com a gente.
+            </p>
+          </section>
         )}
 
         {!codigoNormalizado && (
-          <div className="text-center py-12 text-slate-400">
-            <ShieldCheck className="w-16 h-16 text-blue-500/40 mx-auto mb-4" />
-            <h3 className="text-base font-bold text-white">Insira o código de verificação acima</h3>
-            <p className="text-xs text-slate-400 max-w-md mx-auto mt-1">
-              O código de verificação está impresso no rodapé e no bloco de autenticidade da última folha de cada laudo emitido pela VL Engenharia.
+          <section className="text-center pt-6 pb-2">
+            <div className="w-16 h-16 rounded-3xl bg-[#0B2447] text-white grid place-items-center mx-auto mb-4 shadow-lg">
+              <ShieldCheck className="w-8 h-8" />
+            </div>
+            <h1 className="text-[22px] font-bold tracking-tight text-[#0B2447]">Verifique um laudo</h1>
+            <p className="text-[14px] leading-relaxed text-slate-600 mt-1.5 max-w-sm mx-auto">
+              Leia o QR code do laudo ou digite o código impresso ao lado da assinatura, na última folha.
             </p>
-          </div>
+          </section>
         )}
+
+        {/* Busca */}
+        {mostrarBusca ? (
+          <form
+            onSubmit={(e) => e.preventDefault()}
+            className="bg-white rounded-2xl ring-1 ring-slate-200/80 p-3"
+            role="search"
+          >
+            <label htmlFor="codigo-laudo" className="block text-[12px] font-medium text-slate-600 mb-1.5 px-1">
+              Código do laudo
+            </label>
+            <div className="relative">
+              <Search className="w-[18px] h-[18px] text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                id="codigo-laudo"
+                type="text"
+                inputMode="text"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                value={codigoInput}
+                onChange={(e) => setCodigoInput(e.target.value)}
+                placeholder="Ex.: VL-LTP-2026-0001"
+                className="w-full h-12 pl-11 pr-4 bg-slate-50 rounded-xl ring-1 ring-slate-200 focus:ring-2 focus:ring-[#1E5BD8] focus:bg-white outline-none text-[16px] font-mono uppercase text-slate-900 placeholder:text-slate-400 placeholder:normal-case"
+              />
+            </div>
+          </form>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setBuscaAberta(true)}
+            className="w-full h-12 flex items-center justify-between bg-white rounded-2xl ring-1 ring-slate-200/80 px-4 text-[14px] font-medium text-slate-700 active:bg-slate-50"
+          >
+            <span className="flex items-center gap-2"><Search className="w-4 h-4 text-slate-400" /> Verificar outro código</span>
+            <ChevronRight className="w-4 h-4 text-slate-400" />
+          </button>
+        )}
+
+        {/* Contato */}
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <a href={RT.telefoneLink} className="h-12 flex items-center justify-center gap-2 rounded-2xl bg-[#0B2447] text-white text-[14px] font-semibold active:opacity-90">
+            <Phone className="w-4 h-4" /> Ligar
+          </a>
+          <a href={`mailto:${RT.email}`} className="h-12 flex items-center justify-center gap-2 rounded-2xl bg-white ring-1 ring-slate-200 text-[#0B2447] text-[14px] font-semibold active:bg-slate-50">
+            <Mail className="w-4 h-4" /> E-mail
+          </a>
+        </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800/80 bg-[#0B1528] py-4 px-6 text-center text-slate-500 text-xs">
-        <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span>VL Engenharia Mecânica e Diagnósticos LTDA • CNPJ 53.840.402/0001-44</span>
-          <span>Recife, Pernambuco • CREA-PE 062837</span>
-        </div>
+      <footer className="pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2 px-4 text-center text-[12px] text-slate-400">
+        VL Engenharia Mecânica · Recife / Paulista, PE
       </footer>
     </div>
   );

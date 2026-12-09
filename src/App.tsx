@@ -38,6 +38,7 @@ function FloatingContactHelper() {
   // Don't show WhatsApp floating badge inside operations admin panel or login routes
   if (
     location.pathname.startsWith('/admin') ||
+    location.pathname.startsWith('/verificar') ||
     location.pathname === '/login' ||
     location.pathname === '/acesso-restrito' ||
     location.pathname === '/restrito'
