@@ -15,6 +15,7 @@ import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { storage } from '../../lib/firebase';
 
 const CATEGORIA_LEGADO = '__legado__';
+const NOVA_SUBCATEGORIA = '__nova__';
 
 /** Gera um mapa de renomes (valor antigo -> valor novo) comparando duas árvores. */
 function obterRenomesCategorias(
@@ -71,6 +72,7 @@ export const AtivosView: React.FC = () => {
   const [fotoArquivo, setFotoArquivo] = useState<File | null>(null);
   const [fotoPreview, setFotoPreview] = useState('');
   const [erroFormulario, setErroFormulario] = useState('');
+  const [digitandoSubcategoria, setDigitandoSubcategoria] = useState(false);
 
   // Category manager
   const [gerenciadorAberto, setGerenciadorAberto] = useState(false);
@@ -103,6 +105,7 @@ export const AtivosView: React.FC = () => {
     const catId = primeiraCategoriaId;
     setCategoriaId(catId);
     setSubcategoria('');
+    setDigitandoSubcategoria(false);
     setTipo(categoriasAtivosArvore.find(c => c.id === catId)?.nome || 'Outro ativo');
     setIdentificacao('');
     setFabricante('');
@@ -129,6 +132,7 @@ export const AtivosView: React.FC = () => {
       ativo.subcategoria ||
         (categoria?.subcategorias.includes(ativo.tipo || '') ? ativo.tipo || '' : '')
     );
+    setDigitandoSubcategoria(false);
     setTipo(ativo.tipo || categoria?.nome || 'Outro ativo');
     setIdentificacao(ativo.identificacao || '');
     setFabricante(ativo.fabricante || ativo.marca || '');
@@ -148,11 +152,17 @@ export const AtivosView: React.FC = () => {
   const handleCategoriaChange = (id: string) => {
     setCategoriaId(id);
     setSubcategoria('');
+    setDigitandoSubcategoria(false);
     const categoria = categoriasAtivosArvore.find(c => c.id === id);
     if (categoria) setTipo(categoria.nome);
   };
 
   const handleSubcategoriaChange = (valor: string) => {
+    if (valor === NOVA_SUBCATEGORIA) {
+      setDigitandoSubcategoria(true);
+      setSubcategoria('');
+      return;
+    }
     setSubcategoria(valor);
     if (valor) setTipo(valor);
   };
@@ -182,13 +192,21 @@ export const AtivosView: React.FC = () => {
     }
 
     const categoria = categoriasAtivosArvore.find(c => c.id === categoriaId);
-    const tipoFinal = subcategoria || categoria?.nome || tipo.trim() || 'Outro ativo';
+    const subFinal = subcategoria.trim();
+    const tipoFinal = subFinal || categoria?.nome || tipo.trim() || 'Outro ativo';
+
+    // Subcategoria digitada no cadastro passa a fazer parte da categoria escolhida.
+    if (categoria && subFinal && !categoria.subcategorias.some(s => s.toLocaleLowerCase('pt-BR') === subFinal.toLocaleLowerCase('pt-BR'))) {
+      atualizarCategoriasAtivosArvore(categoriasAtivosArvore.map(c =>
+        c.id === categoria.id ? { ...c, subcategorias: [...c.subcategorias, subFinal] } : c
+      ));
+    }
 
     const payload = {
       clienteId,
       tipo: tipoFinal,
       categoriaId: categoriaId === CATEGORIA_LEGADO ? '' : categoriaId,
-      subcategoria: subcategoria || '',
+      subcategoria: subFinal,
       identificacao: identificacao.trim(),
       fabricante: fabricante.trim(),
       modelo: modelo.trim(),
@@ -211,7 +229,11 @@ export const AtivosView: React.FC = () => {
   };
 
   const categoriaSelecionada = categoriasAtivosArvore.find(c => c.id === categoriaId);
-  const subcategorias = categoriaSelecionada?.subcategorias || [];
+  const subcategoriasCategoria = categoriaSelecionada?.subcategorias || [];
+  // Ao editar um ativo com subcategoria fora da lista, ela continua visível no seletor.
+  const subcategorias = subcategoria && !digitandoSubcategoria && !subcategoriasCategoria.includes(subcategoria)
+    ? [...subcategoriasCategoria, subcategoria]
+    : subcategoriasCategoria;
 
   // ----- Category manager -----
   const abrirGerenciador = () => {
@@ -234,7 +256,12 @@ export const AtivosView: React.FC = () => {
   });
 
   const salvarGerenciador = () => {
-    const finais = rascunhoCategorias.map(minimizarCategoria).filter(c => c.nome || c.subcategorias.length);
+    // Inclui o que ficou digitado no campo "Nova subcategoria" sem clicar em Adicionar.
+    const comPendentes = rascunhoCategorias.map(cat => {
+      const pendente = (novasSubcategorias[cat.id] || '').trim();
+      return pendente ? { ...cat, subcategorias: [...cat.subcategorias, pendente] } : cat;
+    });
+    const finais = comPendentes.map(minimizarCategoria).filter(c => c.nome || c.subcategorias.length);
     if (finais.length === 0) {
       window.alert('Mantenha ao menos uma categoria de ativo.');
       return;
@@ -511,7 +538,7 @@ export const AtivosView: React.FC = () => {
 
                 <label className="block text-xs font-bold text-[var(--ink)]">
                   <span className="mb-1 block">Subcategoria</span>
-                  {subcategorias.length > 0 ? (
+                  {subcategorias.length > 0 && !digitandoSubcategoria ? (
                     <select
                       value={subcategoria}
                       onChange={(e) => handleSubcategoriaChange(e.target.value)}
@@ -521,15 +548,34 @@ export const AtivosView: React.FC = () => {
                       {subcategorias.map(sub => (
                         <option key={sub} value={sub}>{sub}</option>
                       ))}
+                      {categoriaSelecionada && <option value={NOVA_SUBCATEGORIA}>+ Nova subcategoria…</option>}
                     </select>
                   ) : (
-                    <input
-                      type="text"
-                      value={subcategoria}
-                      onChange={(e) => handleSubcategoriaChange(e.target.value)}
-                      placeholder="Ex.: Caminhão-pipa"
-                      className="w-full p-2.5 text-sm border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)]"
-                    />
+                    <div className="flex gap-1.5">
+                      <input
+                        type="text"
+                        value={subcategoria}
+                        onChange={(e) => handleSubcategoriaChange(e.target.value)}
+                        placeholder="Ex.: Caminhão-pipa"
+                        autoFocus={digitandoSubcategoria}
+                        className="w-full p-2.5 text-sm border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)]"
+                      />
+                      {digitandoSubcategoria && subcategorias.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => { setDigitandoSubcategoria(false); setSubcategoria(''); }}
+                          className="px-2 rounded-lg border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
+                          aria-label="Voltar para a lista de subcategorias"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {categoriaSelecionada && subcategoria.trim() && !subcategoriasCategoria.includes(subcategoria.trim()) && (
+                    <span className="mt-1 block font-normal text-[11px] text-[var(--muted)]">
+                      Será adicionada às subcategorias de {categoriaSelecionada.nome} ao salvar.
+                    </span>
                   )}
                 </label>
               </div>
