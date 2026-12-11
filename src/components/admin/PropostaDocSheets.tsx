@@ -145,7 +145,10 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
   const rotuloInvestimento = modoOpcoes ? 'Investimento (conforme cenário)' : 'Investimento total';
 
   // Total de folhas conforme modo
-  const totalFolhas = modo === 'completa' ? 6 : 4;
+  // Capa de apresentação da empresa (folha 1): ligada por padrão; desligue com capaApresentacao: false.
+  const comCapa = orcamento.capaApresentacao !== false;
+  const off = comCapa ? 1 : 0;
+  const totalFolhas = (modo === 'completa' ? 6 : 4) + off;
 
   // Geração do QR Code e Copia e Cola do PIX (EMV rigoroso padrão Bacen)
   useEffect(() => {
@@ -183,6 +186,66 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
     setTimeout(() => setCopiadoPix(false), 2500);
   };
 
+  // Data por extenso da capa ("dezembro de 2026"), via Intl.
+  const mesAnoCapa = (() => {
+    const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(emitidaEm);
+    const d = m ? new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])) : new Date();
+    return new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(d);
+  })();
+
+  const renderCapa = (
+    <section className="sheet capa-vl" id="p0" key="folha-capa">
+      <div className="cv-head">
+        <VlLogoVector className="h-9 w-auto" style={{ width: '168px', height: '33px' }} />
+        <span className="cv-tag">Proposta técnica e comercial</span>
+      </div>
+
+      <div className={`cv-hero ${orcamento.imagemCapaUrl ? 'com-foto' : ''}`}>
+        {orcamento.imagemCapaUrl ? (
+          <img src={orcamento.imagemCapaUrl} alt={orcamento.imagemCapaLegenda || 'Equipamento objeto da proposta'} width={794} height={520} />
+        ) : (
+          <svg className="cv-arte" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g fill="none" stroke="#FFFFFF" strokeLinecap="round">
+              <circle cx="470" cy="210" r="250" strokeOpacity=".06" strokeWidth="1" />
+              <circle cx="470" cy="210" r="190" strokeOpacity=".09" strokeWidth="1" />
+              <circle cx="470" cy="210" r="132" strokeOpacity=".08" strokeWidth="18" strokeDasharray="10 12" />
+              <circle cx="470" cy="210" r="92" strokeOpacity=".22" strokeWidth="2" />
+              <path d="M470 118 A92 92 0 0 1 562 210" stroke="#4C8DFF" strokeOpacity=".9" strokeWidth="3" />
+              <line x1="0" y1="330" x2="600" y2="330" strokeOpacity=".08" />
+              <line x1="0" y1="350" x2="600" y2="350" strokeOpacity=".05" />
+            </g>
+          </svg>
+        )}
+        <div className="cv-hero-txt">
+          <span className="cv-kicker">Proposta {codigo} · Rev. {revisao}</span>
+          <span className="cv-hero-t">{servicoTitulo}</span>
+        </div>
+      </div>
+
+      <div className="cv-body">
+        <span className="cv-k">Preparada para</span>
+        <h1 className="cv-cliente">{clienteNome}</h1>
+        {ativosDescricao && <p className="cv-ativo">{ativosDescricao}</p>}
+        <i className="cv-rule" aria-hidden="true"></i>
+        <p className="cv-apres">
+          A VL Engenharia Mecânica realiza inspeções, laudos técnicos com ART e projetos de engenharia mecânica,
+          com foco em segurança, conformidade normativa e agilidade na entrega.
+        </p>
+      </div>
+
+      <div className="cv-meta">
+        <div><span className="cv-k">Responsável técnico</span><span className="cv-v">{DADOS_VL_PADRAO.responsavelTecnico}</span><span className="cv-s">CREA-PE {DADOS_VL_PADRAO.crea}</span></div>
+        <div><span className="cv-k">Emissão</span><span className="cv-v">{emitidaEm}</span><span className="cv-s">{mesAnoCapa}</span></div>
+        <div><span className="cv-k">Validade</span><span className="cv-v">{validaAte}</span><span className="cv-s">{validadeDias} dias</span></div>
+      </div>
+
+      <div className="cv-foot">
+        <span>Inspeções <b>·</b> Laudos técnicos <b>·</b> Engenharia mecânica</span>
+        <span>www.vlengenhariamecanica.com.br <b>·</b> {DADOS_VL_PADRAO.telefone} <b>·</b> {DADOS_VL_PADRAO.sede}</span>
+      </div>
+    </section>
+  );
+
   const renderFolha1 = (
     <section className="sheet cover" id="p1" key="folha-1">
       <div className="ch">
@@ -209,7 +272,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
                 <span className="t">Relação dos serviços</span>
                 <span className="d">Partes, normas técnicas associadas, escopo preliminar, levantamento fotográfico e o que está incluído.</span>
               </a>
-              <span className="p">p. 2</span>
+              <span className="p">p. {2 + off}</span>
             </li>
             <li>
               <span className="e">Etapa 2</span>
@@ -217,7 +280,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
                 <span className="t">Escopo técnico das atividades</span>
                 <span className="d">Metodologia em etapas sequenciais, checklists normativos, ensaios instrumentados e condições de acesso.</span>
               </a>
-              <span className="p">p. 3</span>
+              <span className="p">p. {3 + off}</span>
             </li>
             <li>
               <span className="e">Etapa 3</span>
@@ -225,7 +288,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
                 <span className="t">Prazo, pagamento e investimento</span>
                 <span className="d">Cronograma executivo, {parcelas.length === 1 ? 'pagamento em parcela única' : `pagamento em ${parcelas.length} parcelas`}, PIX, homologação com ART e aceite.</span>
               </a>
-              <span className="p">p. 4</span>
+              <span className="p">p. {4 + off}</span>
             </li>
             {modo === 'completa' && (
               <li>
@@ -234,7 +297,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
                   <span className="t">Sobre a VL Engenharia</span>
                   <span className="d">Responsável técnico, princípios, soluções, serviços e contatos.</span>
                 </a>
-                <span className="p">p. 5–6</span>
+                <span className="p">p. {5 + off}–{6 + off}</span>
               </li>
             )}
           </ol>
@@ -244,11 +307,11 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
           <ol>
             <li>
               <span className="n">1</span>
-              <p><b>Confirme o aceite.</b> Responda “de acordo” por e-mail ou WhatsApp, ou assine na página 4.</p>
+              <p><b>Confirme o aceite.</b> Responda “de acordo” por e-mail ou WhatsApp, ou assine na página {4 + off}.</p>
             </li>
             <li>
               <span className="n">2</span>
-              <p><b>{parcelas.length === 1 ? 'Efetue o pagamento (100%).' : `Pague a 1ª parcela (${parcelas[0]?.percentual ?? 50}%).`}</b> PIX com QR Code e “copia e cola” na página 4.</p>
+              <p><b>{parcelas.length === 1 ? 'Efetue o pagamento (100%).' : `Pague a 1ª parcela (${parcelas[0]?.percentual ?? 50}%).`}</b> PIX com QR Code e “copia e cola” na página {4 + off}.</p>
             </li>
             <li>
               <span className="n">3</span>
@@ -452,7 +515,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
         <div><span className="k">Rev.</span><span className="v">{revisao}</span></div>
         <div><span className="k">Emissão</span><span className="v">{emitidaEm}</span></div>
         <div><span className="k">Válida até</span><span className="v">{validaAte}</span></div>
-        <div><span className="k">Folha</span><span className="v">2 / {totalFolhas}</span></div>
+        <div><span className="k">Folha</span><span className="v">{2 + off} / {totalFolhas}</span></div>
       </div>
       <div className="ft">
         <span>{DADOS_VL_PADRAO.razaoSocial}<em style={{ fontStyle: 'normal' }}>{DADOS_VL_PADRAO.sede}</em></span>
@@ -521,7 +584,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
         <div><span className="k">Rev.</span><span className="v">{revisao}</span></div>
         <div><span className="k">Emissão</span><span className="v">{emitidaEm}</span></div>
         <div><span className="k">Válida até</span><span className="v">{validaAte}</span></div>
-        <div><span className="k">Folha</span><span className="v">3 / {totalFolhas}</span></div>
+        <div><span className="k">Folha</span><span className="v">{3 + off} / {totalFolhas}</span></div>
       </div>
       <div className="ft">
         <span>{DADOS_VL_PADRAO.razaoSocial}<em style={{ fontStyle: 'normal' }}>{DADOS_VL_PADRAO.sede}</em></span>
@@ -770,7 +833,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
         <div><span className="k">Rev.</span><span className="v">{revisao}</span></div>
         <div><span className="k">Emissão</span><span className="v">{emitidaEm}</span></div>
         <div><span className="k">Válida até</span><span className="v">{validaAte}</span></div>
-        <div><span className="k">Folha</span><span className="v">4 / {totalFolhas}</span></div>
+        <div><span className="k">Folha</span><span className="v">{4 + off} / {totalFolhas}</span></div>
       </div>
       <div className="ft">
         <span>{DADOS_VL_PADRAO.razaoSocial}<em style={{ fontStyle: 'normal' }}>{DADOS_VL_PADRAO.sede}</em></span>
@@ -875,7 +938,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
         <div><span className="k">Rev.</span><span className="v">{revisao}</span></div>
         <div><span className="k">Emissão</span><span className="v">{emitidaEm}</span></div>
         <div><span className="k">Válida até</span><span className="v">{validaAte}</span></div>
-        <div><span className="k">Folha</span><span className="v">5 / {totalFolhas}</span></div>
+        <div><span className="k">Folha</span><span className="v">{5 + off} / {totalFolhas}</span></div>
       </div>
       <div className="ft">
         <span>{DADOS_VL_PADRAO.razaoSocial}<em style={{ fontStyle: 'normal' }}>{DADOS_VL_PADRAO.sede}</em></span>
@@ -1007,7 +1070,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
         <div><span className="k">Rev.</span><span className="v">{revisao}</span></div>
         <div><span className="k">Emissão</span><span className="v">{emitidaEm}</span></div>
         <div><span className="k">Válida até</span><span className="v">{validaAte}</span></div>
-        <div><span className="k">Folha</span><span className="v">6 / {totalFolhas}</span></div>
+        <div><span className="k">Folha</span><span className="v">{6 + off} / {totalFolhas}</span></div>
       </div>
       <div className="ft">
         <span>{DADOS_VL_PADRAO.razaoSocial}<em style={{ fontStyle: 'normal' }}>{DADOS_VL_PADRAO.sede}</em></span>
@@ -1577,18 +1640,42 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
           break-after: avoid !important;
         }
       }
+
+      /* ---------- capa de apresentação (folha 1) ---------- */
+      .proposta-print-page .sheet.capa-vl { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
+      .proposta-print-page .capa-vl .cv-head { height: 26mm; padding: 0 16mm; display: flex; align-items: center; justify-content: space-between; }
+      .proposta-print-page .capa-vl .cv-tag { font: 600 7.6pt var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+      .proposta-print-page .capa-vl .cv-hero { position: relative; height: 128mm; background: #0B1E3D; overflow: hidden; }
+      .proposta-print-page .capa-vl .cv-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .proposta-print-page .capa-vl .cv-hero.com-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,30,61,0) 45%, rgba(11,30,61,.82) 100%); }
+      .proposta-print-page .capa-vl .cv-arte { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .proposta-print-page .capa-vl .cv-hero-txt { position: absolute; left: 16mm; right: 16mm; bottom: 11mm; z-index: 1; display: flex; flex-direction: column; gap: 2.5mm; }
+      .proposta-print-page .capa-vl .cv-kicker { font: 600 7.8pt var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #9DBBEB; }
+      .proposta-print-page .capa-vl .cv-hero-t { font: 700 21pt/1.12 var(--sans); color: #FFFFFF; max-width: 150mm; text-wrap: balance; }
+      .proposta-print-page .capa-vl .cv-body { padding: 14mm 16mm 0; flex: 1; }
+      .proposta-print-page .capa-vl .cv-k { display: block; font: 600 7.2pt var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+      .proposta-print-page .capa-vl .cv-cliente { margin: 2.2mm 0 0; font: 700 27pt/1.08 var(--sans); color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
+      .proposta-print-page .capa-vl .cv-ativo { margin: 2mm 0 0; font: 400 10.5pt/1.4 var(--serif); color: var(--muted); }
+      .proposta-print-page .capa-vl .cv-rule { display: block; width: 22mm; height: 1.2mm; background: var(--blue); margin: 7mm 0 6mm; }
+      .proposta-print-page .capa-vl .cv-apres { margin: 0; max-width: 140mm; font: 400 10.5pt/1.55 var(--serif); color: var(--text); }
+      .proposta-print-page .capa-vl .cv-meta { margin: 0 16mm; padding: 5mm 0; border-top: var(--w2) solid var(--ink); display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 6mm; }
+      .proposta-print-page .capa-vl .cv-v { display: block; margin-top: 1.2mm; font: 700 10pt var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+      .proposta-print-page .capa-vl .cv-s { display: block; font: 400 8pt var(--serif); color: var(--muted); }
+      .proposta-print-page .capa-vl .cv-foot { margin: 0 16mm; padding: 3.5mm 0 8mm; border-top: var(--w1) solid var(--rule); display: flex; justify-content: space-between; gap: 6mm; font: 500 7.4pt var(--sans); color: var(--muted); }
+      .proposta-print-page .capa-vl .cv-foot b { color: var(--blue); font-weight: 700; }
     `}</style>
   );
 
   // Seleção de páginas a renderizar
   const todasFolhas = [
-    { num: 1, element: renderFolha1 },
-    { num: 2, element: renderFolha2 },
-    { num: 3, element: renderFolha3 },
-    { num: 4, element: renderFolha4 },
+    ...(comCapa ? [{ num: 1, element: renderCapa }] : []),
+    { num: 1 + off, element: renderFolha1 },
+    { num: 2 + off, element: renderFolha2 },
+    { num: 3 + off, element: renderFolha3 },
+    { num: 4 + off, element: renderFolha4 },
     ...(modo === 'completa' ? [
-      { num: 5, element: renderFolha5 },
-      { num: 6, element: renderFolha6 }
+      { num: 5 + off, element: renderFolha5 },
+      { num: 6 + off, element: renderFolha6 }
     ] : [])
   ];
 
