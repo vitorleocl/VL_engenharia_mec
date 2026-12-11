@@ -52,7 +52,7 @@ test('todos os 50 roteiros do Markdown estão associados a um subtipo do catálo
     .reduce((total, secao) => total + secao.items.length, 0);
 
   assert.equal(Object.keys(CHECKLISTS_CATALOGO_MARKDOWN).length, 50);
-  assert.equal(totalItens, 416);
+  assert.equal(totalItens, 432);
   assert.deepEqual(idsSemServico, []);
 });
 
