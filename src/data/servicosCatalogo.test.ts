@@ -52,7 +52,7 @@ test('todos os 50 roteiros do Markdown estão associados a um subtipo do catálo
     .reduce((total, secao) => total + secao.items.length, 0);
 
   assert.equal(Object.keys(CHECKLISTS_CATALOGO_MARKDOWN).length, 50);
-  assert.equal(totalItens, 443);
+  assert.equal(totalItens, 444);
   assert.deepEqual(idsSemServico, []);
 });
 
@@ -77,4 +77,25 @@ test('atualiza catálogo persistido antigo sem afetar serviços não corresponde
   assert.ok(subtype.checklistSugerido?.[0].startsWith('[1.1.1]'));
   assert.equal(subtype.checklistDetalhado?.[0].criterio, 'Projeto e memorial disponíveis e compatíveis com o que está instalado');
   assert.equal(sincronizado[0].descricao, 'Descrição customizada mantida');
+});
+
+test('catálogo salvo recebe o novo nome do laudo de sinistro veicular e de frota', () => {
+  const antigo: ServicoItem[] = [{
+    id: 'pericia-veicular',
+    nome: 'Perícia veicular e reclassificação de monta',
+    norma: 'CONTRAN',
+    descricao: 'Descrição mantida',
+    subtipos: [{
+      id: 'veic-causa-raiz',
+      nome: 'Laudo Pericial de Análise de Falha Mecânica (Root Cause Analysis)',
+      normaRef: 'Engenharia Forense · CREA-PE',
+      detalhe: 'detalhe antigo',
+      checklistSugerido: ['Item antigo'],
+    }],
+  }];
+  const subtipo = incluirChecklistCaminhaoPipa(antigo)[0].subtipos.find((s) => s.id === 'veic-causa-raiz');
+  assert.equal(subtipo?.nome, 'Laudo de Avaliação de Sinistro Veicular e de Frota com Análise de Causa Raiz e Nexo Causal');
+  assert.match(subtipo?.detalhe || '', /nexo causal/);
+  assert.equal(subtipo?.checklistDetalhado?.length, 37);
+  assert.equal(subtipo?.checklistDetalhado?.[0].item, 'Escopo, objetivo e quesitos');
 });
