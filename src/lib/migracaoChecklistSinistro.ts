@@ -3,17 +3,21 @@ import { CHECKLISTS_CATALOGO_MARKDOWN } from '../data/checklistsCatalogoMarkdown
 
 /**
  * O roteiro "Laudo de Avaliação de Sinistro Veicular e de Frota" (veic-causa-raiz)
- * passou de 37 para 24 itens. Checklists já preenchidos na versão de 37 itens são
- * convertidos para a nova: itens fundidos juntam status, observações e fotos; os
- * itens retirados do padrão (recall/garantia e viabilidade de reparo) saem.
+ * já teve 37 e 24 itens e hoje tem 21. Checklists preenchidos numa versão anterior
+ * são convertidos para a atual: itens fundidos juntam status, observações e fotos;
+ * itens retirados do padrão saem (recall/garantia, viabilidade de reparo, método
+ * de causa raiz, respostas aos quesitos e conclusão, que ficam no laudo).
  *
- * Chave: número do item novo (7.3.N). Valor: números dos itens antigos que o compõem.
+ * Chave: número do item atual (7.3.N). Valor: números dos itens antigos que o compõem.
  */
-const MAPA_V37_PARA_V24: Record<number, number[]> = {
+const MAPA_V37: Record<number, number[]> = {
   1: [1], 2: [2, 3], 3: [4], 4: [5, 7], 5: [6], 6: [9], 7: [10, 11], 8: [12, 13],
   9: [14], 10: [15], 11: [16, 20], 12: [17], 13: [18, 19], 14: [21, 22], 15: [23, 24],
-  16: [25], 17: [26, 27], 18: [28], 19: [29, 30], 20: [31], 21: [32, 33], 22: [35],
-  23: [36], 24: [37],
+  16: [25], 17: [26, 27], 18: [28], 19: [31], 20: [32, 33], 21: [35],
+};
+const MAPA_V24: Record<number, number[]> = {
+  ...Object.fromEntries(Array.from({ length: 18 }, (_, i) => [i + 1, [i + 1]])),
+  19: [20], 20: [21], 21: [22],
 };
 
 const PESO_STATUS: Record<ChecklistCampoItemStatus, number> = {
@@ -31,10 +35,19 @@ const TITULOS_DO_TIPO = [
 const normalizar = (valor?: string) => (valor || '')
   .normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
-/** True quando o checklist é deste tipo e ainda está na versão de 37 itens. */
-export function precisaMigrarChecklistSinistro(checklist: ChecklistCampo): boolean {
+function mapaDaVersao(checklist: ChecklistCampo): Record<number, number[]> | null {
   const itens = Array.isArray(checklist?.itens) ? checklist.itens : [];
-  if (!itens.some((item) => item?.numero === '7.3.37')) return false;
+  const numeros = new Set(itens.map((item) => item?.numero));
+  if (numeros.has('7.3.37')) return MAPA_V37;
+  const item19 = itens.find((item) => item?.numero === '7.3.19');
+  if (numeros.has('7.3.24') && !numeros.has('7.3.25')
+    && normalizar(item19?.descricao) === 'metodo de analise de causa raiz') return MAPA_V24;
+  return null;
+}
+
+/** True quando o checklist é deste tipo e está numa versão anterior do roteiro. */
+export function precisaMigrarChecklistSinistro(checklist: ChecklistCampo): boolean {
+  if (!mapaDaVersao(checklist)) return false;
   const nome = normalizar(checklist.tipoLaudoNome);
   return String(checklist.modeloId || '').includes('veic-causa-raiz')
     || String(checklist.tipoLaudoId || '').includes('veic-causa-raiz')
@@ -49,10 +62,11 @@ function juntarListas<T>(itens: ChecklistCampoItem[], campo: keyof ChecklistCamp
 export function migrarChecklistSinistro(checklist: ChecklistCampo): ChecklistCampo {
   if (!precisaMigrarChecklistSinistro(checklist)) return checklist;
   const roteiro = CHECKLISTS_CATALOGO_MARKDOWN['veic-causa-raiz'];
+  const mapa = mapaDaVersao(checklist) || {};
   const porNumero = new Map(checklist.itens.map((item) => [item.numero, item]));
 
   const itens = roteiro.items.map((novo, indice): ChecklistCampoItem => {
-    const antigos = (MAPA_V37_PARA_V24[indice + 1] || [])
+    const antigos = (mapa[indice + 1] || [])
       .map((n) => porNumero.get(`7.3.${n}`))
       .filter((item): item is ChecklistCampoItem => Boolean(item));
 

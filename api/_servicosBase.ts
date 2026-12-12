@@ -435,12 +435,9 @@ export const SERVICOS_BASE = [
      "[7.3.16] Compatibilidade dos danos com a dinâmica",
      "[7.3.17] Modo de falha",
      "[7.3.18] Levantamento e teste de hipóteses",
-     "[7.3.19] Método de análise de causa raiz",
-     "[7.3.20] Causa raiz e fatores contribuintes",
-     "[7.3.21] Nexo causal e responsabilidade técnica",
-     "[7.3.22] Recomendações à frota",
-     "[7.3.23] Respostas aos quesitos",
-     "[7.3.24] Conclusão, limitações e anexos"
+     "[7.3.19] Causa raiz e fatores contribuintes",
+     "[7.3.20] Nexo causal e responsabilidade técnica",
+     "[7.3.21] Recomendações à frota"
     ],
     "secoesSugeridas": [
      "Laudo de Avaliação de Sinistro Veicular e de Frota com Análise de Causa Raiz e Nexo Causal"
