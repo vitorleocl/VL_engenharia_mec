@@ -249,6 +249,7 @@ export interface Orcamento {
   propostaGeradaEm?: string;
   imagemCapaUrl?: string;
   imagemCapaLegenda?: string;
+  capaApresentacao?: boolean; // capa de apresentação da empresa no PDF (padrão: ligada)
   // Novos campos estruturados para o Modelo Base A4 Vetorial (6 folhas)
   layoutVersao?: 'legado' | 'v2';
   emitidaEm?: string;
