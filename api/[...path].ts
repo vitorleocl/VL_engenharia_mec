@@ -353,18 +353,29 @@ async function mcpImpressaoFoto(url: string): Promise<string> {
   if (salva) return salva;
   let impressao = chave;
   if (url.startsWith('data:')) {
-    impressao = 'sha1:' + crypto.createHash('sha1').update(url.slice(url.indexOf(',') + 1)).digest('hex');
+    // Mesmo formato do md5Hash do Storage (base64 do md5 dos bytes), para casar a cópia
+    // embutida com a cópia enviada ao Storage.
+    const bytes = Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
+    impressao = 'md5:' + crypto.createHash('md5').update(bytes).digest('base64');
   } else {
     try {
       const u = new URL(url);
-      if (u.protocol === 'https:' && /^firebasestorage\.googleapis\.com$/i.test(u.hostname) && /\/o\/[^/]+$/.test(u.pathname)) {
+      if (u.protocol === 'https:' && MCP_HOSTS_FOTO.test(u.hostname) && /\/o\/[^/]+$/.test(u.pathname)) {
         const r = await fetch(u.origin + u.pathname, { headers: { Authorization: `Bearer ${await mcpAcesso()}` } });
         if (r.ok) {
           const meta: any = await r.json().catch(() => ({}));
           if (meta?.md5Hash) impressao = 'md5:' + meta.md5Hash;
         }
       }
-    } catch { /* fica com a chave do caminho */ }
+    } catch { /* tenta baixar abaixo */ }
+    if (!impressao.startsWith('md5:')) {
+      // Sem metadados: baixa a foto e calcula o md5 dos bytes.
+      const baixada = await mcpFotoDataUrl(url).catch(() => ({} as { dataUrl?: string }));
+      if (baixada.dataUrl) {
+        const bytes = Buffer.from(baixada.dataUrl.slice(baixada.dataUrl.indexOf(',') + 1), 'base64');
+        impressao = 'md5:' + crypto.createHash('md5').update(bytes).digest('base64');
+      }
+    }
   }
   mcpImpressoes.set(chave, impressao);
   return impressao;
