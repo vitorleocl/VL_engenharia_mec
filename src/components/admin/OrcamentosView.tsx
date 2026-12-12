@@ -75,6 +75,8 @@ export const OrcamentosView: React.FC = () => {
   const [editandoTituloId, setEditandoTituloId] = useState<string | null>(null);
   const [tituloEditado, setTituloEditado] = useState('');
   const [busca, setBusca] = useState('');
+  const [visao, setVisaoState] = useState<'quadro' | 'lista'>(() => (typeof localStorage !== 'undefined' && localStorage.getItem('vl_orcamentos_visao') === 'lista') ? 'lista' : 'quadro');
+  const setVisao = (v: 'quadro' | 'lista') => { setVisaoState(v); try { localStorage.setItem('vl_orcamentos_visao', v); } catch { /* sem storage */ } };
   const [filtroMes, setFiltroMes] = useState('');
   const [filtroClienteId, setFiltroClienteId] = useState('');
   const [cardsAnimados, setCardsAnimados] = useState<Set<string>>(() => new Set());
@@ -570,377 +572,275 @@ export const OrcamentosView: React.FC = () => {
     setEditandoTituloId(null);
   };
 
+  const STATUS_INFO: Record<string, { label: string; cor: string; fundo: string }> = {
+    rascunho: { label: 'Novo', cor: '#64748B', fundo: 'rgba(100,116,139,.12)' },
+    enviado: { label: 'Enviado', cor: '#0369A1', fundo: 'rgba(3,105,161,.12)' },
+    aprovado: { label: 'Aprovado', cor: '#047857', fundo: 'rgba(4,120,87,.12)' },
+    recusado: { label: 'Recusado', cor: '#B91C1C', fundo: 'rgba(185,28,28,.10)' },
+    faturado: { label: 'Faturado', cor: '#6D28D9', fundo: 'rgba(109,40,217,.10)' },
+  };
+  const statusDe = (o: Orcamento) => (o.status && STATUS_INFO[o.status] ? o.status : 'rascunho');
+  const brl = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 }).format(v || 0);
+  const dataRef = (o: Orcamento) => formatarDataBrSegura(o.status === 'faturado' && o.faturadoEm ? o.faturadoEm : (o.emitidaEm || o.criadoEm));
+  const nomeCliente = (o: Orcamento) => {
+    const c = clientes.find(x => x.id === o.clienteId);
+    return c?.nomeFantasia || c?.razaoSocial || o.clienteNome || 'Cliente';
+  };
+
+  const mudarStatus = (orcamento: Orcamento, novoStatus: Orcamento['status']) => {
+    if (novoStatus === 'faturado' && orcamento.status !== 'faturado') {
+      setOrcamentoParaFaturar(orcamento);
+      return;
+    }
+    alterarStatusComAnimacao(orcamento.id, novoStatus);
+  };
+
+  const seletorStatus = (orcamento: Orcamento, compacto = false) => (
+    <select
+      value={orcamento.status || 'rascunho'}
+      onChange={(e) => mudarStatus(orcamento, e.target.value as Orcamento['status'])}
+      onClick={(e) => e.stopPropagation()}
+      aria-label={`Status da proposta ${orcamento.codigoProposta || orcamento.id}`}
+      className={`${compacto ? 'h-8 text-[12px]' : 'h-9 text-[12.5px] w-full'} px-2 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] font-semibold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]`}
+    >
+      <option value="rascunho">Novo</option>
+      <option value="enviado">Enviado</option>
+      <option value="aprovado">Aprovado</option>
+      <option value="recusado">Recusado</option>
+      <option value="faturado">Faturado</option>
+    </select>
+  );
+
+  const acoes = (orcamento: Orcamento) => (
+    <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+      <button type="button" onClick={() => abrirGeradorExistente(orcamento)} aria-label="Editar dados da proposta" title="Editar dados da proposta"
+        className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[var(--muted)] hover:text-[var(--blue)] hover:bg-[var(--blue)]/10 transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--blue)]">
+        <SlidersHorizontal className="w-4 h-4" />
+      </button>
+      <button type="button" onClick={() => navigate(`/admin/orcamentos/${orcamento.id}`)} aria-label="Abrir no editor completo" title="Abrir no editor completo"
+        className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--line)]/50 transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--blue)]">
+        <Edit className="w-4 h-4" />
+      </button>
+      <button type="button" onClick={() => setOrcamentoParaExcluir(orcamento)} aria-label="Excluir proposta" title="Excluir proposta"
+        className="w-9 h-9 inline-flex items-center justify-center rounded-lg text-[var(--muted)] hover:text-rose-600 hover:bg-rose-500/10 transition-colors duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[var(--blue)]">
+        <Trash2 className="w-4 h-4" />
+      </button>
+    </div>
+  );
+
   const renderOrcamentoCard = (orcamento: Orcamento) => {
-    const cliente = clientes.find(c => c.id === orcamento.clienteId);
-    const valorFormatado = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(orcamento.valor || 0);
     const estaEditandoTitulo = editandoTituloId === orcamento.id;
+    const info = STATUS_INFO[statusDe(orcamento)];
 
     return (
-      <div 
+      <article
         key={orcamento.id}
-        className={`bg-[var(--card)] border border-[var(--line)] rounded-xl p-3.5 space-y-2.5 shadow-xs hover:border-[var(--blue)] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-sm motion-reduce:transition-none cursor-pointer group min-w-0 overflow-hidden ${
-          cardsAnimados.has(orcamento.id)
-            ? 'animate-in fade-in slide-in-from-bottom-2 duration-500 ring-2 ring-[#1565D8]/30'
-            : ''
+        tabIndex={0}
+        onKeyDown={(e) => { if (e.key === 'Enter' && !estaEditandoTitulo && e.target === e.currentTarget) setPropostaModalOrcamento(orcamento); }}
+        aria-label={`Abrir proposta ${orcamento.codigoProposta || ''} de ${nomeCliente(orcamento)}`}
+        className={`relative bg-[var(--card)] border border-[var(--line)] rounded-xl pl-4 pr-3 pt-3 pb-2.5 min-w-0 overflow-hidden cursor-pointer transition-[border-color,box-shadow] duration-200 hover:border-[var(--blue)] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-[var(--blue)] motion-reduce:transition-none ${
+          cardsAnimados.has(orcamento.id) ? 'animate-in fade-in duration-500 ring-2 ring-[var(--blue)]/30' : ''
         }`}
-        onClick={() => {
-          if (!estaEditandoTitulo) {
-            setPropostaModalOrcamento(orcamento);
-          }
-        }}
+        onClick={() => { if (!estaEditandoTitulo) setPropostaModalOrcamento(orcamento); }}
       >
-        <div className="flex items-start justify-between gap-2 min-w-0">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between gap-1.5 mb-1">
-              <span className="inline-block px-2 py-0.5 rounded text-[10.5px] font-mono font-bold bg-[#1565D8]/10 text-[#1565D8] border border-[#1565D8]/20">
-                {orcamento.codigoProposta || orcamento.id}
-              </span>
-              {!estaEditandoTitulo && (
-                <button
-                  type="button"
-                  onClick={(e) => handleIniciarEdicaoTitulo(orcamento, e)}
-                  className="p-1 rounded-md text-[var(--muted)] hover:text-[#1565D8] hover:bg-[#1565D8]/10 transition-colors cursor-pointer shrink-0"
-                  title="Editar título deste orçamento"
-                >
-                  <Edit className="w-3 h-3" />
-                </button>
-              )}
-            </div>
-
-            {estaEditandoTitulo ? (
-              <div className="space-y-1.5" onClick={(e) => e.stopPropagation()}>
-                <input
-                  type="text"
-                  value={tituloEditado}
-                  onChange={(e) => setTituloEditado(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      handleSalvarTitulo(orcamento);
-                    } else if (e.key === 'Escape') {
-                      setEditandoTituloId(null);
-                    }
-                  }}
-                  autoFocus
-                  placeholder="Título do orçamento..."
-                  className="w-full px-2 py-1 text-[13px] font-semibold border border-[#1565D8] rounded-lg bg-[var(--paper)] text-[var(--ink)] focus:outline-none"
-                />
-                <div className="flex items-center justify-end gap-1">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setEditandoTituloId(null);
-                    }}
-                    className="px-2 py-0.5 rounded text-[11px] font-semibold text-[var(--muted)] hover:bg-[var(--line)]/40 cursor-pointer"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="button"
-                    onClick={(e) => handleSalvarTitulo(orcamento, e)}
-                    className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#1565D8] text-white hover:bg-[#0b4fb8] flex items-center gap-1 cursor-pointer"
-                  >
-                    <Check className="w-3 h-3" />
-                    <span>Salvar</span>
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <b className="font-[family-name:var(--d)] font-bold text-[14px] text-[var(--ink)] block leading-snug break-words">
-                {orcamento.servico || 'Proposta Técnica'}
-              </b>
-            )}
-          </div>
+        <span aria-hidden="true" className="absolute left-0 top-0 bottom-0 w-1" style={{ background: info.cor }} />
+        <div className="flex items-center justify-between gap-2 text-[11.5px] text-[var(--muted)] tabular-nums">
+          <span className="font-mono font-semibold truncate">{orcamento.codigoProposta || orcamento.id}</span>
+          <span className="shrink-0">{dataRef(orcamento)}</span>
         </div>
 
-        <div className="text-[12.5px] text-[var(--muted)] flex items-center justify-between gap-2 min-w-0">
-          <span className="truncate">{cliente?.nomeFantasia || cliente?.razaoSocial || orcamento.clienteNome || 'Cliente'}</span>
-          {orcamento.normasTecnicas && (
-            <span className="text-[10px] font-mono text-[var(--muted)] truncate max-w-[95px] shrink-0" title={orcamento.normasTecnicas}>
-              {orcamento.normasTecnicas.split('·')[0].trim()}
-            </span>
+        {estaEditandoTitulo ? (
+          <div className="mt-1.5 space-y-1.5" onClick={(e) => e.stopPropagation()}>
+            <input
+              type="text"
+              value={tituloEditado}
+              onChange={(e) => setTituloEditado(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') { e.preventDefault(); handleSalvarTitulo(orcamento); }
+                else if (e.key === 'Escape') setEditandoTituloId(null);
+              }}
+              autoFocus
+              aria-label="Título da proposta"
+              className="w-full px-2 py-1.5 text-[13.5px] font-semibold border border-[var(--blue)] rounded-lg bg-[var(--paper)] text-[var(--ink)] focus:outline-none"
+            />
+            <div className="flex items-center justify-end gap-1">
+              <button type="button" onClick={(e) => { e.stopPropagation(); setEditandoTituloId(null); }} className="px-2.5 py-1 rounded-md text-[12px] font-semibold text-[var(--muted)] hover:bg-[var(--line)]/40 cursor-pointer">Cancelar</button>
+              <button type="button" onClick={(e) => handleSalvarTitulo(orcamento, e)} className="px-2.5 py-1 rounded-md text-[12px] font-bold bg-[var(--blue)] text-white inline-flex items-center gap-1 cursor-pointer"><Check className="w-3.5 h-3.5" />Salvar</button>
+            </div>
+          </div>
+        ) : (
+          <h4 className="mt-1 font-[family-name:var(--d)] font-bold text-[14px] leading-snug text-[var(--ink)] break-words">
+            {orcamento.servico || 'Proposta técnica'}
+            <button type="button" onClick={(e) => handleIniciarEdicaoTitulo(orcamento, e)} aria-label="Renomear proposta" title="Renomear proposta"
+              className="ml-1 align-middle inline-flex w-6 h-6 items-center justify-center rounded-md text-[var(--muted)] opacity-60 hover:opacity-100 hover:text-[var(--blue)] cursor-pointer">
+              <Edit className="w-3 h-3" />
+            </button>
+          </h4>
+        )}
+
+        <p className="mt-0.5 text-[12.5px] text-[var(--muted)] truncate">{nomeCliente(orcamento)}</p>
+
+        <div className="mt-2 flex items-end justify-between gap-2">
+          <span className="font-[family-name:var(--d)] font-extrabold text-[16px] text-[var(--ink)] tabular-nums">{brl(orcamento.valor || 0)}</span>
+          {orcamento.status === 'faturado' && orcamento.comprovantePagamentoUrl && (
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400"><Receipt className="w-3.5 h-3.5" />Pago</span>
           )}
         </div>
 
-        <div className="flex items-center justify-between pt-1.5 border-t border-[var(--line)] text-[13.5px] gap-2">
-          <span className="font-black font-[family-name:var(--d)] text-[var(--blue)] tabular-nums">
-            {valorFormatado}
-          </span>
-          <span className="text-[11px] text-[var(--muted)] font-mono tabular-nums">
-            {formatarDataBrSegura(
-              orcamento.status === 'faturado' && orcamento.faturadoEm
-                ? orcamento.faturadoEm
-                : (orcamento.emitidaEm || orcamento.criadoEm)
-            )}
-          </span>
+        <div className="mt-2 pt-2 border-t border-[var(--line)] flex items-center justify-between gap-2" onClick={(e) => e.stopPropagation()}>
+          {seletorStatus(orcamento, true)}
+          {acoes(orcamento)}
         </div>
-
-        {orcamento.status === 'faturado' && (orcamento.dataInicioServico || orcamento.dataEntregaServico || orcamento.comprovantePagamentoUrl) && (
-          <div className="flex flex-wrap items-center justify-between gap-1 text-[10.5px] text-[var(--muted)]">
-            {(orcamento.dataInicioServico || orcamento.dataEntregaServico) && (
-              <span className="font-mono">
-                {orcamento.dataInicioServico ? formatarDataBrSegura(orcamento.dataInicioServico) : '—'} → {orcamento.dataEntregaServico ? formatarDataBrSegura(orcamento.dataEntregaServico) : '—'}
-              </span>
-            )}
-            {orcamento.comprovantePagamentoUrl && (
-              <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
-                <Receipt className="w-3 h-3" />
-                <span>Comprovante</span>
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* Quick actions + Contained status selector */}
-        <div className="pt-1.5 space-y-2" onClick={(e) => e.stopPropagation()}>
-          <div className="flex items-center justify-between gap-1">
-            <button
-              type="button"
-              onClick={() => setPropostaModalOrcamento(orcamento)}
-              className="p-1.5 rounded-lg text-[#1565D8] hover:bg-[#1565D8]/10 transition-colors cursor-pointer"
-              title="Visualizar Proposta e Baixar PDF A4"
-            >
-              <Eye className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate(`/admin/orcamentos/${orcamento.id}/imprimir`)}
-              className="p-1.5 rounded-lg text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
-              title="Abrir Visualização A4 / Exportar PDF"
-            >
-              <Printer className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => abrirGeradorExistente(orcamento)}
-              className="p-1.5 rounded-lg text-[#1565D8] hover:bg-[#1565D8]/10 transition-colors cursor-pointer"
-              title="Abrir Gerador de Proposta para editar este orçamento"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate(`/admin/orcamentos/${orcamento.id}`)}
-              className="p-1.5 rounded-lg text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--line)]/50 transition-colors cursor-pointer"
-              title="Editar proposta no editor rico"
-            >
-              <Edit className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setOrcamentoParaExcluir(orcamento)}
-              className="p-1.5 rounded-lg text-rose-500 hover:text-rose-700 hover:bg-rose-50/30 transition-colors cursor-pointer"
-              title="Excluir este orçamento definitivamente"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <select
-            value={orcamento.status || 'rascunho'}
-            onChange={(e) => {
-              const novoStatus = e.target.value as Orcamento['status'];
-              if (novoStatus === 'faturado' && orcamento.status !== 'faturado') {
-                setOrcamentoParaFaturar(orcamento);
-                return;
-              }
-              alterarStatusComAnimacao(orcamento.id, novoStatus);
-            }}
-            className="w-full min-w-0 max-w-full text-[11.5px] py-1.5 px-2 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] font-semibold cursor-pointer focus:outline-none focus:border-[var(--blue)] transition-colors duration-300 motion-reduce:transition-none"
-          >
-            <option value="rascunho">Novo / Rascunho</option>
-            <option value="enviado">Enviado</option>
-            <option value="aprovado">Aprovado</option>
-            <option value="recusado">Recusado</option>
-            <option value="faturado">Faturado</option>
-          </select>
-        </div>
-      </div>
+      </article>
     );
   };
 
-  return (
-    <div className="space-y-6 max-w-[1240px]">
-      
-      {/* Header bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[26px] sm:text-[30px] font-extrabold tracking-tight">
-            Orçamentos & Propostas Comerciais
-          </h1>
-          <p className="text-[var(--muted)] text-[14.5px] sm:text-[15.5px] mt-0.5">
-            Histórico de aprovações e emissões de orçamentos
-          </p>
-        </div>
+  // Indicadores do funil (respeitam os filtros ativos).
+  const somar = (lista: Orcamento[]) => lista.reduce((t, o) => t + (Number(o.valor) || 0), 0);
+  const emAberto = [...colNovos, ...colEnviados];
+  const ganhos = [...colAprovados, ...colFaturados];
+  const decididos = ganhos.length + colRecusados.length;
+  const taxaAprovacao = decididos > 0 ? Math.round((ganhos.length / decididos) * 100) : null;
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={abrirGeradorNovo}
-            className="btn-tech pri text-[14px] px-4 py-2 shadow-sm flex items-center gap-2 cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Nova proposta comercial</span>
-          </button>
+  const colunas: { id: string; titulo: string; itens: Orcamento[]; vazio: string }[] = [
+    { id: 'rascunho', titulo: 'Novos', itens: colNovos, vazio: 'Nenhuma proposta nova.' },
+    { id: 'enviado', titulo: 'Enviados', itens: colEnviados, vazio: 'Nenhuma proposta aguardando resposta.' },
+    { id: 'aprovado', titulo: 'Aprovados', itens: colAprovados, vazio: 'Nenhuma aprovada ainda.' },
+    { id: 'recusado', titulo: 'Recusados', itens: colRecusados, vazio: 'Nada por aqui.' },
+    { id: 'faturado', titulo: 'Faturados', itens: colFaturados, vazio: 'Nenhuma faturada ainda.' },
+  ];
+
+  const listaOrdenada = [...orcamentosFiltrados].sort((a, b) => (b.emitidaEm || b.criadoEm || '').localeCompare(a.emitidaEm || a.criadoEm || ''));
+
+  return (
+    <div className="space-y-5 max-w-[1320px]">
+
+      {/* Cabeçalho */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-[26px] sm:text-[30px] font-extrabold tracking-tight">Orçamentos</h1>
+          <p className="text-[var(--muted)] text-[15px] mt-0.5">Propostas comerciais, do envio ao faturamento.</p>
         </div>
+        <button type="button" onClick={abrirGeradorNovo} className="btn-tech pri text-[14px] px-4 h-11 shadow-sm inline-flex items-center gap-2 cursor-pointer">
+          <Plus className="w-4 h-4" />
+          <span>Nova proposta</span>
+        </button>
       </div>
 
-      {/* Search & Filters (Mês, Cliente) */}
+      {/* Indicadores */}
+      <section aria-label="Resumo das propostas" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4">
+          <p className="text-[11.5px] font-bold uppercase tracking-wider text-[var(--muted)]">Em aberto</p>
+          <p className="mt-1 font-[family-name:var(--d)] text-[22px] font-extrabold tabular-nums text-[var(--ink)]">{brl(somar(emAberto))}</p>
+          <p className="text-[12.5px] text-[var(--muted)]">{emAberto.length} {emAberto.length === 1 ? 'proposta' : 'propostas'} · {colEnviados.length} aguardando resposta</p>
+        </div>
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4">
+          <p className="text-[11.5px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Aprovados</p>
+          <p className="mt-1 font-[family-name:var(--d)] text-[22px] font-extrabold tabular-nums text-[var(--ink)]">{brl(somar(colAprovados))}</p>
+          <p className="text-[12.5px] text-[var(--muted)]">{colAprovados.length} a executar ou faturar</p>
+        </div>
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4">
+          <p className="text-[11.5px] font-bold uppercase tracking-wider text-violet-700 dark:text-violet-400">Faturados</p>
+          <p className="mt-1 font-[family-name:var(--d)] text-[22px] font-extrabold tabular-nums text-[var(--ink)]">{brl(somar(colFaturados))}</p>
+          <p className="text-[12.5px] text-[var(--muted)]">{colFaturados.length} {colFaturados.length === 1 ? 'proposta' : 'propostas'}</p>
+        </div>
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--card)] p-4">
+          <p className="text-[11.5px] font-bold uppercase tracking-wider text-[var(--muted)]">Taxa de aprovação</p>
+          <p className="mt-1 font-[family-name:var(--d)] text-[22px] font-extrabold tabular-nums text-[var(--ink)]">{taxaAprovacao === null ? '—' : `${taxaAprovacao}%`}</p>
+          <p className="text-[12.5px] text-[var(--muted)]">{ganhos.length} de {decididos} decididas</p>
+        </div>
+      </section>
+
+      {/* Busca, filtros e visualização */}
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="relative flex-1 min-w-[220px] max-w-md">
-          <Search className="w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar por proposta, cliente ou serviço..."
-            className="w-full pl-9 pr-3 py-2 text-[14px] border border-[var(--line)] rounded-xl bg-[var(--card)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)] shadow-2xs"
-          />
+          <Search className="w-4 h-4 text-[var(--muted)] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          <label htmlFor="busca-orcamentos" className="sr-only">Buscar propostas</label>
+          <input id="busca-orcamentos" type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por código, cliente ou serviço"
+            className="w-full pl-9 pr-3 h-10 text-[14px] border border-[var(--line)] rounded-xl bg-[var(--card)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)]" />
         </div>
-
-        <select
-          value={filtroMes}
-          onChange={(e) => setFiltroMes(e.target.value)}
-          aria-label="Filtrar por mês"
-          className="py-2 px-3 text-[13.5px] border border-[var(--line)] rounded-xl bg-[var(--card)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)] cursor-pointer"
-        >
+        <select value={filtroMes} onChange={(e) => setFiltroMes(e.target.value)} aria-label="Filtrar por mês"
+          className="h-10 px-3 text-[13.5px] border border-[var(--line)] rounded-xl bg-[var(--card)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)] cursor-pointer">
           <option value="">Todos os meses</option>
-          {mesesDisponiveis.map(([ym, label]) => (
-            <option key={ym} value={ym}>
-              {label}
-            </option>
-          ))}
+          {mesesDisponiveis.map(([ym, label]) => (<option key={ym} value={ym}>{label}</option>))}
         </select>
-
-        <select
-          value={filtroClienteId}
-          onChange={(e) => setFiltroClienteId(e.target.value)}
-          aria-label="Filtrar por cliente"
-          className="py-2 px-3 text-[13.5px] border border-[var(--line)] rounded-xl bg-[var(--card)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)] cursor-pointer max-w-[240px]"
-        >
+        <select value={filtroClienteId} onChange={(e) => setFiltroClienteId(e.target.value)} aria-label="Filtrar por cliente"
+          className="h-10 px-3 text-[13.5px] border border-[var(--line)] rounded-xl bg-[var(--card)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)] cursor-pointer max-w-[240px]">
           <option value="">Todos os clientes</option>
-          {clientesFiltro.map(([id, nome]) => (
-            <option key={id} value={id}>
-              {nome}
-            </option>
-          ))}
+          {clientesFiltro.map(([id, nome]) => (<option key={id} value={id}>{nome}</option>))}
         </select>
-
         {(busca || filtroMes || filtroClienteId) && (
-          <button
-            type="button"
-            onClick={() => {
-              setBusca('');
-              setFiltroMes('');
-              setFiltroClienteId('');
-            }}
-            className="text-xs font-semibold px-3 py-2 rounded-xl border border-[var(--line)] text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--card)] cursor-pointer"
-          >
-            Limpar filtros
-          </button>
+          <button type="button" onClick={() => { setBusca(''); setFiltroMes(''); setFiltroClienteId(''); }}
+            className="text-[13px] font-semibold px-3 h-10 rounded-xl text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--card)] cursor-pointer">Limpar filtros</button>
         )}
+        <div role="group" aria-label="Modo de visualização" className="ml-auto inline-flex rounded-xl border border-[var(--line)] bg-[var(--card)] p-1">
+          {(['quadro', 'lista'] as const).map(v => (
+            <button key={v} type="button" onClick={() => setVisao(v)} aria-pressed={visao === v}
+              className={`px-3 h-8 rounded-lg text-[13px] font-semibold cursor-pointer transition-colors duration-200 ${visao === v ? 'bg-[var(--blue)] text-white' : 'text-[var(--muted)] hover:text-[var(--ink)]'}`}>
+              {v === 'quadro' ? 'Quadro' : 'Lista'}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* 5-column Kanban Board */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-start">
-        
-        {/* Coluna 1: Novos */}
-        <div className="bg-[var(--paper)] border border-[var(--line)] rounded-xl p-3.5 space-y-3 min-w-0">
-          <div className="flex items-center justify-between pb-1 border-b border-[var(--line)]">
-            <h3 className="font-[family-name:var(--d)] font-bold text-[15px] text-[var(--ink)]">
-              Novos
-            </h3>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--line)] text-[var(--muted)] tabular-nums">
-              {colNovos.length}
-            </span>
-          </div>
-
-          <div className="space-y-2.5 min-h-[140px]">
-            {colNovos.map(renderOrcamentoCard)}
-            {colNovos.length === 0 && (
-              <p className="text-[var(--muted)] text-xs text-center py-8">Nenhum orçamento novo.</p>
-            )}
-          </div>
+      {visao === 'quadro' ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3 items-start">
+          {colunas.map(col => {
+            const info = STATUS_INFO[col.id];
+            return (
+              <section key={col.id} aria-label={col.titulo} className="rounded-xl bg-[var(--paper)] border border-[var(--line)] p-2.5 min-w-0">
+                <header className="px-1.5 pt-1 pb-2.5 flex items-center justify-between gap-2">
+                  <h3 className="flex items-center gap-2 font-[family-name:var(--d)] font-bold text-[14.5px] text-[var(--ink)]">
+                    <span aria-hidden="true" className="w-2 h-2 rounded-full" style={{ background: info.cor }} />
+                    {col.titulo}
+                    <span className="text-[12px] font-semibold text-[var(--muted)] tabular-nums">{col.itens.length}</span>
+                  </h3>
+                  {col.itens.length > 0 && <span className="text-[12px] font-semibold text-[var(--muted)] tabular-nums">{brl(somar(col.itens))}</span>}
+                </header>
+                <div className="space-y-2">
+                  {col.itens.map(renderOrcamentoCard)}
+                  {col.itens.length === 0 && (
+                    <p className="text-[12.5px] text-[var(--muted)] text-center py-6 border border-dashed border-[var(--line)] rounded-lg">{col.vazio}</p>
+                  )}
+                </div>
+              </section>
+            );
+          })}
         </div>
-
-        {/* Coluna 2: Enviados */}
-        <div className="bg-[var(--paper)] border border-[var(--line)] rounded-xl p-3.5 space-y-3 min-w-0">
-          <div className="flex items-center justify-between pb-1 border-b border-[var(--line)]">
-            <h3 className="font-[family-name:var(--d)] font-bold text-[15px] text-[var(--ink)]">
-              Enviados
-            </h3>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--line)] text-[var(--muted)] tabular-nums">
-              {colEnviados.length}
-            </span>
-          </div>
-
-          <div className="space-y-2.5 min-h-[140px]">
-            {colEnviados.map(renderOrcamentoCard)}
-            {colEnviados.length === 0 && (
-              <p className="text-[var(--muted)] text-xs text-center py-8">Nenhuma proposta enviada.</p>
-            )}
-          </div>
+      ) : (
+        <div className="rounded-xl border border-[var(--line)] bg-[var(--card)] overflow-x-auto">
+          <table className="w-full min-w-[860px] text-[13.5px]">
+            <thead>
+              <tr className="text-left text-[11.5px] uppercase tracking-wider text-[var(--muted)] border-b border-[var(--line)]">
+                <th scope="col" className="px-4 py-3 font-bold">Proposta</th>
+                <th scope="col" className="px-3 py-3 font-bold">Cliente</th>
+                <th scope="col" className="px-3 py-3 font-bold text-right">Valor</th>
+                <th scope="col" className="px-3 py-3 font-bold">Data</th>
+                <th scope="col" className="px-3 py-3 font-bold">Status</th>
+                <th scope="col" className="px-3 py-3 font-bold text-right"><span className="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {listaOrdenada.map(o => (
+                <tr key={o.id} onClick={() => setPropostaModalOrcamento(o)} className="border-b border-[var(--line)] last:border-0 hover:bg-[var(--paper)] cursor-pointer transition-colors duration-150">
+                  <td className="px-4 py-2.5">
+                    <span className="block font-semibold text-[var(--ink)]">{o.servico || 'Proposta técnica'}</span>
+                    <span className="block text-[12px] font-mono text-[var(--muted)]">{o.codigoProposta || o.id}</span>
+                  </td>
+                  <td className="px-3 py-2.5 text-[var(--ink)]">{nomeCliente(o)}</td>
+                  <td className="px-3 py-2.5 text-right font-bold tabular-nums text-[var(--ink)]">{brl(o.valor || 0)}</td>
+                  <td className="px-3 py-2.5 tabular-nums text-[var(--muted)]">{dataRef(o)}</td>
+                  <td className="px-3 py-2.5" onClick={(e) => e.stopPropagation()}>{seletorStatus(o, true)}</td>
+                  <td className="px-3 py-2.5"><div className="flex justify-end">{acoes(o)}</div></td>
+                </tr>
+              ))}
+              {listaOrdenada.length === 0 && (
+                <tr><td colSpan={6} className="px-4 py-10 text-center text-[var(--muted)]">Nenhuma proposta encontrada com esses filtros.</td></tr>
+              )}
+            </tbody>
+          </table>
         </div>
-
-        {/* Coluna 3: Aprovados */}
-        <div className="bg-[var(--paper)] border border-[var(--line)] rounded-xl p-3.5 space-y-3 min-w-0">
-          <div className="flex items-center justify-between pb-1 border-b border-[var(--line)]">
-            <h3 className="font-[family-name:var(--d)] font-bold text-[15px] text-emerald-600 dark:text-emerald-400">
-              Aprovados
-            </h3>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--line)] text-emerald-600 dark:text-emerald-400 font-bold tabular-nums">
-              {colAprovados.length}
-            </span>
-          </div>
-
-          <div className="space-y-2.5 min-h-[140px]">
-            {colAprovados.map(renderOrcamentoCard)}
-            {colAprovados.length === 0 && (
-              <p className="text-[var(--muted)] text-xs text-center py-8">Nenhum orçamento aprovado ainda.</p>
-            )}
-          </div>
-        </div>
-
-        {/* Coluna 4: Recusados */}
-        <div className="bg-[var(--paper)] border border-[var(--line)] rounded-xl p-3.5 space-y-3 min-w-0">
-          <div className="flex items-center justify-between pb-1 border-b border-[var(--line)]">
-            <h3 className="font-[family-name:var(--d)] font-bold text-[15px] text-[var(--muted)]">
-              Recusados
-            </h3>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--line)] text-[var(--muted)] tabular-nums">
-              {colRecusados.length}
-            </span>
-          </div>
-
-          <div className="space-y-2.5 min-h-[140px]">
-            {colRecusados.map(renderOrcamentoCard)}
-            {colRecusados.length === 0 && (
-              <p className="text-[var(--muted)] text-xs text-center py-8">Nada por aqui.</p>
-            )}
-          </div>
-        </div>
-
-        {/* Coluna 5: Faturado */}
-        <div className="bg-[var(--paper)] border border-[var(--line)] rounded-xl p-3.5 space-y-3 min-w-0">
-          <div className="flex items-center justify-between pb-1 border-b border-[var(--line)]">
-            <h3 className="font-[family-name:var(--d)] font-bold text-[15px] text-sky-600 dark:text-sky-400">
-              Faturado
-            </h3>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-[var(--card)] border border-[var(--line)] text-sky-600 dark:text-sky-400 font-bold tabular-nums">
-              {colFaturados.length}
-            </span>
-          </div>
-
-          <div className="space-y-2.5 min-h-[140px]">
-            {colFaturados.map(renderOrcamentoCard)}
-            {colFaturados.length === 0 && (
-              <p className="text-[var(--muted)] text-xs text-center py-8">Nenhum orçamento faturado ainda.</p>
-            )}
-          </div>
-        </div>
-
-      </div>
+      )}
 
       {/* Modal Nova Proposta Comercial Rica (Completa com 13 Seções) */}
       {modalNovoAberto && (
