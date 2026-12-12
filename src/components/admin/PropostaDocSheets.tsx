@@ -208,131 +208,99 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
   };
 
   const pilaresCapa = [
-    { n: '01', t: 'Inspeções', d: 'NR-12, NR-13, içamento e frota', icone: (
+    { t: 'Inspeções', d: 'NR-12, NR-13, içamento e frota', icone: (
       <g><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6Z" /><path d="m8.6 12 2.4 2.4 4.6-4.8" /></g>
     ) },
-    { n: '02', t: 'Laudos com ART', d: 'Assinados e verificáveis por QR code', icone: (
+    { t: 'Laudos com ART', d: 'Assinados e verificáveis por QR code', icone: (
       <g><path d="M6 2.8h8.5L19 7.3v13.9H6Z" /><path d="M14.5 2.8v4.5H19" /><path d="M9 11.5h7M9 14.5h7M9 17.5h4" /></g>
     ) },
-    { n: '03', t: 'Projetos', d: 'Dimensionamento, adequações e memoriais', icone: (
+    { t: 'Projetos mecânicos', d: 'Dimensionamento, adequações e memoriais', icone: (
       <g><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" /></g>
     ) },
-    { n: '04', t: 'Perícias', d: 'Análise de falha, causa raiz e sinistros', icone: (
+    { t: 'Perícias', d: 'Análise de falha, causa raiz e sinistros', icone: (
       <g><circle cx="10.5" cy="10.5" r="6.2" /><path d="m15 15 5.6 5.6" /><path d="M8 10.5h5M10.5 8v5" /></g>
     ) },
   ];
 
-  // Régua milimetrada da margem esquerda (0 a 297 mm).
-  const reguaCapa = (() => {
-    const tracos: string[] = [];
-    for (let mm = 2; mm <= 295; mm += 2) {
-      const len = mm % 10 === 0 ? (mm % 50 === 0 ? 4.2 : 2.6) : 1.3;
-      tracos.push(`M0 ${mm}h${len}`);
-    }
-    return tracos.join('');
-  })();
-
   const renderCapa = (
     <section className={`sheet capa-vl ${orcamento.imagemCapaUrl ? 'com-foto' : 'sem-foto'}`} id="p0" key="folha-capa">
-      <div className="cv-hero">
-        {orcamento.imagemCapaUrl ? (
-          <img src={orcamento.imagemCapaUrl} alt={orcamento.imagemCapaLegenda || 'Equipamento objeto da proposta'} width={794} height={567} />
-        ) : (
-          <svg className="cv-arte" viewBox="0 0 600 430" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <defs>
-              <pattern id="cvPontos" width="12" height="12" patternUnits="userSpaceOnUse">
-                <circle cx="1" cy="1" r=".7" fill="#FFFFFF" fillOpacity=".09" />
-              </pattern>
-            </defs>
-            <rect width="600" height="430" fill="url(#cvPontos)" />
-            <g fill="none" stroke="#CFE0FF" strokeLinecap="round" strokeLinejoin="round" transform="translate(0 30)">
-              <g strokeOpacity=".55" strokeWidth="1.2">
-                <path d="M92 118H318A46 46 0 0 1 318 210H92A46 46 0 0 1 92 118Z" />
-                <path d="M92 118V210M318 118V210" strokeOpacity=".35" strokeDasharray="4 4" />
-                <path d="M150 118V96H170V118M240 118V102H254V118M144 96H176M236 102H258" />
-                <path d="M120 210L108 236H168L156 210M256 210L244 236H304L292 210M92 236H330" />
+      <header className="cv-mast">
+        <VlLogoVector className="h-9 w-auto" style={{ width: '158px', height: '31px' }} />
+        <div className="cv-mast-r">
+          <span className="cv-eyebrow">Proposta técnica e comercial</span>
+          <span className="cv-mast-n">Nº {codigo} <i>·</i> Rev. {revisao} <i>·</i> {mesAnoCapa}</span>
+        </div>
+      </header>
+
+      <div className="cv-palco">
+        <figure className="cv-foto">
+          {orcamento.imagemCapaUrl ? (
+            <img src={orcamento.imagemCapaUrl} alt={orcamento.imagemCapaLegenda || 'Equipamento objeto da proposta'} width={600} height={520} />
+          ) : (
+            <svg className="cv-arte" viewBox="0 0 420 380" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+              <rect width="420" height="380" fill="#0F172A" />
+              <g fill="none" stroke="#BAE6FD" strokeLinecap="round" strokeLinejoin="round">
+                <g strokeOpacity=".5" strokeWidth="1.2">
+                  <path d="M60 150H250A40 40 0 0 1 250 230H60A40 40 0 0 1 60 150Z" />
+                  <path d="M60 150V230M250 150V230" strokeOpacity=".4" strokeDasharray="4 4" />
+                  <path d="M110 150V130H128V150M190 150V136H202V150M104 130H134M186 136H206" />
+                  <path d="M84 230L74 252H124L114 230M196 230L186 252H236L226 230M50 252H270" />
+                </g>
+                <path d="M10 190H300" stroke="#38BDF8" strokeOpacity=".8" strokeDasharray="14 4 2 4" strokeWidth=".9" />
+                <path d={engrenagemPath(250, 78, 40, 33, 13)} strokeOpacity=".6" strokeWidth="1.2" />
+                <circle cx="250" cy="78" r="9" stroke="#38BDF8" strokeWidth="1.6" />
+                <path d="M210 78a40 40 0 0 1 40-40" stroke="#38BDF8" strokeWidth="2.2" />
+                <path d="M60 140V112M250 140V112M60 118H250" strokeOpacity=".4" strokeWidth=".8" />
+                <text x="155" y="113" fill="#BAE6FD" fillOpacity=".6" stroke="none" fontSize="8" fontFamily="var(--cv-jak), sans-serif" textAnchor="middle">L = 4.200</text>
               </g>
-              <path d="M30 164H360" stroke="#4C8DFF" strokeOpacity=".75" strokeDasharray="14 4 2 4" strokeWidth=".9" />
-              <g strokeOpacity=".45" strokeWidth=".8">
-                <path d="M46 118V74M364 118V74M46 82H364M368 118H392M368 210H392M384 118V210" />
-                <path d="M46 82l8-3v6zM364 82l-8-3v6zM384 118l-3 8h6zM384 210l-3-8h6z" fill="#CFE0FF" fillOpacity=".45" />
-              </g>
-              <g fill="#CFE0FF" fillOpacity=".6" stroke="none" fontFamily="'DM Mono', monospace" fontSize="9">
-                <text x="190" y="76">L = 4.200</text>
-                <text x="398" y="164" transform="rotate(-90 398 164)" textAnchor="middle">Ø 1.800</text>
-              </g>
-              <path d={engrenagemPath(500, 128, 74, 62, 18)} strokeOpacity=".7" strokeWidth="1.3" />
-              <circle cx="500" cy="128" r="40" strokeOpacity=".3" />
-              <circle cx="500" cy="128" r="14" stroke="#4C8DFF" strokeWidth="1.8" />
-              <path d="M426 128a74 74 0 0 1 74-74" stroke="#4C8DFF" strokeWidth="2.4" strokeOpacity=".9" />
-              <path d={engrenagemPath(448, 236, 44, 36, 12)} strokeOpacity=".45" strokeWidth="1.1" />
-              <circle cx="448" cy="236" r="10" strokeOpacity=".5" />
-            </g>
-          </svg>
-        )}
-        <div className="cv-hero-veu" aria-hidden="true"></div>
-        <div className="cv-hero-txt">
-          <span className="cv-mono cv-azul">01 — Objeto da proposta</span>
-          <span className="cv-hero-t">{servicoTitulo}</span>
+            </svg>
+          )}
+        </figure>
+
+        <div className="cv-painel">
+          <span className="cv-eyebrow cv-claro">01 · Objeto da proposta</span>
+          <h2 className="cv-servico">{servicoTitulo}</h2>
+          <i className="cv-barra" aria-hidden="true"></i>
+          <span className="cv-eyebrow cv-claro">Entrega do laudo</span>
+          <span className="cv-painel-v">{prazoEntrega}</span>
+          <span className="cv-painel-s">após a vistoria, com ART</span>
         </div>
       </div>
 
-      {/* Camada técnica: régua, marcas de registro e cota da imagem */}
-      <svg className="cv-tecnica" viewBox="0 0 210 297" preserveAspectRatio="none" aria-hidden="true">
-        <g transform="translate(5.5 0)" stroke="#FFFFFF" strokeOpacity=".55" strokeWidth=".18" fill="none">
-          <path d="M0 0V297" strokeOpacity=".3" />
-          <path d={reguaCapa} />
-        </g>
-        <g stroke="#FFFFFF" strokeOpacity=".7" strokeWidth=".2" fill="none">
-          <path d="M197 8.5h5M199.5 6v5" /><circle cx="199.5" cy="8.5" r="1.3" />
-          <path d="M197 288.5h5M199.5 286v5" /><circle cx="199.5" cy="288.5" r="1.3" />
-        </g>
-        <g stroke="#4C8DFF" strokeWidth=".22" fill="none">
-          <path d="M203.5 24V160M201.8 24h3.4M201.8 160h3.4" />
-          <path d="M203.5 24l-.7 2.4h1.4zM203.5 160l-.7-2.4h1.4z" fill="#4C8DFF" />
-        </g>
-      </svg>
-
-      <div className="cv-head">
-        <VlLogoVector className="h-9 w-auto" style={{ width: '150px', height: '30px' }} />
-      </div>
-      <div className="cv-num">
-        <span className="cv-mono">Proposta técnica e comercial</span>
-        <span className="cv-num-v">Nº {codigo} · Rev. {revisao}</span>
+      <div className="cv-cliente-box">
+        <span className="cv-eyebrow">02 · Preparada para</span>
+        <h1 className="cv-cliente">{clienteNome}</h1>
+        {ativosDescricao && <p className="cv-ativo">{ativosDescricao}</p>}
       </div>
 
-      <div className="cv-corpo">
-        <div className="cv-cliente-box">
-          <span className="cv-mono">02 — Preparada para</span>
-          <h1 className="cv-cliente">{clienteNome}</h1>
-          {ativosDescricao && <p className="cv-ativo">{ativosDescricao}</p>}
-        </div>
+      <blockquote className="cv-citacao">
+        <span className="cv-aspas" aria-hidden="true">“</span>
+        <p>Inspeções, laudos com ART, projetos e perícias em equipamentos industriais, veículos e sistemas mecânicos, com rigor normativo e entrega ágil.</p>
+      </blockquote>
 
-        <div className="cv-pilares">
-          {pilaresCapa.map(p => (
-            <div className="cv-pilar" key={p.t}>
-              <span className="cv-ico">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p.icone}</svg>
-              </span>
-              <span className="cv-mono">{p.n}</span>
-              <span className="cv-pt">{p.t}</span>
-              <span className="cv-pd">{p.d}</span>
-            </div>
-          ))}
-        </div>
+      <div className="cv-pilares">
+        {pilaresCapa.map(p => (
+          <div className="cv-pilar" key={p.t}>
+            <span className="cv-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p.icone}</svg>
+            </span>
+            <span className="cv-pt">{p.t}</span>
+            <span className="cv-pd">{p.d}</span>
+          </div>
+        ))}
+      </div>
 
+      <footer className="cv-faixa">
         <div className="cv-meta">
-          <div><span className="cv-mono">Responsável técnico</span><span className="cv-v">{DADOS_VL_PADRAO.responsavelTecnico}</span><span className="cv-s">CREA-PE {DADOS_VL_PADRAO.crea}</span></div>
-          <div><span className="cv-mono">Emissão</span><span className="cv-v">{emitidaEm}</span><span className="cv-s">{mesAnoCapa}</span></div>
-          <div><span className="cv-mono">Validade</span><span className="cv-v">{validaAte}</span><span className="cv-s">{validadeDias} dias</span></div>
-          <div><span className="cv-mono">Entrega do laudo</span><span className="cv-v">{prazoEntrega}</span><span className="cv-s">após a vistoria</span></div>
+          <div><span className="cv-eyebrow cv-claro">Responsável técnico</span><span className="cv-v">{DADOS_VL_PADRAO.responsavelTecnico}</span><span className="cv-s">CREA-PE {DADOS_VL_PADRAO.crea}</span></div>
+          <div><span className="cv-eyebrow cv-claro">Emissão</span><span className="cv-v">{emitidaEm}</span></div>
+          <div><span className="cv-eyebrow cv-claro">Validade</span><span className="cv-v">{validaAte}</span><span className="cv-s">{validadeDias} dias</span></div>
         </div>
-
-        <div className="cv-foot">
+        <div className="cv-rodape">
           <span className="cv-site">www.vlengenhariamecanica.com.br</span>
-          <span className="cv-mono">{DADOS_VL_PADRAO.telefone} · {DADOS_VL_PADRAO.sede}</span>
+          <span>{DADOS_VL_PADRAO.telefone} · {DADOS_VL_PADRAO.sede}</span>
         </div>
-      </div>
+      </footer>
     </section>
   );
 
@@ -1731,40 +1699,43 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
         }
       }
 
-      /* ---------- capa de apresentação (folha 1) ---------- */
-      @font-face { font-family: 'Instrument Serif'; src: url('/fonts/capa/InstrumentSerif-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: block; }
-      @font-face { font-family: 'Instrument Serif'; src: url('/fonts/capa/InstrumentSerif-Italic.ttf') format('truetype'); font-weight: 400; font-style: italic; font-display: block; }
-      @font-face { font-family: 'DM Mono'; src: url('/fonts/capa/DMMono-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: block; }
-      .proposta-print-page .sheet.capa-vl { padding: 0; position: relative; overflow: hidden; background: #0A1B36; color: #FFFFFF; }
-      .proposta-print-page .capa-vl .cv-mono { display: block; font: 400 6.6pt/1.3 'DM Mono', ui-monospace, monospace; letter-spacing: .16em; text-transform: uppercase; color: #8FA9D4; }
-      .proposta-print-page .capa-vl .cv-azul { color: #7FB0FF; }
-      .proposta-print-page .capa-vl .cv-hero { position: absolute; left: 0; top: 0; width: 210mm; height: 160mm; overflow: hidden; background: linear-gradient(140deg, #12305E 0%, #0A1B36 75%); }
-      .proposta-print-page .capa-vl .cv-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-      .proposta-print-page .capa-vl .cv-arte { position: absolute; inset: 0; width: 100%; height: 100%; }
-      .proposta-print-page .capa-vl .cv-hero-veu { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,27,54,.55) 0%, rgba(10,27,54,0) 22%, rgba(10,27,54,0) 50%, rgba(10,27,54,.96) 100%); }
-      .proposta-print-page .capa-vl .cv-hero-txt { position: absolute; left: 16mm; right: 22mm; bottom: 9mm; display: flex; flex-direction: column; gap: 3mm; }
-      .proposta-print-page .capa-vl .cv-hero-t { font: 600 25pt/1.08 var(--sans); color: #FFFFFF; letter-spacing: -.005em; text-wrap: balance; max-width: 160mm; }
-      .proposta-print-page .capa-vl .cv-tecnica { position: absolute; inset: 0; width: 210mm; height: 297mm; z-index: 2; pointer-events: none; }
-      .proposta-print-page .capa-vl .cv-head { position: absolute; z-index: 3; left: 16mm; top: 0; padding: 6mm 6mm 5mm; background: #FFFFFF; border-bottom: .8mm solid #1E5BD8; }
-      .proposta-print-page .capa-vl .cv-num { position: absolute; z-index: 3; right: 21mm; top: 7mm; display: flex; flex-direction: column; align-items: flex-end; gap: 1.2mm; }
-      .proposta-print-page .capa-vl .cv-num .cv-mono { color: #DCE6F7; }
-      .proposta-print-page .capa-vl .cv-num-v { font: 600 9pt var(--sans); color: #FFFFFF; letter-spacing: .02em; }
-      .proposta-print-page .capa-vl .cv-corpo { position: absolute; left: 16mm; right: 16mm; top: 160mm; bottom: 0; display: flex; flex-direction: column; }
-      .proposta-print-page .capa-vl .cv-cliente-box { padding: 8mm 0 8mm; border-bottom: .2mm solid rgba(143,169,212,.35); }
-      .proposta-print-page .capa-vl .cv-cliente { margin: 2.5mm 0 0; font: 400 33pt/1.02 'Instrument Serif', var(--serif); color: #FFFFFF; letter-spacing: -.005em; text-wrap: balance; overflow-wrap: anywhere; }
-      .proposta-print-page .capa-vl .cv-ativo { margin: 2.6mm 0 0; font: italic 400 12pt/1.3 'Instrument Serif', var(--serif); color: #B9CBE8; }
-      .proposta-print-page .capa-vl .cv-pilares { display: grid; grid-template-columns: repeat(4, 1fr); padding: 8mm 0; border-bottom: .2mm solid rgba(143,169,212,.35); }
-      .proposta-print-page .capa-vl .cv-pilar { padding: 0 4mm; display: flex; flex-direction: column; gap: 1.3mm; border-left: .2mm solid rgba(143,169,212,.35); }
+      /* ---------- capa de apresentação (folha 1): editorial, navy + azul ---------- */
+      @font-face { font-family: 'Plus Jakarta Sans'; src: url('/fonts/capa/PlusJakartaSans-latin.woff2') format('woff2'); font-weight: 200 800; font-style: normal; font-display: block; }
+      .proposta-print-page .sheet.capa-vl { --cv-navy: #0F172A; --cv-navy2: #1E293B; --cv-azul: #0369A1; --cv-ceu: #7DD3FC; --cv-papel: #F8FAFC; --cv-linha: #E2E8F0; --cv-texto: #334155; --cv-suave: #475569; --cv-jak: 'Plus Jakarta Sans', var(--sans);
+        padding: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--cv-papel); color: var(--cv-navy); }
+      .proposta-print-page .capa-vl .cv-eyebrow { display: block; font: 600 6.8pt/1.3 var(--cv-jak); letter-spacing: .16em; text-transform: uppercase; color: var(--cv-azul); }
+      .proposta-print-page .capa-vl .cv-claro { color: var(--cv-ceu); }
+      .proposta-print-page .capa-vl .cv-mast { flex: none; height: 25mm; margin: 0 14mm; display: flex; align-items: center; justify-content: space-between; border-bottom: .5mm solid var(--cv-navy); }
+      .proposta-print-page .capa-vl .cv-mast-r { display: flex; flex-direction: column; align-items: flex-end; gap: 1.2mm; }
+      .proposta-print-page .capa-vl .cv-mast-n { font: 600 8.6pt var(--cv-jak); color: var(--cv-navy); }
+      .proposta-print-page .capa-vl .cv-mast-n i { font-style: normal; color: var(--cv-azul); padding: 0 .8mm; }
+      .proposta-print-page .capa-vl .cv-palco { flex: none; position: relative; height: 120mm; margin-top: 7mm; }
+      .proposta-print-page .capa-vl .cv-foto { position: absolute; left: 0; top: 0; width: 146mm; height: 120mm; margin: 0; overflow: hidden; background: var(--cv-navy); }
+      .proposta-print-page .capa-vl .cv-foto img, .proposta-print-page .capa-vl .cv-arte { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .proposta-print-page .capa-vl .cv-painel { position: absolute; right: 14mm; top: 14mm; bottom: -10mm; width: 68mm; padding: 9mm 7mm 8mm; background: var(--cv-navy); color: #FFFFFF; display: flex; flex-direction: column; box-shadow: 0 0 0 .01mm var(--cv-navy); }
+      .proposta-print-page .capa-vl .cv-servico { margin: 3mm 0 0; font: 800 17pt/1.12 var(--cv-jak); color: #FFFFFF; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+      .proposta-print-page .capa-vl .cv-barra { display: block; width: 12mm; height: 1mm; background: var(--cv-ceu); margin: auto 0 5mm; }
+      .proposta-print-page .capa-vl .cv-painel-v { display: block; margin-top: 1.4mm; font: 800 13pt var(--cv-jak); color: #FFFFFF; }
+      .proposta-print-page .capa-vl .cv-painel-s { display: block; margin-top: .6mm; font: 400 8pt var(--cv-jak); color: #CBD5E1; }
+      .proposta-print-page .capa-vl .cv-cliente-box { flex: none; margin: 0 14mm; padding: 15mm 0 0; }
+      .proposta-print-page .capa-vl .cv-cliente { margin: 2.4mm 0 0; font: 800 26pt/1.05 var(--cv-jak); color: var(--cv-navy); letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; }
+      .proposta-print-page .capa-vl .cv-ativo { margin: 2.4mm 0 0; font: 400 9.6pt/1.45 var(--cv-jak); color: var(--cv-suave); }
+      .proposta-print-page .capa-vl .cv-citacao { flex: none; margin: 7mm 14mm 0; padding: 0 0 0 9mm; position: relative; border: 0; }
+      .proposta-print-page .capa-vl .cv-aspas { position: absolute; left: -1mm; top: -4mm; font: 800 34pt/1 var(--cv-jak); color: var(--cv-azul); }
+      .proposta-print-page .capa-vl .cv-citacao p { margin: 0; max-width: 170mm; font: italic 400 11.4pt/1.5 var(--serif); color: var(--cv-texto); }
+      .proposta-print-page .capa-vl .cv-pilares { flex: none; margin: 7mm 14mm 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: .3mm solid var(--cv-linha); }
+      .proposta-print-page .capa-vl .cv-pilar { padding: 5mm 4mm 0; display: flex; flex-direction: column; gap: 1.2mm; border-left: .3mm solid var(--cv-linha); }
       .proposta-print-page .capa-vl .cv-pilar:first-child { padding-left: 0; border-left: 0; }
-      .proposta-print-page .capa-vl .cv-ico { width: 7.5mm; height: 7.5mm; color: #4C8DFF; margin-bottom: 2mm; }
+      .proposta-print-page .capa-vl .cv-ico { width: 7mm; height: 7mm; color: var(--cv-azul); margin-bottom: 1.6mm; }
       .proposta-print-page .capa-vl .cv-ico svg { width: 100%; height: 100%; display: block; }
-      .proposta-print-page .capa-vl .cv-pt { font: 600 9.4pt/1.2 var(--sans); color: #FFFFFF; }
-      .proposta-print-page .capa-vl .cv-pd { font: 400 8pt/1.4 var(--serif); color: #A9BCDD; }
-      .proposta-print-page .capa-vl .cv-meta { display: grid; grid-template-columns: 1.45fr 1fr 1fr 1fr; gap: 5mm; padding: 6mm 0; }
-      .proposta-print-page .capa-vl .cv-v { display: block; margin-top: 1.6mm; font: 600 9.6pt var(--sans); color: #FFFFFF; }
-      .proposta-print-page .capa-vl .cv-s { display: block; margin-top: .4mm; font: italic 400 9pt 'Instrument Serif', var(--serif); color: #A9BCDD; }
-      .proposta-print-page .capa-vl .cv-foot { margin-top: auto; padding: 4mm 0 12mm; border-top: .2mm solid rgba(143,169,212,.35); display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; }
-      .proposta-print-page .capa-vl .cv-site { font: 600 8pt var(--sans); color: #FFFFFF; letter-spacing: .03em; }
+      .proposta-print-page .capa-vl .cv-pt { font: 700 9.2pt/1.2 var(--cv-jak); color: var(--cv-navy); }
+      .proposta-print-page .capa-vl .cv-pd { font: 400 7.8pt/1.42 var(--cv-jak); color: var(--cv-suave); }
+      .proposta-print-page .capa-vl .cv-faixa { margin-top: auto; flex: none; background: var(--cv-navy); color: #FFFFFF; padding: 7mm 14mm 6mm; }
+      .proposta-print-page .capa-vl .cv-meta { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 6mm; padding-bottom: 5mm; border-bottom: .3mm solid rgba(203,213,225,.25); }
+      .proposta-print-page .capa-vl .cv-v { display: block; margin-top: 1.6mm; font: 700 9.8pt var(--cv-jak); color: #FFFFFF; }
+      .proposta-print-page .capa-vl .cv-s { display: block; margin-top: .4mm; font: 400 7.8pt var(--cv-jak); color: #CBD5E1; }
+      .proposta-print-page .capa-vl .cv-rodape { display: flex; justify-content: space-between; gap: 6mm; padding-top: 4mm; font: 500 7.6pt var(--cv-jak); color: #CBD5E1; }
+      .proposta-print-page .capa-vl .cv-site { color: #FFFFFF; font-weight: 700; }
     `}</style>
   );
 
