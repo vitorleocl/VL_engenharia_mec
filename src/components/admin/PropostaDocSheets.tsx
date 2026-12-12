@@ -51,7 +51,22 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
 
   const servicoTitulo = orcamento.servico || 'Laudo de Análise e Conformidade de Engenharia Mecânica';
   const tituloLaudoDestaque = obterTituloLaudoProposta(orcamento);
-  const ativosDescricao = obterDescricaoAtivosUnificada(orcamento, { ativo });
+  // Ativo: descreve o equipamento real (tipo, marca/modelo, placa ou tag, ano).
+  // Textos genéricos ("01 Ativo Principal", "A combinar") não vão para o PDF.
+  const descreverAtivo = (a?: Ativo) => {
+    if (!a) return '';
+    const tipo = [a.tipo, a.subcategoria].filter(Boolean).join(' · ');
+    const modelo = [a.marca || a.fabricante, a.modelo].filter(Boolean).join(' ');
+    const ident = a.placa ? `placa ${a.placa}` : (a.identificacao ? a.identificacao : (a.numeroSerie ? `nº de série ${a.numeroSerie}` : ''));
+    const ano = a.anoFabricacao || a.ano;
+    return [tipo, modelo, ident, ano ? String(ano) : ''].filter(Boolean).join(', ');
+  };
+  const textoAtivoGenerico = (t?: string) => !t || /^\s*(0?\d+\s+ativos?\s+principa(l|is)|a combinar|a definir)/i.test(t);
+  const ativosDescricao = (() => {
+    const unificada = obterDescricaoAtivosUnificada(orcamento, { ativo });
+    if (!textoAtivoGenerico(unificada) && unificada !== ativo?.identificacao) return unificada;
+    return descreverAtivo(ativo) || '';
+  })();
   const prazoEntrega = orcamento.prazoEntrega || `${orcamento.prazoDias || 7} dias úteis`;
   const valorTotalNum = orcamento.valor || 2280;
   const valorTotalFormatado = orcamento.valorFormatado || valorTotalNum.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -148,7 +163,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
   // Capa de apresentação da empresa (folha 1): ligada por padrão; desligue com capaApresentacao: false.
   const comCapa = orcamento.capaApresentacao !== false;
   const off = comCapa ? 1 : 0;
-  const totalFolhas = (modo === 'completa' ? 4 : 3) + off;
+  const totalFolhas = (modo === 'completa' ? 3 : 2) + off;
 
   // Geração do QR Code e Copia e Cola do PIX (EMV rigoroso padrão Bacen)
   useEffect(() => {
@@ -222,6 +237,112 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
     ) },
   ];
 
+  // Arte da capa sem foto: desenho técnico conforme o tipo de serviço/ativo.
+  const tipoArte = (() => {
+    const t = `${servicoTitulo} ${ativo?.tipo || ''} ${ativo?.subcategoria || ''}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (/munck|guindaste|guindauto|ponte rolante|icamento|portico|nr-?11/.test(t)) return 'icamento';
+    if (/vaso|caldeira|pressao|nr-?13|compressor/.test(t)) return 'pressao';
+    if (/caminhao|pipa|carreta|implemento|tanque/.test(t)) return 'caminhao';
+    if (/veicul|sinistro|frota|carro|automovel|monta|colisao/.test(t)) return 'veiculo';
+    return 'maquina';
+  })();
+
+  const rodaArte = (cx: number, cy: number, r: number) => (
+    <g key={`r${cx}`}><circle cx={cx} cy={cy} r={r} /><circle cx={cx} cy={cy} r={r * 0.46} stroke="#38BDF8" /><circle cx={cx} cy={cy} r={2.2} fill="#38BDF8" stroke="none" /></g>
+  );
+
+  const caminhaoBase = (
+    <g>
+      <path d="M34 262V204L52 170H114V262Z" />
+      <path d="M58 178L44 204H104V178Z" strokeOpacity=".7" />
+      <path d="M114 238H376V252H114M34 252H114" />
+      {rodaArte(80, 268, 26)}{rodaArte(262, 268, 26)}{rodaArte(320, 268, 26)}
+    </g>
+  );
+
+  const desenhoArte = {
+    veiculo: (
+      <g>
+        <path d="M40 262V236Q42 222 60 218L140 208L178 168Q186 162 200 162H282Q296 162 304 172L330 206L352 212Q362 216 362 232V262H334A34 34 0 0 0 266 262H144A34 34 0 0 0 76 262Z" />
+        <path d="M170 204L190 174Q194 170 200 170H244V204ZM252 170H286Q292 170 296 176L318 204H252Z" strokeOpacity=".7" />
+        <path d="M248 206V256M160 210V256M42 232H58M346 222H360" strokeOpacity=".55" />
+        {rodaArte(110, 262, 28)}{rodaArte(300, 262, 28)}
+        <g stroke="#38BDF8">
+          <circle cx="52" cy="238" r="16" />
+          <circle cx="52" cy="238" r="30" strokeDasharray="3 4" strokeOpacity=".8" />
+          <path d="M52 198V214M52 262V278M12 238H28M76 238H92" />
+        </g>
+        <g strokeOpacity=".45" strokeWidth=".8">
+          <path d="M40 316H362M40 308V324M362 308V324" />
+          <path d="M392 162V290M384 162H400M384 290H400" />
+          <path d="M40 162H372" strokeDasharray="2 5" />
+        </g>
+      </g>
+    ),
+    caminhao: (
+      <g>
+        {caminhaoBase}
+        <path d="M132 238V184Q132 166 150 166H350Q368 166 368 184V238" />
+        <path d="M190 166V238M250 166V238M310 166V238" strokeOpacity=".4" strokeDasharray="4 4" />
+        <path d="M236 166V154H264V166" stroke="#38BDF8" />
+        <g strokeOpacity=".45" strokeWidth=".8"><path d="M34 318H376M34 310V326M376 310V326" /><path d="M396 166V294M388 166H404M388 294H404" /></g>
+      </g>
+    ),
+    icamento: (
+      <g>
+        {caminhaoBase}
+        <path d="M150 238V226H376V238" strokeOpacity=".7" />
+        <path d="M120 238V150H142V238" />
+        <path d="M128 148L334 58M138 162L340 74M334 58L340 74" />
+        <path d="M146 222L206 124" stroke="#38BDF8" strokeWidth="2" />
+        <path d="M337 70V150" strokeOpacity=".7" />
+        <path d="M337 150V160A7 7 0 1 1 329 165" stroke="#38BDF8" />
+        <path d="M124 252L112 284H144L134 252" strokeOpacity=".7" />
+        <path d="M352 156A222 222 0 0 0 296 12" stroke="#38BDF8" strokeOpacity=".7" strokeDasharray="5 5" />
+        <g strokeOpacity=".45" strokeWidth=".8"><path d="M131 318H337M131 310V326M337 310V326" /></g>
+      </g>
+    ),
+    pressao: (
+      <g>
+        <path d="M80 140H290A50 50 0 0 1 290 240H80A50 50 0 0 1 80 140Z" />
+        <path d="M80 140V240M290 140V240" strokeOpacity=".4" strokeDasharray="4 4" />
+        <path d="M130 140V116H150V140M226 140V122H240V140M124 116H156M220 122H246" />
+        <path d="M104 240L92 268H148L136 240M234 240L222 268H278L266 240M60 268H310" />
+        <path d="M14 190H352" stroke="#38BDF8" strokeOpacity=".8" strokeDasharray="14 4 2 4" strokeWidth=".9" />
+        <circle cx="233" cy="98" r="16" stroke="#38BDF8" />
+        <path d="M233 98L242 90" stroke="#38BDF8" strokeWidth="1.8" />
+        <g strokeOpacity=".45" strokeWidth=".8"><path d="M30 312H340M30 304V320M340 304V320" /><path d="M368 140V240M360 140H376M360 240H376" /></g>
+      </g>
+    ),
+    maquina: (
+      <g>
+        <path d={engrenagemPath(150, 200, 80, 68, 18)} />
+        <circle cx="150" cy="200" r="24" stroke="#38BDF8" />
+        <path d={engrenagemPath(260, 112, 50, 41, 11)} strokeOpacity=".8" />
+        <circle cx="260" cy="112" r="14" stroke="#38BDF8" />
+        <path d="M150 200L260 112" stroke="#38BDF8" strokeOpacity=".7" strokeDasharray="14 4 2 4" strokeWidth=".9" />
+        <path d="M40 200H350M150 90V320M260 30V180" strokeOpacity=".35" strokeDasharray="10 4 2 4" strokeWidth=".8" />
+        <circle cx="150" cy="200" r="96" strokeOpacity=".3" strokeDasharray="3 5" />
+      </g>
+    ),
+  }[tipoArte];
+
+  const arteCapa = (
+    <svg className="cv-arte" viewBox="0 0 420 380" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+      <rect width="420" height="380" fill="#0F172A" />
+      <g stroke="#1E3A5F" strokeWidth=".6">
+        {Array.from({ length: 21 }, (_, k) => <path key={`v${k}`} d={`M${k * 20} 0V380`} />)}
+        {Array.from({ length: 19 }, (_, k) => <path key={`h${k}`} d={`M0 ${k * 20}H420`} />)}
+      </g>
+      <g fill="none" stroke="#BAE6FD" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" transform={tipoArte === 'caminhao' || tipoArte === 'icamento' ? 'translate(16 24) scale(.88)' : undefined}>{desenhoArte}</g>
+    </svg>
+  );
+
+  // Título do serviço: a parte antes de "•" é o título; o resto vira subtítulo.
+  const [servicoPrincipal, ...servicoResto] = servicoTitulo.replace(/\b(NR|NBR)-(\d)/g, '$1\u2011$2').split(/\s+[•|–]\s+/);
+  const servicoSub = servicoResto.join(' · ');
+  const tamServico = servicoPrincipal.length > 90 ? '12pt' : servicoPrincipal.length > 60 ? '14pt' : '17pt';
+
   const renderCapa = (
     <section className={`sheet capa-vl ${orcamento.imagemCapaUrl ? 'com-foto' : 'sem-foto'}`} id="p0" key="folha-capa">
       <header className="cv-mast">
@@ -237,29 +358,14 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
           {orcamento.imagemCapaUrl ? (
             <img src={orcamento.imagemCapaUrl} alt={orcamento.imagemCapaLegenda || 'Equipamento objeto da proposta'} width={600} height={520} />
           ) : (
-            <svg className="cv-arte" viewBox="0 0 420 380" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
-              <rect width="420" height="380" fill="#0F172A" />
-              <g fill="none" stroke="#BAE6FD" strokeLinecap="round" strokeLinejoin="round">
-                <g strokeOpacity=".5" strokeWidth="1.2">
-                  <path d="M60 150H250A40 40 0 0 1 250 230H60A40 40 0 0 1 60 150Z" />
-                  <path d="M60 150V230M250 150V230" strokeOpacity=".4" strokeDasharray="4 4" />
-                  <path d="M110 150V130H128V150M190 150V136H202V150M104 130H134M186 136H206" />
-                  <path d="M84 230L74 252H124L114 230M196 230L186 252H236L226 230M50 252H270" />
-                </g>
-                <path d="M10 190H300" stroke="#38BDF8" strokeOpacity=".8" strokeDasharray="14 4 2 4" strokeWidth=".9" />
-                <path d={engrenagemPath(250, 78, 40, 33, 13)} strokeOpacity=".6" strokeWidth="1.2" />
-                <circle cx="250" cy="78" r="9" stroke="#38BDF8" strokeWidth="1.6" />
-                <path d="M210 78a40 40 0 0 1 40-40" stroke="#38BDF8" strokeWidth="2.2" />
-                <path d="M60 140V112M250 140V112M60 118H250" strokeOpacity=".4" strokeWidth=".8" />
-                <text x="155" y="113" fill="#BAE6FD" fillOpacity=".6" stroke="none" fontSize="8" fontFamily="var(--cv-jak), sans-serif" textAnchor="middle">L = 4.200</text>
-              </g>
-            </svg>
+            arteCapa
           )}
         </figure>
 
         <div className="cv-painel">
           <span className="cv-eyebrow cv-claro">01 · Objeto da proposta</span>
-          <h2 className="cv-servico">{servicoTitulo}</h2>
+          <h2 className="cv-servico" style={{ fontSize: tamServico }}>{servicoPrincipal}</h2>
+          {servicoSub && <p className="cv-servico-sub">{servicoSub}</p>}
           <i className="cv-barra" aria-hidden="true"></i>
           <span className="cv-eyebrow cv-claro">Entrega do laudo</span>
           <span className="cv-painel-v">{prazoEntrega}</span>
@@ -344,21 +450,15 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
   const iconeOk = <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4l2.7 2.7L10.2 3.3" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
   const iconeNao = <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3L3 9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>;
 
-  // Folha "A proposta": resumo em números, partes, objeto e escopo.
+  // Folha "A proposta": objeto, partes, investimento, pagamento e escopo (uma folha só).
   const renderFolhaProposta = (
     <section className="sheet pv" id="p1" key="folha-proposta">
-      {cabecalho('01 · A proposta', 'Resumo, partes e escopo')}
+      {cabecalho('01 · A proposta', 'Objeto, investimento e escopo')}
       <div className="pv-corpo">
         <span className="pv-eyebrow">Objeto</span>
-        <h2 className="pv-h2">{servicoTitulo}</h2>
+        <h2 className="pv-h2">{servicoPrincipal}</h2>
+        {servicoSub && <p className="pv-sub">{servicoSub}</p>}
         <p className="pv-lead">{descricaoEscopo}</p>
-
-        <div className="pv-numeros">
-          <div className="pv-num-destaque"><span className="pv-k">{rotuloInvestimento}</span><span className="pv-n">{valorExibicao}</span></div>
-          <div><span className="pv-k">Prazo do laudo</span><span className="pv-n">{prazoEntrega}</span><span className="pv-s">após a vistoria</span></div>
-          <div><span className="pv-k">Pagamento</span><span className="pv-n">{resumoPagamento}</span><span className="pv-s">PIX ou transferência</span></div>
-          <div><span className="pv-k">Validade</span><span className="pv-n">{validaAte}</span><span className="pv-s">{validadeDias} dias</span></div>
-        </div>
 
         <div className="pv-2col">
           <div>
@@ -374,96 +474,13 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
           <div>
             <h3 className="pv-h3">Serviço e referências</h3>
             <dl className="pv-dl">
-              <dt>Ativos</dt><dd>{ativosDescricao || 'Conforme demanda do contratante'}</dd>
+              <dt>Ativo</dt><dd>{ativosDescricao || 'Identificado na vistoria (placa, chassi ou nº de série)'}</dd>
               <dt>Normas</dt><dd>{normasTecnicas}</dd>
               <dt>ART</dt><dd>Lei 5.194/1966 e Resolução Confea 1.025/2009</dd>
               <dt>Responsável</dt><dd>{DADOS_VL_PADRAO.responsavelTecnico}<br />CREA-PE {DADOS_VL_PADRAO.crea}</dd>
             </dl>
           </div>
         </div>
-
-        <div className="pv-2col pv-escopo">
-          <div>
-            <h3 className="pv-h3">Está incluído</h3>
-            <ul className="pv-lista ok">{incluso.map((t, i) => <li key={i}>{iconeOk}<span>{t}</span></li>)}</ul>
-          </div>
-          <div>
-            <h3 className="pv-h3">Fora do escopo</h3>
-            <ul className="pv-lista no">{foraEscopo.map((t, i) => <li key={i}>{iconeNao}<span>{t}</span></li>)}</ul>
-          </div>
-        </div>
-
-        <div className="pv-aprovar">
-          <span className="pv-eyebrow">Como aprovar</span>
-          <ol>
-            <li><b>1</b><span><strong>Aceite.</strong> Responda “de acordo” por WhatsApp ou e-mail, ou assine a folha de investimento.</span></li>
-            <li><b>2</b><span><strong>{pagamentoUnicoAposLaudo ? 'Agendamento.' : 'Pagamento.'}</strong> {pagamentoUnicoAposLaudo ? 'Combinamos data e horário da vistoria.' : `${parcelas[0]?.percentual ?? 50}% via PIX, com QR code na folha de investimento.`}</span></li>
-            <li><b>3</b><span><strong>Vistoria.</strong> Mobilização em até 48 h úteis; laudo com ART em {prazoEntrega}.</span></li>
-          </ol>
-        </div>
-      </div>
-      {rodape(1 + off)}
-    </section>
-  );
-
-  // Folha "Como faremos": metodologia, condições de acesso e cronograma.
-  const renderFolhaExecucao = (
-    <section className="sheet pv" id="p2" key="folha-execucao">
-      {cabecalho('02 · Execução', 'Como o trabalho será feito')}
-      <div className="pv-corpo">
-        <span className="pv-eyebrow">Metodologia</span>
-        <h2 className="pv-h2">{tituloMetodologia}</h2>
-
-        <ol className="pv-fases">
-          {fasesMetodologia.map((fase, idx) => {
-            const desc = (fase.descricao || '').replace(/\{normasTecnicas\}/g, normasTecnicas);
-            return (
-              <li key={fase.id || `fase-${idx}`}>
-                <span className="pv-fase-n">{String(idx + 1).padStart(2, '0')}</span>
-                <div>
-                  <div className="pv-fase-hd">
-                    <h4>{fase.titulo}</h4>
-                    {fase.subtituloBadge && <span className="pv-tag">{fase.subtituloBadge}</span>}
-                  </div>
-                  <p>{desc}</p>
-                  {fase.entregavel && <p className="pv-entrega">{iconeOk}<span><b>Entregável:</b> {fase.entregavel}</span></p>}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-
-        <div className="pv-cronograma">
-          <h3 className="pv-h3">Cronograma</h3>
-          <ol>
-            <li><b>D+0</b><span>{pagamentoUnicoAposLaudo ? 'Aceite da proposta' : 'Aceite e PIX'}</span></li>
-            <li><b>D+1</b><span>Alinhamento e agenda</span></li>
-            <li><b>D+2 a D+4</b><span>Vistoria em campo</span></li>
-            <li><b>{prazoEntrega}</b><span>Laudo em PDF e ART</span></li>
-          </ol>
-        </div>
-
-        <div className="pv-acesso">
-          <h3 className="pv-h3">O que precisamos do contratante</h3>
-          <ul className="pv-lista ok">
-            <li>{iconeOk}<span>Acesso ao equipamento no dia e horário agendados, com o equipamento liberado para inspeção.</span></li>
-            <li>{iconeOk}<span>Acompanhamento de um responsável, encarregado ou operador.</span></li>
-            <li>{iconeOk}<span>Manuais, prontuários e laudos anteriores, se houver.</span></li>
-            <li>{iconeOk}<span>Cumprimento das regras de segurança do local (EPIs e permissões de trabalho).</span></li>
-          </ul>
-        </div>
-      </div>
-      {rodape(2 + off)}
-    </section>
-  );
-
-  // Folha "Investimento": memorial, pagamento, PIX e aceite.
-  const renderFolhaInvestimento = (
-    <section className="sheet pv" id="p3" key="folha-investimento">
-      {cabecalho('03 · Investimento', 'Valores, pagamento e aceite')}
-      <div className="pv-corpo">
-        <span className="pv-eyebrow">{modoOpcoes ? 'Cenários' : 'Memorial de cálculo'}</span>
-        <h2 className="pv-h2">Investimento</h2>
 
         {modoOpcoes ? (
           <div className="pv-opcoes">
@@ -502,6 +519,10 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
 
         <div className="pv-total">
           <div><span className="pv-eyebrow pv-claro">{modoOpcoes ? 'Faixa de investimento' : 'Investimento total'}</span><span className="pv-total-s">{orcamento.incluiNotaFiscal !== false ? TEXTO_NFS_E_COM : TEXTO_NFS_E_SEM}</span></div>
+          <div className="pv-total-meta">
+            <div><span className="pv-k">Prazo do laudo</span><b>{prazoEntrega}</b></div>
+            <div><span className="pv-k">Válida até</span><b>{validaAte}</b></div>
+          </div>
           <span className="pv-total-v">{modoOpcoes ? (faixaValoresOpcoes?.label || valorTotalFormatado) : valorTotalFormatado}</span>
         </div>
 
@@ -536,16 +557,86 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
           <button type="button" data-html2canvas-ignore="true" onClick={handleCopiarPix} className="pv-btn">{copiadoPix ? 'Copiado' : 'Copiar'}</button>
         </div>
 
+        <div className="pv-2col pv-escopo">
+          <div>
+            <h3 className="pv-h3">Está incluído</h3>
+            <ul className="pv-lista ok">{incluso.map((t, i) => <li key={i}>{iconeOk}<span>{t}</span></li>)}</ul>
+          </div>
+          <div>
+            <h3 className="pv-h3">Fora do escopo</h3>
+            <ul className="pv-lista no">{foraEscopo.map((t, i) => <li key={i}>{iconeNao}<span>{t}</span></li>)}</ul>
+          </div>
+        </div>
+
+      </div>
+      {rodape(1 + off)}
+    </section>
+  );
+
+  // Folha "Como faremos": metodologia, condições de acesso e cronograma.
+  const renderFolhaExecucao = (
+    <section className="sheet pv" id="p2" key="folha-execucao">
+      {cabecalho('02 · Execução e aceite', 'Como o trabalho será feito')}
+      <div className="pv-corpo">
+        <span className="pv-eyebrow">Metodologia</span>
+        <h2 className="pv-h2">{tituloMetodologia}</h2>
+
+        <ol className="pv-fases">
+          {fasesMetodologia.map((fase, idx) => {
+            const desc = (fase.descricao || '').replace(/\{normasTecnicas\}/g, normasTecnicas);
+            return (
+              <li key={fase.id || `fase-${idx}`}>
+                <span className="pv-fase-n">{String(idx + 1).padStart(2, '0')}</span>
+                <div>
+                  <div className="pv-fase-hd">
+                    <h4>{fase.titulo}</h4>
+                    {fase.subtituloBadge && <span className="pv-tag">{fase.subtituloBadge}</span>}
+                  </div>
+                  <p>{desc}</p>
+                  {fase.entregavel && <p className="pv-entrega">{iconeOk}<span><b>Entregável:</b> {fase.entregavel}</span></p>}
+                </div>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className="pv-cronograma">
+          <h3 className="pv-h3">Cronograma</h3>
+          <ol>
+            <li><b>D+0</b><span>{pagamentoUnicoAposLaudo ? 'Aceite da proposta' : 'Aceite e PIX'}</span></li>
+            <li><b>D+1</b><span>Alinhamento e agenda</span></li>
+            <li><b>D+2 a D+4</b><span>Vistoria em campo</span></li>
+            <li><b>{prazoEntrega}</b><span>Laudo em PDF e ART</span></li>
+          </ol>
+        </div>
+
+        <div className="pv-vistoria">
+          <h3 className="pv-h3">Para a vistoria</h3>
+          <p className="pv-vist-s">1 engenheiro mecânico com ART, pela manhã ou à tarde, em data combinada{localidadeServico ? ` · ${localidadeServico}` : ''}.</p>
+          <ul className="pv-lista ok pv-lista-2">
+            <li>{iconeOk}<span>Equipamento liberado e acessível no horário agendado.</span></li>
+            <li>{iconeOk}<span>Um responsável ou operador acompanhando a vistoria.</span></li>
+            <li>{iconeOk}<span>Manuais, documentos e laudos anteriores, se houver.</span></li>
+            <li>{iconeOk}<span>EPIs e permissões de trabalho exigidos no local.</span></li>
+          </ul>
+        </div>
+
+        <div className="pv-aprovar">
+          <span className="pv-eyebrow">Como aprovar</span>
+          <ol>
+            <li><b>1</b><span><strong>Aceite.</strong> Responda “de acordo” por WhatsApp ou e-mail, ou assine abaixo, até {validaAte}.</span></li>
+            <li><b>2</b><span><strong>{pagamentoUnicoAposLaudo ? 'Agendamento.' : 'Pagamento.'}</strong> {pagamentoUnicoAposLaudo ? 'Combinamos data e horário da vistoria.' : `${parcelas[0]?.percentual ?? 50}% via PIX, pelo QR code da folha anterior.`}</span></li>
+            <li><b>3</b><span><strong>Vistoria.</strong> Mobilização em até 48 h úteis; laudo com ART em {prazoEntrega}.</span></li>
+          </ol>
+        </div>
         <div className="pv-aceite">
-          <h3 className="pv-h3">Aceite</h3>
-          <p className="pv-aceite-t">Ao assinar, o contratante aprova o escopo, os valores e as condições desta proposta, válida até {validaAte}.</p>
           <div className="pv-assin">
             <div><i></i><b>{DADOS_VL_PADRAO.razaoSocial}</b><span>{DADOS_VL_PADRAO.responsavelTecnico} · CREA-PE {DADOS_VL_PADRAO.crea}</span><span>Data: {emitidaEm}</span></div>
             <div><i></i><b>{clienteNome}</b><span>{representanteNome} · de acordo</span><span>Data: ____ / ____ / ______</span></div>
           </div>
         </div>
       </div>
-      {rodape(3 + off)}
+      {rodape(2 + off)}
     </section>
   );
 
@@ -560,8 +651,8 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
 
   // Folha "Sobre a VL" (modo completo).
   const renderFolhaSobre = (
-    <section className="sheet pv" id="p4" key="folha-sobre">
-      {cabecalho('04 · Sobre a VL', 'Quem assina o seu laudo')}
+    <section className="sheet pv" id="p3" key="folha-sobre">
+      {cabecalho('03 · Sobre a VL', 'Quem assina o seu laudo')}
       <div className="pv-corpo">
         <div className="pv-bio">
           <img src="/vitor-leonardo.png" alt={DADOS_VL_PADRAO.responsavelTecnico} width={240} height={300} />
@@ -598,7 +689,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
           <div><span className="pv-k">Sede</span><b>{DADOS_VL_PADRAO.sede}</b></div>
         </div>
       </div>
-      {rodape(4 + off)}
+      {rodape(3 + off)}
     </section>
   );
 
@@ -1176,6 +1267,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
       .proposta-print-page .capa-vl .cv-foto img, .proposta-print-page .capa-vl .cv-arte { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
       .proposta-print-page .capa-vl .cv-painel { position: absolute; right: 14mm; top: 14mm; bottom: -10mm; width: 68mm; padding: 9mm 7mm 8mm; background: var(--cv-navy); color: #FFFFFF; display: flex; flex-direction: column; box-shadow: 0 0 0 .01mm var(--cv-navy); }
       .proposta-print-page .capa-vl .cv-servico { margin: 3mm 0 0; font: 800 17pt/1.12 var(--cv-jak); color: #FFFFFF; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: anywhere; }
+      .proposta-print-page .capa-vl .cv-servico-sub { margin: 2.6mm 0 0; font: 500 8.4pt/1.4 var(--cv-jak); color: #CBD5E1; }
       .proposta-print-page .capa-vl .cv-barra { display: block; width: 12mm; height: 1mm; background: var(--cv-ceu); margin: auto 0 5mm; }
       .proposta-print-page .capa-vl .cv-painel-v { display: block; margin-top: 1.4mm; font: 800 13pt var(--cv-jak); color: #FFFFFF; }
       .proposta-print-page .capa-vl .cv-painel-s { display: block; margin-top: .6mm; font: 400 8pt var(--cv-jak); color: #CBD5E1; }
@@ -1228,23 +1320,23 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
       .proposta-print-page .pv .pv-lista svg { flex: none; width: 3.2mm; height: 3.2mm; margin-top: .5mm; }
       .proposta-print-page .pv .pv-lista.ok svg { color: var(--cv-azul); }
       .proposta-print-page .pv .pv-lista.no svg { color: #94A3B8; }
-      .proposta-print-page .pv .pv-aprovar { margin-top: auto; margin-bottom: 7mm; padding: 5mm 5.5mm; background: var(--cv-fundo); }
+      .proposta-print-page .pv .pv-aprovar { margin-top: 5mm; margin-bottom: 0; padding: 4mm 5mm; background: var(--cv-fundo); }
       .proposta-print-page .pv .pv-aprovar ol { list-style: none; margin: 3mm 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
       .proposta-print-page .pv .pv-aprovar li { display: flex; gap: 2.6mm; align-items: flex-start; font: 400 8pt/1.45 var(--cv-jak); color: var(--cv-texto); }
       .proposta-print-page .pv .pv-aprovar li b { flex: none; width: 6mm; height: 6mm; border-radius: 50%; background: var(--cv-navy); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font: 700 8pt var(--cv-jak); }
       .proposta-print-page .pv .pv-aprovar strong { color: var(--cv-navy); font-weight: 700; }
-      .proposta-print-page .pv .pv-fases { list-style: none; margin: 6mm 0 0; padding: 0; }
-      .proposta-print-page .pv .pv-fases > li { display: grid; grid-template-columns: 13mm 1fr; gap: 3mm; padding: 3.6mm 0; border-top: .3mm solid var(--cv-linha); }
+      .proposta-print-page .pv .pv-fases { list-style: none; margin: 4mm 0 0; padding: 0; }
+      .proposta-print-page .pv .pv-fases > li { display: grid; grid-template-columns: 13mm 1fr; gap: 3mm; padding: 2.6mm 0; border-top: .3mm solid var(--cv-linha); }
       .proposta-print-page .pv .pv-fases > li:last-child { border-bottom: .3mm solid var(--cv-linha); }
       .proposta-print-page .pv .pv-fase-n { font: 800 16pt/1 var(--cv-jak); color: var(--cv-azul); letter-spacing: -.02em; }
       .proposta-print-page .pv .pv-fase-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
       .proposta-print-page .pv .pv-fase-hd h4 { margin: 0; font: 700 9.4pt/1.3 var(--cv-jak); color: var(--cv-navy); }
       .proposta-print-page .pv .pv-tag { flex: none; font: 600 6pt var(--cv-jak); letter-spacing: .12em; text-transform: uppercase; color: var(--cv-suave); }
-      .proposta-print-page .pv .pv-fases p { margin: 1.2mm 0 0; font: 400 8.2pt/1.5 var(--serif); color: var(--cv-texto); }
+      .proposta-print-page .pv .pv-fases p { margin: 1mm 0 0; font: 400 8.1pt/1.42 var(--serif); color: var(--cv-texto); }
       .proposta-print-page .pv .pv-fases .pv-entrega { display: flex; gap: 1.8mm; align-items: flex-start; font-family: var(--cv-jak); font-size: 7.8pt; color: var(--cv-suave); }
       .proposta-print-page .pv .pv-entrega svg { flex: none; width: 3mm; height: 3mm; margin-top: .5mm; color: var(--cv-azul); }
       .proposta-print-page .pv .pv-entrega b { color: var(--cv-navy); font-weight: 600; }
-      .proposta-print-page .pv .pv-cronograma { margin-top: 7mm; }
+      .proposta-print-page .pv .pv-cronograma { margin-top: 5mm; }
       .proposta-print-page .pv .pv-cronograma ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
       .proposta-print-page .pv .pv-cronograma li { position: relative; padding: 4mm 3mm 0 0; border-top: .9mm solid var(--cv-linha); display: flex; flex-direction: column; gap: .8mm; }
       .proposta-print-page .pv .pv-cronograma li::before { content: ''; position: absolute; left: 0; top: -1.75mm; width: 2.6mm; height: 2.6mm; border-radius: 50%; background: var(--cv-azul); }
@@ -1266,7 +1358,15 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
       .proposta-print-page .pv .pv-opcao-hd p { margin: .6mm 0 0; font: 400 7.8pt var(--cv-jak); color: var(--cv-suave); }
       .proposta-print-page .pv .pv-opcao .pv-tab { margin-top: 1.6mm; }
       .proposta-print-page .pv .pv-total { margin-top: 4mm; padding: 5mm 6mm; background: var(--cv-navy); color: #FFFFFF; display: flex; justify-content: space-between; align-items: center; gap: 6mm; }
-      .proposta-print-page .pv .pv-total-s { display: block; margin-top: 1.2mm; max-width: 105mm; font: 400 7.6pt/1.4 var(--cv-jak); color: #CBD5E1; }
+      .proposta-print-page .pv .pv-total-s { display: block; margin-top: 1.2mm; max-width: 62mm; font: 400 7.6pt/1.4 var(--cv-jak); color: #CBD5E1; }
+      .proposta-print-page .pv .pv-total-meta { display: flex; gap: 6mm; margin-left: auto; }
+      .proposta-print-page .pv .pv-total-meta > div { display: flex; flex-direction: column; gap: .8mm; padding-left: 4mm; border-left: .3mm solid #334155; }
+      .proposta-print-page .pv .pv-total-meta .pv-k { color: #94A3B8; }
+      .proposta-print-page .pv .pv-total-meta b { font: 700 9.4pt var(--cv-jak); color: #FFFFFF; white-space: nowrap; }
+      .proposta-print-page .pv .pv-sub { margin: 1.6mm 0 0; font: 500 9pt/1.4 var(--cv-jak); color: var(--cv-suave); }
+      .proposta-print-page .pv .pv-vistoria { margin-top: 5mm; }
+      .proposta-print-page .pv .pv-vist-s { margin: 1mm 0 2mm; font: 400 8pt/1.45 var(--cv-jak); color: var(--cv-suave); }
+      .proposta-print-page .pv .pv-lista-2 { display: grid; grid-template-columns: 1fr 1fr; column-gap: 8mm; }
       .proposta-print-page .pv .pv-total-v { font: 800 20pt var(--cv-jak); color: #FFFFFF; white-space: nowrap; }
       .proposta-print-page .pv .pv-pag { margin-top: 7mm; gap: 8mm; }
       .proposta-print-page .pv .pv-pix { display: flex; gap: 4mm; align-items: flex-start; }
@@ -1279,9 +1379,9 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
       .proposta-print-page .pv .pv-copia { margin-top: 4mm; padding: 3mm 3.5mm; background: var(--cv-fundo); display: grid; grid-template-columns: auto 1fr auto; gap: 3mm; align-items: center; }
       .proposta-print-page .pv .pv-copia code { font: 400 6.6pt/1.35 ui-monospace, monospace; color: var(--cv-texto); overflow-wrap: anywhere; word-break: break-all; }
       .proposta-print-page .pv .pv-btn { font: 700 7.4pt var(--cv-jak); color: #FFFFFF; background: var(--cv-navy); border: 0; padding: 1.6mm 3mm; cursor: pointer; }
-      .proposta-print-page .pv .pv-aceite { margin-top: auto; margin-bottom: 7mm; padding-top: 6mm; }
+      .proposta-print-page .pv .pv-aceite { margin-top: auto; margin-bottom: 6mm; padding-top: 4mm; }
       .proposta-print-page .pv .pv-aceite-t { margin: 0; font: 400 8.2pt/1.5 var(--cv-jak); color: var(--cv-texto); }
-      .proposta-print-page .pv .pv-assin { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; padding-top: 12mm; }
+      .proposta-print-page .pv .pv-assin { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; padding-top: 10mm; }
       .proposta-print-page .pv .pv-assin > div { display: flex; flex-direction: column; gap: .8mm; }
       .proposta-print-page .pv .pv-assin i { display: block; height: 0; border-top: .3mm solid var(--cv-navy); margin-bottom: 1.6mm; }
       .proposta-print-page .pv .pv-assin b { font: 700 8.6pt var(--cv-jak); color: var(--cv-navy); }
@@ -1314,8 +1414,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
     ...(comCapa ? [{ num: 1, element: renderCapa }] : []),
     { num: 1 + off, element: renderFolhaProposta },
     { num: 2 + off, element: renderFolhaExecucao },
-    { num: 3 + off, element: renderFolhaInvestimento },
-    ...(modo === 'completa' ? [{ num: 4 + off, element: renderFolhaSobre }] : []),
+    ...(modo === 'completa' ? [{ num: 3 + off, element: renderFolhaSobre }] : []),
   ];
 
   if (folhaEspecifica && folhaEspecifica >= 1) {
