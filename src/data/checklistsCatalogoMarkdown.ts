@@ -880,181 +880,116 @@ export const CHECKLISTS_CATALOGO_MARKDOWN: Record<string, ChecklistCatalogoSecao
       },
       {
         "number": "7.3.2",
-        "item": "Apólice, aviso de sinistro e regulação",
-        "criterion": "Número do sinistro, apólice, coberturas, franquia, data do aviso e regulador identificados"
+        "item": "Documentos do sinistro",
+        "criterion": "Apólice, aviso de sinistro, boletim de ocorrência e comunicações das partes reunidos, quando houver"
       },
       {
         "number": "7.3.3",
-        "item": "Boletim de ocorrência e documentos do evento",
-        "criterion": "BO, fotos de terceiros, orçamentos e comunicações das partes reunidos, quando houver"
+        "item": "Documentação do veículo (CRLV)",
+        "criterion": "CRLV conferido e fotografado: placa, RENAVAM, proprietário, ano/modelo, espécie/tipo e licenciamento"
       },
       {
         "number": "7.3.4",
-        "item": "Documentação do veículo (CRLV)",
-        "criterion": "CRLV conferido e fotografado: placa, RENAVAM, proprietário, ano/modelo, espécie/tipo, categoria e licenciamento"
+        "item": "Chassi (VIN), motor e implemento",
+        "criterion": "Gravações conferidas com o CRLV, sem sinais de adulteração; implemento, carroceria e modificações registrados"
       },
       {
         "number": "7.3.5",
-        "item": "Chassi (VIN) e número do motor",
-        "criterion": "Gravações conferidas fisicamente com o CRLV e fotografadas, sem sinais de adulteração"
-      },
-      {
-        "number": "7.3.6",
         "item": "Hodômetro, horímetro e identificação na frota",
         "criterion": "Leitura fotografada; número de frota, prefixo ou centro de custo registrados quando houver"
       },
       {
-        "number": "7.3.7",
-        "item": "Implemento, carroceria e modificações",
-        "criterion": "Tipo, fabricante, capacidade e plaqueta registrados; adaptações e peças não originais identificadas, com CSV quando exigido"
-      },
-      {
-        "number": "7.3.8",
-        "item": "Recall e garantia",
-        "criterion": "Recalls do fabricante consultados para o chassi e situação da garantia verificada"
-      },
-      {
-        "number": "7.3.9",
+        "number": "7.3.6",
         "item": "Segurança e liberação do local",
         "criterion": "Veículo imobilizado, calçado, motor desligado e área sinalizada antes da vistoria"
       },
       {
-        "number": "7.3.10",
-        "item": "Preservação das evidências e cadeia de custódia",
-        "criterion": "Peças avariadas guardadas sem limpeza ou reparo, etiquetadas e com termo de custódia assinado"
+        "number": "7.3.7",
+        "item": "Registro fotográfico e preservação das evidências",
+        "criterion": "Vistas gerais com placa visível e detalhes com escala; peças e vestígios preservados sem limpeza ou reparo"
       },
       {
-        "number": "7.3.11",
-        "item": "Registro fotográfico sistemático",
-        "criterion": "Quatro vistas gerais com placa visível, detalhes com escala e data, antes de qualquer desmontagem"
-      },
-      {
-        "number": "7.3.12",
+        "number": "7.3.8",
         "item": "Levantamento de danos",
-        "criterion": "Cada dano localizado por região e peça, descrito, medido e classificado (pequena, média ou grande monta)"
+        "criterion": "Danos localizados por região e peça, descritos e classificados, incluindo estrutura, cabine e chassi"
       },
       {
-        "number": "7.3.13",
-        "item": "Danos estruturais",
-        "criterion": "Longarinas, colunas, chassi, travessas, quinta roda e suportes inspecionados e medidos quanto a deformação e trincas"
-      },
-      {
-        "number": "7.3.14",
+        "number": "7.3.9",
         "item": "Sistemas de segurança",
-        "criterion": "Freios, direção, suspensão, pneus, rodas, iluminação e airbags verificados quanto a dano ou falha"
+        "criterion": "Freios, direção, suspensão, pneus, rodas, iluminação e sistema elétrico verificados quanto a dano ou falha"
       },
       {
-        "number": "7.3.15",
+        "number": "7.3.10",
         "item": "Danos pré-existentes e desgaste",
         "criterion": "Danos anteriores, reparos antigos, oxidação e desgaste distinguidos dos danos do evento"
       },
       {
-        "number": "7.3.16",
+        "number": "7.3.11",
         "item": "Descrição do evento e dinâmica relatada",
-        "criterion": "Data, hora, local, trajeto, velocidade estimada, versão do condutor e de testemunhas registrados com fonte"
+        "criterion": "Data, hora, trajeto, sequência dos fatos e relatos registrados com fonte; tacógrafo ou telemetria lidos quando houver"
+      },
+      {
+        "number": "7.3.12",
+        "item": "Local do sinistro",
+        "criterion": "Endereço, via, pavimento, clima e iluminação descritos; vestígios registrados quando possível"
+      },
+      {
+        "number": "7.3.13",
+        "item": "Condutor e operação",
+        "criterion": "Condutor identificado, CNH e jornada verificadas; tipo de operação e carga no momento registrados quando relevantes"
+      },
+      {
+        "number": "7.3.14",
+        "item": "Histórico de manutenção e notas fiscais",
+        "criterion": "Ordens de serviço, reparos recentes, oficinas e notas de peças e serviços levantados"
+      },
+      {
+        "number": "7.3.15",
+        "item": "Gestão da frota",
+        "criterion": "Checklist pré-uso, inspeções periódicas, sinistros anteriores e procedimentos operacionais verificados"
+      },
+      {
+        "number": "7.3.16",
+        "item": "Compatibilidade dos danos com a dinâmica",
+        "criterion": "Localização, sentido e intensidade dos danos comparados com a versão apresentada do evento"
       },
       {
         "number": "7.3.17",
-        "item": "Local do sinistro",
-        "criterion": "Via, pavimento, sinalização, clima e iluminação descritos; vestígios (frenagem, fragmentos, fluidos) registrados quando possível"
+        "item": "Modo de falha",
+        "criterion": "Falha classificada (mecânica, elétrica, térmica ou de operação), com ensaios complementares indicados quando necessários"
       },
       {
         "number": "7.3.18",
-        "item": "Condutor",
-        "criterion": "Identificação, categoria e validade da CNH, jornada de direção e treinamento verificados"
+        "item": "Levantamento e teste de hipóteses",
+        "criterion": "Causas plausíveis listadas e cada uma confirmada ou descartada com evidência"
       },
       {
         "number": "7.3.19",
-        "item": "Carga transportada e limites de peso",
-        "criterion": "Carga real comparada com PBT, CMT e capacidade do implemento; amarração e tickets de balança verificados"
+        "item": "Método de análise de causa raiz",
+        "criterion": "Ishikawa (6M), 5 Porquês ou árvore de falhas aplicado, sem lacunas entre o evento e a causa"
       },
       {
         "number": "7.3.20",
-        "item": "Dados eletrônicos e registradores",
-        "criterion": "Tacógrafo, telemetria, rastreador, câmeras e códigos de falha (scanner/OBD) lidos e salvos, quando disponíveis"
-      },
-      {
-        "number": "7.3.21",
-        "item": "Histórico de manutenção",
-        "criterion": "Plano preventivo, ordens de serviço, trocas de peças e oficinas levantados e comparados com o manual do fabricante"
-      },
-      {
-        "number": "7.3.22",
-        "item": "Notas fiscais e laudos anteriores",
-        "criterion": "Notas de peças e serviços e laudos ou vistorias anteriores do veículo reunidos"
-      },
-      {
-        "number": "7.3.23",
-        "item": "Histórico de sinistros do veículo e da frota",
-        "criterion": "Eventos anteriores semelhantes levantados e recorrência por modelo, rota ou condutor avaliada"
-      },
-      {
-        "number": "7.3.24",
-        "item": "Gestão da frota",
-        "criterion": "Checklist pré-uso, inspeções periódicas, controle de pneus e política de condutores verificados"
-      },
-      {
-        "number": "7.3.25",
-        "item": "Compatibilidade dos danos com a dinâmica",
-        "criterion": "Altura, direção, sentido e intensidade dos danos comparados com a versão apresentada do evento"
-      },
-      {
-        "number": "7.3.26",
-        "item": "Modo de falha, quando houver quebra",
-        "criterion": "Fratura ou falha examinada e classificada (fadiga, sobrecarga, desgaste, defeito de material ou de montagem)"
-      },
-      {
-        "number": "7.3.27",
-        "item": "Ensaios complementares",
-        "criterion": "Ensaios não destrutivos ou de laboratório indicados com justificativa e laboratório identificado"
-      },
-      {
-        "number": "7.3.28",
-        "item": "Levantamento e teste de hipóteses",
-        "criterion": "Causas plausíveis (falha mecânica, falha humana, via, carga, terceiros) listadas e cada uma confirmada ou descartada com evidência"
-      },
-      {
-        "number": "7.3.29",
-        "item": "Diagrama de Ishikawa",
-        "criterion": "Fatores organizados em 6M (máquina, método, material, mão de obra, meio ambiente e medição)"
-      },
-      {
-        "number": "7.3.30",
-        "item": "5 Porquês ou Árvore de Falhas",
-        "criterion": "Cadeia lógica do evento até a causa raiz, sem lacunas entre os níveis"
-      },
-      {
-        "number": "7.3.31",
         "item": "Causa raiz e fatores contribuintes",
         "criterion": "Causa física, humana e de gestão distinguidas e concausas hierarquizadas"
       },
       {
-        "number": "7.3.32",
-        "item": "Nexo causal",
-        "criterion": "Relação entre o evento e cada dano demonstrada; danos sem nexo com o sinistro listados à parte"
+        "number": "7.3.21",
+        "item": "Nexo causal e responsabilidade técnica",
+        "criterion": "Relação entre evento e danos demonstrada e origem técnica apontada (manutenção, operação, fabricante ou terceiro), sem juízo jurídico"
       },
       {
-        "number": "7.3.33",
-        "item": "Responsabilidade técnica",
-        "criterion": "Origem técnica apontada (manutenção, operação, fabricante ou terceiro) quando pedido, sem juízo jurídico sobre cobertura"
-      },
-      {
-        "number": "7.3.34",
-        "item": "Viabilidade de reparo",
-        "criterion": "Reparo ou perda total técnica justificados, com peças e serviços necessários listados"
-      },
-      {
-        "number": "7.3.35",
+        "number": "7.3.22",
         "item": "Recomendações à frota",
         "criterion": "Ações corretivas e preventivas para evitar recorrência, com prioridade"
       },
       {
-        "number": "7.3.36",
+        "number": "7.3.23",
         "item": "Respostas aos quesitos",
         "criterion": "Cada quesito respondido de forma objetiva e fundamentada"
       },
       {
-        "number": "7.3.37",
+        "number": "7.3.24",
         "item": "Conclusão, limitações e anexos",
         "criterion": "Parecer claro, o que não foi possível apurar, relatório fotográfico, documentos e ART anexados"
       }

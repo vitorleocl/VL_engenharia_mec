@@ -52,7 +52,7 @@ test('todos os 50 roteiros do Markdown estão associados a um subtipo do catálo
     .reduce((total, secao) => total + secao.items.length, 0);
 
   assert.equal(Object.keys(CHECKLISTS_CATALOGO_MARKDOWN).length, 50);
-  assert.equal(totalItens, 444);
+  assert.equal(totalItens, 431);
   assert.deepEqual(idsSemServico, []);
 });
 
@@ -96,6 +96,6 @@ test('catálogo salvo recebe o novo nome do laudo de sinistro veicular e de frot
   const subtipo = incluirChecklistCaminhaoPipa(antigo)[0].subtipos.find((s) => s.id === 'veic-causa-raiz');
   assert.equal(subtipo?.nome, 'Laudo de Avaliação de Sinistro Veicular e de Frota com Análise de Causa Raiz e Nexo Causal');
   assert.match(subtipo?.detalhe || '', /nexo causal/);
-  assert.equal(subtipo?.checklistDetalhado?.length, 37);
+  assert.equal(subtipo?.checklistDetalhado?.length, 24);
   assert.equal(subtipo?.checklistDetalhado?.[0].item, 'Escopo, objetivo e quesitos');
 });

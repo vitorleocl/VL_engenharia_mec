@@ -44,6 +44,7 @@ import {
 } from '../data/initialData';
 import { CATEGORIAS_LAUDOS_TAXONOMIA } from '../data/taxonomiaLaudos';
 import { incluirChecklistCaminhaoPipa, SERVICOS_LISTA, ServicoItem } from '../data/servicosCatalogo';
+import { migrarChecklistSinistro, precisaMigrarChecklistSinistro } from '../lib/migracaoChecklistSinistro';
 import { gerarMinutaTecnicaSecao } from '../lib/geradorMinutasLaudo';
 import { gerarLaudoCausaRaizOffline } from '../lib/motorLaudoCausaRaiz';
 import { db, auth, storage } from '../lib/firebase';
@@ -3788,6 +3789,21 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
     }
   };
+
+  // Converte checklists de sinistro veicular/frota preenchidos na versão de 37 itens
+  // para o roteiro atual de 24 itens (uma vez por checklist, depois de carregar a nuvem).
+  const checklistsSinistroMigradosRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!isHydratedRef.current) return;
+    checklistsCampo.forEach((checklist) => {
+      if (checklistsSinistroMigradosRef.current.has(checklist.id)) return;
+      if (!precisaMigrarChecklistSinistro(checklist)) return;
+      checklistsSinistroMigradosRef.current.add(checklist.id);
+      const migrado = migrarChecklistSinistro(checklist);
+      atualizarChecklistCampo(checklist.id, { itens: migrado.itens, tipoLaudoNome: migrado.tipoLaudoNome });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checklistsCampo]);
 
   const removerChecklistCampo = (id: string) => {
     const novosRemovidos = addTombstone('vl_checklists_removidos_ids', id);
