@@ -340,8 +340,50 @@ function mcpFotosItem(i: any): { url: string; legenda?: string }[] {
     return true;
   });
 }
-function mcpFotosChecklist(x: any) {
-  return [...(x.itens || []), ...(x.itensExtras || [])].flatMap((i: any) => mcpFotosItem(i).map((f) => ({
+/**
+ * Impressão digital do conteúdo da foto. O site grava a mesma imagem em vários campos
+ * (fotos, fotosUrls, fotoUrl), e cada campo pode ter sido enviado ao Storage como um
+ * arquivo separado: caminhos diferentes, bytes iguais. O md5 do Storage (só metadados,
+ * sem baixar a foto) ou o hash da data URL identifica essas cópias.
+ */
+const mcpImpressoes = new Map<string, string>();
+async function mcpImpressaoFoto(url: string): Promise<string> {
+  const chave = mcpChaveFoto(url);
+  const salva = mcpImpressoes.get(chave);
+  if (salva) return salva;
+  let impressao = chave;
+  if (url.startsWith('data:')) {
+    impressao = 'sha1:' + crypto.createHash('sha1').update(url.slice(url.indexOf(',') + 1)).digest('hex');
+  } else {
+    try {
+      const u = new URL(url);
+      if (u.protocol === 'https:' && /^firebasestorage\.googleapis\.com$/i.test(u.hostname) && /\/o\/[^/]+$/.test(u.pathname)) {
+        const r = await fetch(u.origin + u.pathname, { headers: { Authorization: `Bearer ${await mcpAcesso()}` } });
+        if (r.ok) {
+          const meta: any = await r.json().catch(() => ({}));
+          if (meta?.md5Hash) impressao = 'md5:' + meta.md5Hash;
+        }
+      }
+    } catch { /* fica com a chave do caminho */ }
+  }
+  mcpImpressoes.set(chave, impressao);
+  return impressao;
+}
+/** Fotos do item sem cópias do mesmo conteúdo. */
+async function mcpFotosItemUnicas(i: any): Promise<{ url: string; legenda?: string }[]> {
+  const fotos = mcpFotosItem(i);
+  const impressoes = await Promise.all(fotos.map((f) => mcpImpressaoFoto(f.url)));
+  const vistas = new Set<string>();
+  return fotos.filter((_, k) => {
+    if (vistas.has(impressoes[k])) return false;
+    vistas.add(impressoes[k]);
+    return true;
+  });
+}
+async function mcpFotosChecklist(x: any) {
+  const itens = [...(x.itens || []), ...(x.itensExtras || [])];
+  const porItem = await Promise.all(itens.map((i: any) => mcpFotosItemUnicas(i)));
+  return itens.flatMap((i: any, k: number) => porItem[k].map((f) => ({
     ...f, itemNumero: i.numero || i.codigoItem, item: i.descricao || i.campo,
   })));
 }
@@ -484,18 +526,19 @@ async function mcpExecutar(nome: string, a: Record<string, any>): Promise<unknow
     case 'obter_checklist': {
       const x = (await mcpColecao('checklistsCampo')).find((c) => c.id === a.id);
       if (!x) throw new Error('Checklist não encontrado.');
+      const fotosPorItem = await mcpFotosChecklist(x);
       const itens = [...(x.itens || []), ...(x.itensExtras || [])].map((i: any) => ({
         numero: i.numero || i.codigoItem, item: i.descricao || i.campo, status: i.status, valor: i.valor ?? i.valorResposta, unidade: i.unidade,
         obs: i.observacao, criticidade: i.criticidade, norma: i.referenciaNormativa || i.criterioReferencia, acao: i.acaoRecomendada,
-        fotos: mcpFotosItem(i).length,
+        fotos: fotosPorItem.filter((f) => f.itemNumero === (i.numero || i.codigoItem)).length,
       }));
       return { id: x.id, numero: x.numero, tipo: x.tipoLaudoNome, clienteId: x.clienteId, clienteNome: x.clienteNome, ativoId: x.ativoId, ativoIdentificacao: x.ativoIdentificacao,
-        data: x.dataPreenchimento, responsavel: x.responsavelNome, conclusao: x.conclusaoAutomatica, fotosTotal: mcpFotosChecklist(x).length, itens };
+        data: x.dataPreenchimento, responsavel: x.responsavelNome, conclusao: x.conclusaoAutomatica, fotosTotal: fotosPorItem.length, itens };
     }
     case 'obter_fotos_checklist': {
       const x = (await mcpColecao('checklistsCampo')).find((c) => c.id === a.id);
       if (!x) throw new Error('Checklist não encontrado.');
-      const todas = mcpFotosChecklist(x), inicio = Math.max(0, Number(a.inicio) || 0), lim = Math.min(6, Math.max(1, Number(a.limite) || 3));
+      const todas = await mcpFotosChecklist(x), inicio = Math.max(0, Number(a.inicio) || 0), lim = Math.min(6, Math.max(1, Number(a.limite) || 3));
       const fotos = [];
       for (const [k, f] of todas.slice(inicio, inicio + lim).entries()) {
         const r = await mcpFotoDataUrl(f.url).catch(() => ({ erro: 'falha ao baixar' } as { dataUrl?: string; erro?: string }));
