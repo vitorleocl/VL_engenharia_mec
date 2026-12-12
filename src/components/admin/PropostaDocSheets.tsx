@@ -148,7 +148,7 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
   // Capa de apresentação da empresa (folha 1): ligada por padrão; desligue com capaApresentacao: false.
   const comCapa = orcamento.capaApresentacao !== false;
   const off = comCapa ? 1 : 0;
-  const totalFolhas = (modo === 'completa' ? 6 : 4) + off;
+  const totalFolhas = (modo === 'completa' ? 4 : 3) + off;
 
   // Geração do QR Code e Copia e Cola do PIX (EMV rigoroso padrão Bacen)
   useEffect(() => {
@@ -304,839 +304,301 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
     </section>
   );
 
-  const renderFolha1 = (
-    <section className="sheet cover" id="p1" key="folha-1">
-      <div className="ch">
-        <VlLogoVector className="h-9 w-auto" style={{ width: '180px', height: '36px' }} />
-        <div className="meta">
-          Proposta <b>{codigo}</b> · Rev. <b>{revisao}</b><br />
-          Emissão: {emitidaEm} · Validade: {validaAte}
-        </div>
-      </div>
+  // ---------- Folhas internas (redesenho editorial, mesma linguagem da capa) ----------
+  const fmtBRL = (v: number) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const resumoPagamento = pagamentoUnicoAposLaudo
+    ? '100% após o laudo'
+    : parcelas.map(p => `${p.percentual}%`).join(' + ');
+  const cnpjClienteValido = cnpjCliente && cnpjCliente !== 'A preencher' ? cnpjCliente : '';
+  const incluso = (orcamento.incluso && orcamento.incluso.length > 0) ? orcamento.incluso : [
+    'Vistoria técnica no local, com registro fotográfico',
+    'Laudo técnico em PDF com assinatura digital',
+    'ART registrada no CREA-PE, taxa inclusa',
+    'Deslocamento na Região Metropolitana do Recife',
+    orcamento.incluiNotaFiscal !== false ? 'Nota fiscal de serviço (NFS-e)' : 'Recibo de prestação de serviço',
+  ];
+  const foraEscopo = (orcamento.foraDoEscopo && orcamento.foraDoEscopo.length > 0) ? orcamento.foraDoEscopo : [
+    'Reparos, troca de peças e intervenções corretivas',
+    'Paradas, bloqueios e estruturas de acesso (andaimes, escadas)',
+    'Nova vistoria após correções, sob nova proposta',
+  ];
+  const folhaTotal = (n: number) => `${String(n).padStart(2, '0')} / ${String(totalFolhas).padStart(2, '0')}`;
 
-      <div className="top">
-        <h1>{servicoTitulo}</h1>
-        <div className="sub">{tituloLaudoDestaque}</div>
-        <p className="lead">{descricaoEscopo}</p>
+  const cabecalho = (secao: string, titulo: string) => (
+    <header className="pv-hd">
+      <VlLogoVector className="h-7 w-auto" style={{ width: '128px', height: '25px' }} />
+      <div className="pv-hd-r">
+        <span className="pv-eyebrow">{secao}</span>
+        <span className="pv-hd-t">{titulo}</span>
       </div>
+    </header>
+  );
 
-      <div className="mid">
-        <div>
-          <h3>Nesta proposta</h3>
-          <ol className="idx">
-            <li>
-              <span className="e">Etapa 1</span>
-              <a href="#p2">
-                <span className="t">Relação dos serviços</span>
-                <span className="d">Partes, normas técnicas associadas, escopo preliminar, levantamento fotográfico e o que está incluído.</span>
-              </a>
-              <span className="p">p. {2 + off}</span>
-            </li>
-            <li>
-              <span className="e">Etapa 2</span>
-              <a href="#p3">
-                <span className="t">Escopo técnico das atividades</span>
-                <span className="d">Metodologia em etapas sequenciais, checklists normativos, ensaios instrumentados e condições de acesso.</span>
-              </a>
-              <span className="p">p. {3 + off}</span>
-            </li>
-            <li>
-              <span className="e">Etapa 3</span>
-              <a href="#p4">
-                <span className="t">Prazo, pagamento e investimento</span>
-                <span className="d">Cronograma executivo, {parcelas.length === 1 ? 'pagamento em parcela única' : `pagamento em ${parcelas.length} parcelas`}, PIX, homologação com ART e aceite.</span>
-              </a>
-              <span className="p">p. {4 + off}</span>
-            </li>
-            {modo === 'completa' && (
-              <li>
-                <span className="e">Anexo</span>
-                <a href="#p5">
-                  <span className="t">Sobre a VL Engenharia</span>
-                  <span className="d">Responsável técnico, princípios, soluções, serviços e contatos.</span>
-                </a>
-                <span className="p">p. {5 + off}–{6 + off}</span>
-              </li>
-            )}
-          </ol>
+  const rodape = (n: number) => (
+    <footer className="pv-ft">
+      <span>{clienteNome} <i>·</i> Proposta {codigo} <i>·</i> Rev. {revisao}</span>
+      <span>www.vlengenhariamecanica.com.br <i>·</i> {DADOS_VL_PADRAO.telefone} <b>{folhaTotal(n)}</b></span>
+    </footer>
+  );
+
+  const iconeOk = <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6.4l2.7 2.7L10.2 3.3" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+  const iconeNao = <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3L3 9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg>;
+
+  // Folha "A proposta": resumo em números, partes, objeto e escopo.
+  const renderFolhaProposta = (
+    <section className="sheet pv" id="p1" key="folha-proposta">
+      {cabecalho('01 · A proposta', 'Resumo, partes e escopo')}
+      <div className="pv-corpo">
+        <span className="pv-eyebrow">Objeto</span>
+        <h2 className="pv-h2">{servicoTitulo}</h2>
+        <p className="pv-lead">{descricaoEscopo}</p>
+
+        <div className="pv-numeros">
+          <div className="pv-num-destaque"><span className="pv-k">{rotuloInvestimento}</span><span className="pv-n">{valorExibicao}</span></div>
+          <div><span className="pv-k">Prazo do laudo</span><span className="pv-n">{prazoEntrega}</span><span className="pv-s">após a vistoria</span></div>
+          <div><span className="pv-k">Pagamento</span><span className="pv-n">{resumoPagamento}</span><span className="pv-s">PIX ou transferência</span></div>
+          <div><span className="pv-k">Validade</span><span className="pv-n">{validaAte}</span><span className="pv-s">{validadeDias} dias</span></div>
         </div>
-        <div className="approve">
-          <h3>Como aprovar</h3>
+
+        <div className="pv-2col">
+          <div>
+            <h3 className="pv-h3">Contratante</h3>
+            <dl className="pv-dl">
+              <dt>Razão social</dt><dd>{clienteNome}</dd>
+              {cnpjClienteValido && (<><dt>CNPJ / CPF</dt><dd>{cnpjClienteValido}</dd></>)}
+              <dt>Representante</dt><dd>{representanteNome}</dd>
+              <dt>Contato</dt><dd>{emailCliente}<br />{telefoneCliente}</dd>
+              <dt>Local do serviço</dt><dd>{localidadeServico}</dd>
+            </dl>
+          </div>
+          <div>
+            <h3 className="pv-h3">Serviço e referências</h3>
+            <dl className="pv-dl">
+              <dt>Ativos</dt><dd>{ativosDescricao || 'Conforme demanda do contratante'}</dd>
+              <dt>Normas</dt><dd>{normasTecnicas}</dd>
+              <dt>ART</dt><dd>Lei 5.194/1966 e Resolução Confea 1.025/2009</dd>
+              <dt>Responsável</dt><dd>{DADOS_VL_PADRAO.responsavelTecnico}<br />CREA-PE {DADOS_VL_PADRAO.crea}</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div className="pv-2col pv-escopo">
+          <div>
+            <h3 className="pv-h3">Está incluído</h3>
+            <ul className="pv-lista ok">{incluso.map((t, i) => <li key={i}>{iconeOk}<span>{t}</span></li>)}</ul>
+          </div>
+          <div>
+            <h3 className="pv-h3">Fora do escopo</h3>
+            <ul className="pv-lista no">{foraEscopo.map((t, i) => <li key={i}>{iconeNao}<span>{t}</span></li>)}</ul>
+          </div>
+        </div>
+
+        <div className="pv-aprovar">
+          <span className="pv-eyebrow">Como aprovar</span>
           <ol>
-            <li>
-              <span className="n">1</span>
-              <p><b>Confirme o aceite.</b> Responda “de acordo” por e-mail ou WhatsApp, ou assine na página {4 + off}.</p>
-            </li>
-            <li>
-              <span className="n">2</span>
-              <p><b>{parcelas.length === 1 ? 'Efetue o pagamento (100%).' : `Pague a 1ª parcela (${parcelas[0]?.percentual ?? 50}%).`}</b> PIX com QR Code e “copia e cola” na página {4 + off}.</p>
-            </li>
-            <li>
-              <span className="n">3</span>
-              <p><b>Agendamos a vistoria.</b> Mobilização em até 48 h úteis; laudo com ART em {prazoEntrega} após a vistoria.</p>
-            </li>
+            <li><b>1</b><span><strong>Aceite.</strong> Responda “de acordo” por WhatsApp ou e-mail, ou assine a folha de investimento.</span></li>
+            <li><b>2</b><span><strong>{pagamentoUnicoAposLaudo ? 'Agendamento.' : 'Pagamento.'}</strong> {pagamentoUnicoAposLaudo ? 'Combinamos data e horário da vistoria.' : `${parcelas[0]?.percentual ?? 50}% via PIX, com QR code na folha de investimento.`}</span></li>
+            <li><b>3</b><span><strong>Vistoria.</strong> Mobilização em até 48 h úteis; laudo com ART em {prazoEntrega}.</span></li>
           </ol>
         </div>
       </div>
-
-      <div className="tb">
-        <div className="c8">
-          <span className="k">Contratante</span>
-          <span className="v">{clienteNome}</span>
-        </div>
-        <div className="c4">
-          <span className="k">CNPJ / CPF</span>
-          <span className="v">{cnpjCliente}</span>
-        </div>
-
-        <div className="c4">
-          <span className="k">Representante / contato</span>
-          <span className="v">{representanteNome}</span>
-        </div>
-        <div className="c4">
-          <span className="k">Localidade / unidade</span>
-          <span className="v">{localidadeServico}</span>
-        </div>
-        <div className="c2">
-          <span className="k">Código</span>
-          <span className="v font-mono">{codigo}</span>
-        </div>
-        <div className="c2">
-          <span className="k">Validade até</span>
-          <span className="v font-mono">{validaAte}</span>
-        </div>
-
-        <div className="c6">
-          <span className="k">Serviço</span>
-          <span className="v">{servicoTitulo}</span>
-        </div>
-        <div className="c3">
-          <span className="k">Ativos</span>
-          <span className="v">{ativosDescricao}</span>
-        </div>
-        <div className="c3">
-          <span className="k">Responsável técnico</span>
-          <span className="v sm2">{DADOS_VL_PADRAO.responsavelTecnico}<br />CREA-PE {DADOS_VL_PADRAO.crea}</span>
-        </div>
-
-        <div className="c3">
-          <span className="k">Prazo de conclusão</span>
-          <span className="big">{prazoEntrega}</span>
-          <span className="cap">a partir da vistoria in loco</span>
-        </div>
-        <div className="c4">
-          <span className="k">Pagamento</span>
-          <span className="big">{parcelas.length === 1 ? '100%' : parcelas.map((p) => `${p.percentual}%`).join(' + ')}</span>
-          <span className="cap">{parcelas.length === 1 ? 'após envio do laudo e ART' : 'conforme condições comerciais'}</span>
-        </div>
-        <div className="c5 price">
-          <span className="k">{rotuloInvestimento}</span>
-          <span className="n" style={modoOpcoes ? { fontSize: '13.5pt', lineHeight: 1.15 } : undefined}>{valorExibicao}</span>
-          <div className="dim">
-            <svg viewBox="0 0 8 8"><path d="M0 4L7 .8V7.2Z"/></svg>
-            <i></i>
-            <svg viewBox="0 0 8 8"><path d="M8 4L1 .8V7.2Z"/></svg>
-          </div>
-          <span className="cap">
-            {modoOpcoes
-              ? `Valores por cenário${faixaValoresOpcoes ? ` • ${faixaValoresOpcoes.label}` : ''}`
-              : (orcamento.incluiNotaFiscal !== false ? 'NFS-e e taxa de ART inclusas' : 'Recibo de autônomo e ART inclusa')}
-          </span>
-        </div>
-      </div>
-
-      <div className="ft">
-        <span>{DADOS_VL_PADRAO.razaoSocial}<em style={{ fontStyle: 'normal' }}>{DADOS_VL_PADRAO.sede}</em></span>
-        <span>
-          <a href={`https://wa.me/${DADOS_VL_PADRAO.telefoneLink}`}>{DADOS_VL_PADRAO.telefone}</a>
-          <a href={`mailto:${DADOS_VL_PADRAO.email}`}>{DADOS_VL_PADRAO.email}</a>
-        </span>
-      </div>
+      {rodape(1 + off)}
     </section>
   );
 
-  const renderFolha2 = (
-    <section className="sheet" id="p2" key="folha-2">
-      <div className="rh">
-        <VlLogoVector className="h-7 w-auto" style={{ width: '135px', height: '26px' }} />
-        <div className="where"><b>Etapa 1 de 3</b> Relação dos serviços e levantamento fotográfico</div>
-      </div>
-      <div className="body">
-        <h2>Partes, serviço e normas de referência</h2>
+  // Folha "Como faremos": metodologia, condições de acesso e cronograma.
+  const renderFolhaExecucao = (
+    <section className="sheet pv" id="p2" key="folha-execucao">
+      {cabecalho('02 · Execução', 'Como o trabalho será feito')}
+      <div className="pv-corpo">
+        <span className="pv-eyebrow">Metodologia</span>
+        <h2 className="pv-h2">{tituloMetodologia}</h2>
 
-        <div className="blk tight">
-          <h3>Identificação das partes</h3>
-          <div className="cols2">
-            <div>
-              <h4 className="font-bold text-xs text-[#0B1E3D] mb-1">Contratada</h4>
-              <table className="kv">
-                <tbody>
-                  <tr><th>Razão social</th><td>{DADOS_VL_PADRAO.razaoSocial}</td></tr>
-                  <tr><th>CNPJ</th><td>{DADOS_VL_PADRAO.cnpj}</td></tr>
-                  <tr><th>Responsável técnico</th><td>{DADOS_VL_PADRAO.responsavelTecnico}</td></tr>
-                  <tr><th>CREA-PE</th><td>{DADOS_VL_PADRAO.crea}</td></tr>
-                  <tr><th>Sede operacional</th><td>{DADOS_VL_PADRAO.sede}</td></tr>
-                  <tr><th>E-mail</th><td><a href={`mailto:${DADOS_VL_PADRAO.email}`}>{DADOS_VL_PADRAO.email}</a></td></tr>
-                  <tr><th>Telefone / WhatsApp</th><td><a href={`https://wa.me/${DADOS_VL_PADRAO.telefoneLink}`}>{DADOS_VL_PADRAO.telefone}</a></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div>
-              <h4 className="font-bold text-xs text-[#0B1E3D] mb-1">Contratante</h4>
-              <table className="kv">
-                <tbody>
-                  <tr><th>Razão social</th><td>{clienteNome}</td></tr>
-                  <tr><th>CNPJ / CPF</th><td>{cnpjCliente}</td></tr>
-                  <tr><th>Representante</th><td>{representanteNome}</td></tr>
-                  <tr><th>Localidade</th><td>{localidadeServico}</td></tr>
-                  <tr><th>E-mail</th><td><a href={`mailto:${emailCliente}`}>{emailCliente}</a></td></tr>
-                  <tr><th>Telefone</th><td>{telefoneCliente}</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-          <div className="obj">
-            <span>Objeto da proposta:</span> {servicoTitulo} &nbsp;|&nbsp; <span>Ativo principal:</span> {ativosDescricao} &nbsp;|&nbsp; <span>Ref.:</span> {codigo}
-          </div>
-        </div>
-
-        <div className="blk tight">
-          <h3>Serviço contratado e ativos</h3>
-          <table className="kv wide">
-            <tbody>
-              <tr><th>Serviço contratado</th><td>{servicoTitulo}</td></tr>
-              <tr><th>Ativo avaliado</th><td>{ativosDescricao}</td></tr>
-              <tr><th>Medições e análise</th><td className="t">Inspeção técnica in loco, ensaios funcionais e não destrutivos cabíveis, mapeamento fotográfico de campo e análise de conformidade mecânica segundo resoluções vigentes.</td></tr>
-              <tr><th>Levantamento fotográfico</th><td className="t">As evidências fotográficas coletadas em campo durante a inspeção visual são integradas, em alta resolução, ao laudo definitivo.</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div className="blk tight">
-          <h3>Normas de referência</h3>
-          <table className="kv wide">
-            <tbody>
-              <tr><th>Normas Técnicas</th><td>{normasTecnicas}</td></tr>
-              <tr><th>CREA-PE / CONFEA</th><td>Lei Federal 5.194/1966 e Resolução 1.025/2009 (ART)</td></tr>
-              <tr><th>Segurança do Trabalho</th><td>NRs regulamentadoras vigentes aplicáveis ao segmento operacional</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div className="blk tight cols2">
-          <div>
-            <h3>Está incluído</h3>
-            <ul className="chk ok">
-              {(orcamento.incluso && orcamento.incluso.length > 0) ? (
-                orcamento.incluso.map((inc, i) => (
-                  <li key={i}>
-                    <svg viewBox="0 0 12 12"><path d="M2 6.4l2.7 2.7L10.2 3.3" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>
-                    <span>{inc}</span>
-                  </li>
-                ))
-              ) : (
-                <>
-                  <li><svg viewBox="0 0 12 12"><path d="M2 6.4l2.7 2.7L10.2 3.3" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>Laudo técnico pericial de conformidade mecânica completo</li>
-                  <li><svg viewBox="0 0 12 12"><path d="M2 6.4l2.7 2.7L10.2 3.3" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>Deslocamento e vistoria in loco</li>
-                  <li><svg viewBox="0 0 12 12"><path d="M2 6.4l2.7 2.7L10.2 3.3" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>Laudo conclusivo em PDF com assinatura eletrônica e certificado digital</li>
-                  <li><svg viewBox="0 0 12 12"><path d="M2 6.4l2.7 2.7L10.2 3.3" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>ART registrada no CREA-PE, taxa inclusa</li>
-                  <li><svg viewBox="0 0 12 12"><path d="M2 6.4l2.7 2.7L10.2 3.3" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>{orcamento.incluiNotaFiscal !== false ? 'Nota fiscal de serviços (NFS-e)' : 'Recibo de prestação autônoma de serviços'}</li>
-                </>
-              )}
-            </ul>
-          </div>
-          <div>
-            <h3>Fora do escopo</h3>
-            <ul className="chk no">
-              {(orcamento.foraDoEscopo && orcamento.foraDoEscopo.length > 0) ? (
-                orcamento.foraDoEscopo.map((f, i) => (
-                  <li key={i}>
-                    <svg viewBox="0 0 12 12"><path d="M2.6 2.6l6.8 6.8M9.4 2.6L2.6 9.4" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>
-                    <span>{f}</span>
-                  </li>
-                ))
-              ) : (
-                <>
-                  <li><svg viewBox="0 0 12 12"><path d="M2.6 2.6l6.8 6.8M9.4 2.6L2.6 9.4" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>Reparos, troca de peças e intervenções corretivas nos equipamentos</li>
-                  <li><svg viewBox="0 0 12 12"><path d="M2.6 2.6l6.8 6.8M9.4 2.6L2.6 9.4" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>Paradas, bloqueios e estruturas de acesso (andaimes, escadas), a cargo do contratante</li>
-                  <li><svg viewBox="0 0 12 12"><path d="M2.6 2.6l6.8 6.8M9.4 2.6L2.6 9.4" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>Novas medições após as correções, sob nova proposta</li>
-                </>
-              )}
-            </ul>
-          </div>
-        </div>
-      </div>
-
-      <div className="lg">
-        <div><span className="k">Contratante</span><span className="v">{clienteNome}</span></div>
-        <div><span className="k">Proposta</span><span className="v">{codigo}</span></div>
-        <div><span className="k">Rev.</span><span className="v">{revisao}</span></div>
-        <div><span className="k">Emissão</span><span className="v">{emitidaEm}</span></div>
-        <div><span className="k">Válida até</span><span className="v">{validaAte}</span></div>
-        <div><span className="k">Folha</span><span className="v">{2 + off} / {totalFolhas}</span></div>
-      </div>
-      <div className="ft">
-        <span>{DADOS_VL_PADRAO.razaoSocial}<em style={{ fontStyle: 'normal' }}>{DADOS_VL_PADRAO.sede}</em></span>
-        <span>
-          <a href={`https://wa.me/${DADOS_VL_PADRAO.telefoneLink}`}>{DADOS_VL_PADRAO.telefone}</a>
-          <a href={`mailto:${DADOS_VL_PADRAO.email}`}>{DADOS_VL_PADRAO.email}</a>
-        </span>
-      </div>
-    </section>
-  );
-
-  const renderFolha3 = (
-    <section className="sheet" id="p3" key="folha-3">
-      <div className="rh">
-        <VlLogoVector className="h-7 w-auto" style={{ width: '135px', height: '26px' }} />
-        <div className="where"><b>Etapa 2 de 3</b> Escopo técnico das atividades (metodologia)</div>
-      </div>
-      <div className="body metodologia">
-        <h2>{tituloMetodologia}</h2>
-
-        <div style={{ marginTop: '0.5mm' }}>
+        <ol className="pv-fases">
           {fasesMetodologia.map((fase, idx) => {
-            const num = String(idx + 1).padStart(2, '0');
             const desc = (fase.descricao || '').replace(/\{normasTecnicas\}/g, normasTecnicas);
             return (
-              <div className="ph" key={fase.id || `fase-${idx}`}>
-                <div className="no"><small>Fase</small>{num}</div>
+              <li key={fase.id || `fase-${idx}`}>
+                <span className="pv-fase-n">{String(idx + 1).padStart(2, '0')}</span>
                 <div>
-                  <div className="hd">
+                  <div className="pv-fase-hd">
                     <h4>{fase.titulo}</h4>
-                    {fase.subtituloBadge && <span className="tag">{fase.subtituloBadge}</span>}
+                    {fase.subtituloBadge && <span className="pv-tag">{fase.subtituloBadge}</span>}
                   </div>
                   <p>{desc}</p>
-                  {fase.entregavel && (
-                    <div className="dl">
-                      <svg viewBox="0 0 12 12"><path d="M2 6.4l2.7 2.7L10.2 3.3" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>
-                      <span><b>Entregável:</b> {fase.entregavel}</span>
-                    </div>
-                  )}
+                  {fase.entregavel && <p className="pv-entrega">{iconeOk}<span><b>Entregável:</b> {fase.entregavel}</span></p>}
                 </div>
-              </div>
+              </li>
             );
           })}
+        </ol>
+
+        <div className="pv-cronograma">
+          <h3 className="pv-h3">Cronograma</h3>
+          <ol>
+            <li><b>D+0</b><span>{pagamentoUnicoAposLaudo ? 'Aceite da proposta' : 'Aceite e PIX'}</span></li>
+            <li><b>D+1</b><span>Alinhamento e agenda</span></li>
+            <li><b>D+2 a D+4</b><span>Vistoria em campo</span></li>
+            <li><b>{prazoEntrega}</b><span>Laudo em PDF e ART</span></li>
+          </ol>
         </div>
 
-        <div className="blk" style={{ marginTop: '2.5mm' }}>
-          <h3>Informações técnicas operacionais e diretrizes</h3>
-          <div className="facts">
-            <div><span className="k">Ativos inspecionados</span><b>{ativosDescricao}</b></div>
-            <div><span className="k">Horas técnicas</span><b>{orcamento.horasEngenharia || '16 horas de engenharia'}</b></div>
-            <div><span className="k">Mobilização</span><b>{orcamento.mobilizacao || 'Imediata / até 48 h úteis'}</b></div>
-          </div>
-          <h4 style={{ marginTop: '2.5mm' }} className="font-bold text-xs text-[#0B1E3D]">Diretrizes operacionais e condições de acesso</h4>
-          <ul className="sq">
-            <li>Livre acesso às instalações e máquinas objeto do laudo no dia e horário previamente agendados;</li>
-            <li>Acompanhamento por responsável técnico, encarregado de manutenção ou operador da máquina;</li>
-            <li>Disponibilização de manuais de operação, prontuários anteriores ou diagramas, caso existentes;</li>
-            <li>Observância de protocolos de segurança do trabalho do pátio industrial (EPIs aplicáveis).</li>
+        <div className="pv-acesso">
+          <h3 className="pv-h3">O que precisamos do contratante</h3>
+          <ul className="pv-lista ok">
+            <li>{iconeOk}<span>Acesso ao equipamento no dia e horário agendados, com o equipamento liberado para inspeção.</span></li>
+            <li>{iconeOk}<span>Acompanhamento de um responsável, encarregado ou operador.</span></li>
+            <li>{iconeOk}<span>Manuais, prontuários e laudos anteriores, se houver.</span></li>
+            <li>{iconeOk}<span>Cumprimento das regras de segurança do local (EPIs e permissões de trabalho).</span></li>
           </ul>
         </div>
       </div>
-
-      <div className="lg">
-        <div><span className="k">Contratante</span><span className="v">{clienteNome}</span></div>
-        <div><span className="k">Proposta</span><span className="v">{codigo}</span></div>
-        <div><span className="k">Rev.</span><span className="v">{revisao}</span></div>
-        <div><span className="k">Emissão</span><span className="v">{emitidaEm}</span></div>
-        <div><span className="k">Válida até</span><span className="v">{validaAte}</span></div>
-        <div><span className="k">Folha</span><span className="v">{3 + off} / {totalFolhas}</span></div>
-      </div>
-      <div className="ft">
-        <span>{DADOS_VL_PADRAO.razaoSocial}<em style={{ fontStyle: 'normal' }}>{DADOS_VL_PADRAO.sede}</em></span>
-        <span>
-          <a href={`https://wa.me/${DADOS_VL_PADRAO.telefoneLink}`}>{DADOS_VL_PADRAO.telefone}</a>
-          <a href={`mailto:${DADOS_VL_PADRAO.email}`}>{DADOS_VL_PADRAO.email}</a>
-        </span>
-      </div>
+      {rodape(2 + off)}
     </section>
   );
 
-  const renderFolha4 = (
-    <section className="sheet" id="p4" key="folha-4">
-      <div className="rh">
-        <VlLogoVector className="h-7 w-auto" style={{ width: '135px', height: '26px' }} />
-        <div className="where"><b>Etapa 3 de 3</b> Prazo, pagamento e investimento</div>
-      </div>
-      <div className="body">
-        <h2>Investimento, cronograma, condições e PIX</h2>
+  // Folha "Investimento": memorial, pagamento, PIX e aceite.
+  const renderFolhaInvestimento = (
+    <section className="sheet pv" id="p3" key="folha-investimento">
+      {cabecalho('03 · Investimento', 'Valores, pagamento e aceite')}
+      <div className="pv-corpo">
+        <span className="pv-eyebrow">{modoOpcoes ? 'Cenários' : 'Memorial de cálculo'}</span>
+        <h2 className="pv-h2">Investimento</h2>
 
-        {/* Memorial de Cálculo / Cenários Comerciais */}
-        <div className="blk tight">
-          <h3>{modoOpcoes ? 'Cenários comerciais e opções de investimento' : 'Memorial de cálculo da proposta comercial'}</h3>
-          {modoOpcoes ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2mm' }}>
-              {opcoesValoresValidas.map((op, opIdx) => {
-                const itens = (op.itens && op.itens.length > 0) ? op.itens : [{ id: `op-${opIdx}-1`, descricao: 'Valor da opção', valor: 0, valorFormatado: '' }];
+        {modoOpcoes ? (
+          <div className="pv-opcoes">
+            {opcoesValoresValidas.map((op, opIdx) => {
+              const itens = (op.itens && op.itens.length > 0) ? op.itens : [{ id: `op-${opIdx}-1`, descricao: 'Valor da opção', valor: 0 }];
+              return (
+                <div className="pv-opcao" key={op.id || opIdx}>
+                  <div className="pv-opcao-hd"><b>{String(opIdx + 1).padStart(2, '0')}</b><div><h4>{op.nome || `Opção ${opIdx + 1}`}</h4>{op.descricao && <p>{op.descricao}</p>}</div></div>
+                  <table className="pv-tab"><tbody>
+                    {itens.map((it, idx) => (<tr key={it.id || idx}><td>{it.descricao || 'Item'}</td><td className="r">{fmtBRL(Number(it.valor))}</td></tr>))}
+                  </tbody></table>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <table className="pv-tab">
+            <thead><tr><th>Descrição</th><th className="r">Qtd.</th><th className="r">Unitário</th><th className="r">Subtotal</th></tr></thead>
+            <tbody>
+              {itensCalculo.map((it) => {
+                const qtd = Number(it.quantidade) || 1;
+                const subtotal = Number(it.valorTotal) || (qtd * (Number(it.valorUnitario) || 0));
+                const unit = Number(it.valorUnitario) > 0 ? Number(it.valorUnitario) : subtotal / qtd;
                 return (
-                  <div key={op.id || opIdx} style={{ border: '0.6pt solid #CBD5E1', borderRadius: '2mm', overflow: 'hidden' }}>
-                    <div style={{ background: '#F3F7FF', padding: '1.6mm 2.4mm', borderBottom: '0.4pt solid #BFDBFE' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '2mm' }}>
-                        <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '5mm', height: '5mm', padding: '0 1.5mm', borderRadius: '999px', background: '#0B1E3D', color: '#fff', font: '700 7pt var(--sans)' }}>{opIdx + 1}</span>
-                        <div>
-                          <div style={{ font: '700 8.8pt var(--sans)', color: '#0B1E3D' }}>{op.nome || `Opção ${opIdx + 1}`}</div>
-                          {op.descricao ? <div style={{ font: '400 7.2pt var(--serif)', color: '#475569', marginTop: '0.2mm' }}>{op.descricao}</div> : null}
-                        </div>
-                      </div>
-                    </div>
-                    <table className="memo" style={{ margin: 0 }}>
-                      <thead>
-                        <tr>
-                          <th>Configuração / Escopo</th>
-                          <th className="r" style={{ width: '34mm' }}>Valor</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {itens.map((it, idx) => (
-                          <tr key={it.id || idx}>
-                            <td><b>{it.descricao || 'Item'}</b></td>
-                            <td className="r font-mono"><b>{(Number(it.valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</b></td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                  <tr key={it.id}>
+                    <td>{it.descricao}</td>
+                    <td className="r">{qtd}</td>
+                    <td className="r">{it.exibirComoGlobal ? 'Global' : fmtBRL(unit)}</td>
+                    <td className="r"><b>{fmtBRL(subtotal)}</b></td>
+                  </tr>
                 );
               })}
-              <div style={{ background: '#F8FAFC', border: '0.6pt solid #CBD5E1', borderRadius: '2mm', padding: '1.8mm 2.4mm', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '3mm' }}>
-                <div>
-                  <div style={{ font: '700 7.5pt var(--sans)', color: '#334155', textTransform: 'uppercase', letterSpacing: '.04em' }}>Faixa de investimento</div>
-                  <div style={{ font: '400 7pt var(--serif)', color: '#64748B' }}>O valor contratado dependerá do cenário/configuração selecionado pelo cliente.</div>
-                </div>
-                <div style={{ font: '700 11pt var(--sans)', color: '#1565D8', whiteSpace: 'nowrap' }}>{faixaValoresOpcoes?.label || valorTotalFormatado}</div>
-              </div>
-            </div>
-          ) : (
-            <table className="memo">
-              <thead>
-                <tr>
-                  <th>Descrição do ativo / serviço de engenharia</th>
-                  <th className="r">Qtd.</th>
-                  <th className="r">Unitário</th>
-                  <th className="r">Subtotal</th>
-                </tr>
-              </thead>
-              <tbody>
-                {itensCalculo.map((it) => {
-                  const qtd = Number(it.quantidade) || 1;
-                  const subtotal = Number(it.valorTotal) || (qtd * (Number(it.valorUnitario) || 0));
-                  const unitNum = (Number(it.valorUnitario) > 0) ? Number(it.valorUnitario) : (subtotal / qtd);
-                  const isDizima = Math.abs(Math.round(unitNum * 100) * qtd - Math.round(subtotal * 100)) > 1;
+            </tbody>
+          </table>
+        )}
 
-                  return (
-                    <tr key={it.id}>
-                      <td>
-                        <b>{it.descricao}</b>
-                        {isDizima && (
-                          <span className="block text-[8.5px] text-slate-500 font-normal">
-                            * Valor unitário médio rateado sobre o total contratado do escopo
-                          </span>
-                        )}
-                      </td>
-                      <td className="r font-mono">{qtd}</td>
-                      <td className="r font-mono">
-                        {it.exibirComoGlobal ? 'Lote / Global' : (
-                          `${unitNum.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}${isDizima ? '*' : ''}`
-                        )}
-                      </td>
-                      <td className="r font-mono"><b>{subtotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</b></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <td colSpan={2} className="lab">
-                    Investimento total contratado
-                    <span>Valor líquido para prestação técnica de serviços de engenharia mecânica.</span>
-                  </td>
-                  <td colSpan={2} className="r">
-                    <span className="tot font-mono">{valorTotalFormatado}</span>
-                  </td>
-                </tr>
-              </tfoot>
-            </table>
-          )}
+        <div className="pv-total">
+          <div><span className="pv-eyebrow pv-claro">{modoOpcoes ? 'Faixa de investimento' : 'Investimento total'}</span><span className="pv-total-s">{orcamento.incluiNotaFiscal !== false ? TEXTO_NFS_E_COM : TEXTO_NFS_E_SEM}</span></div>
+          <span className="pv-total-v">{modoOpcoes ? (faixaValoresOpcoes?.label || valorTotalFormatado) : valorTotalFormatado}</span>
         </div>
 
-        {/* Condições Comerciais em Bento Grid */}
-        <div className="cond">
+        <div className="pv-2col pv-pag">
           <div>
-            <span className="k">Tributos & Emissão</span>
-            <b>{orcamento.incluiNotaFiscal !== false ? 'Nota Fiscal (NFS-e)' : 'Faturamento via Recibo'}</b>
-            <p>
-              {orcamento.incluiNotaFiscal !== false ? TEXTO_NFS_E_COM : TEXTO_NFS_E_SEM}
-            </p>
-          </div>
-          <div>
-            <span className="k">Deslocamento & Laudo</span>
-            <b>Deslocamento e Laudo Completo</b>
-            <p>Inclusos traslados técnicos in loco, instrumentos calibrados e entrega do laudo pericial em PDF de alta resolução assinado digitalmente.</p>
-          </div>
-          <div>
-            <span className="k">Re-inspeção Técnica</span>
-            <b>Suporte Consultivo</b>
-            <p>Orientação direta de engenharia durante o período de adequação das não conformidades apontadas.</p>
-          </div>
-        </div>
-
-        {/* Parcelas e Cronograma */}
-        <div className="cols2" style={{ marginTop: '1.5mm' }}>
-          <div className="blk tight">
-            <h3>Condições de pagamento</h3>
-            <table className="inst">
-              <thead>
-                <tr>
-                  <th>Parcela</th>
-                  <th>Quando</th>
-                  <th className="r">%</th>
-                  <th className="r">Valor</th>
-                </tr>
-              </thead>
+            <h3 className="pv-h3">Condições de pagamento</h3>
+            <table className="pv-tab pv-tab-s">
               <tbody>
                 {parcelas.map((p, idx) => (
                   <tr key={idx}>
-                    <td><b>{pagamentoUnicoAposLaudo ? 'N/A (Não aplicável)' : `${p.parcela} parcela`}</b></td>
-                    <td className="t">{p.quando}</td>
+                    <td><b>{pagamentoUnicoAposLaudo ? 'Parcela única' : `${p.parcela} parcela`}</b><span className="pv-td-s">{p.quando}</span></td>
                     <td className="r">{p.percentual}%</td>
-                    <td className="r font-mono">{p.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</td>
+                    <td className="r"><b>{fmtBRL(p.valor)}</b></td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-
-          <div className="blk tight">
-            <h3>Cronograma executivo de entrega</h3>
-            <div className="tl">
-              <div className="rail"></div>
-              <ol>
-                <li><i></i><b>D+0</b><span>{pagamentoUnicoAposLaudo ? 'Aceite da proposta (sem pagamento)' : 'Aceite & PIX'}</span></li>
-                <li><i></i><b>D+1</b><span>Alinhamento</span></li>
-                <li><i></i><b>D+3 a D+4</b><span>Vistoria</span></li>
-                <li><i></i><b>D+7</b><span>Laudo PDF</span></li>
-                <li><i></i><b>D+7</b><span>ART CREA</span></li>
-              </ol>
+          <div className="pv-pix">
+            <div className="pv-qr" dangerouslySetInnerHTML={{ __html: qrCodeSvg || '<svg></svg>' }} />
+            <div className="pv-pix-d">
+              <h3 className="pv-h3">PIX</h3>
+              <span className="pv-k">Chave (CPF)</span><b>{orcamento.chavePix || DADOS_VL_PADRAO.pixChave}</b>
+              <span className="pv-k">Titular</span><b>{DADOS_VL_PADRAO.pixTitular}</b>
+              <span className="pv-k">{pagamentoUnicoAposLaudo ? 'Valor integral' : `1ª parcela (${parcelas[0]?.percentual ?? 50}%)`}</span><b>{fmtBRL(parcelas[0]?.valor || valorTotalNum / 2)}</b>
             </div>
           </div>
         </div>
-
-        {/* PIX EMV com QR Code e Copia e Cola */}
-        <div className="pix" style={{ marginTop: '1.5mm' }}>
-          <div className="qr" dangerouslySetInnerHTML={{ __html: qrCodeSvg || '<svg></svg>' }} />
-          <div>
-            <div className="flex items-center justify-between">
-              <h4 className="font-bold text-[#15264B]">Pagamento facilitado via PIX (QR Code & Chave)</h4>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                Aprovação Imediata
-              </span>
-            </div>
-            <div className="row">
-              <span>Chave PIX (CPF):</span>
-              <b className="font-mono text-emerald-800">{orcamento.chavePix || DADOS_VL_PADRAO.pixChave}</b>
-            </div>
-            <div className="row">
-              <span>Titular:</span>
-              <b>{DADOS_VL_PADRAO.pixTitular}</b>
-            </div>
-            <div className="row">
-              <span>{pagamentoUnicoAposLaudo ? 'Pagamento integral (100%):' : `1ª Parcela (${parcelas[0]?.percentual ?? 50}%):`}</span>
-              <b className="font-mono text-[#2459C8]">{(parcelas[0]?.valor || valorTotalNum / 2).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</b>
-            </div>
-            <p className="how">
-              Aponte a câmera do aplicativo do seu banco para o QR Code ao lado ou use o código PIX Copia e Cola abaixo.
-            </p>
-            <div className="flex items-center gap-2 mt-1">
-              <div className="code font-mono truncate flex-1">
-                {pixPayload || '00020126...'}
-              </div>
-              <button
-                type="button"
-                onClick={handleCopiarPix}
-                className="px-2.5 py-1 rounded bg-[#15264B] hover:bg-[#2459C8] text-white text-[10.5px] font-bold shrink-0 cursor-pointer transition-colors"
-              >
-                {copiadoPix ? '✓ Copiado!' : 'Copiar PIX'}
-              </button>
-            </div>
-          </div>
+        <div className="pv-copia">
+          <span className="pv-k">PIX copia e cola</span>
+          <code>{pixPayload || '00020126...'}</code>
+          <button type="button" data-html2canvas-ignore="true" onClick={handleCopiarPix} className="pv-btn">{copiadoPix ? 'Copiado' : 'Copiar'}</button>
         </div>
 
-        {/* Aceite e Linhas de Assinatura */}
-        <div className="blk tight" style={{ marginTop: '1.5mm' }}>
-          <h3>Termos de homologação, aceite e assinaturas</h3>
-          <div className="sign">
-            <div>
-              <div className="line"></div>
-              <b>{DADOS_VL_PADRAO.razaoSocial}</b>
-              <span className="n">{DADOS_VL_PADRAO.responsavelTecnico}</span>
-              <span className="m">Engenheiro Mecânico • CREA-PE {DADOS_VL_PADRAO.crea}</span>
-              <div className="dt">Data: {emitidaEm}</div>
-            </div>
-            <div>
-              <div className="line" style={{ borderBottomStyle: 'dashed' }}></div>
-              <b>{clienteNome}</b>
-              <span className="n">{representanteNome}</span>
-              <span className="m">De Acordo / Representante Autorizado do Contratante</span>
-              <div className="dt">Data: _____ / _____ / 2026</div>
-            </div>
+        <div className="pv-aceite">
+          <h3 className="pv-h3">Aceite</h3>
+          <p className="pv-aceite-t">Ao assinar, o contratante aprova o escopo, os valores e as condições desta proposta, válida até {validaAte}.</p>
+          <div className="pv-assin">
+            <div><i></i><b>{DADOS_VL_PADRAO.razaoSocial}</b><span>{DADOS_VL_PADRAO.responsavelTecnico} · CREA-PE {DADOS_VL_PADRAO.crea}</span><span>Data: {emitidaEm}</span></div>
+            <div><i></i><b>{clienteNome}</b><span>{representanteNome} · de acordo</span><span>Data: ____ / ____ / ______</span></div>
           </div>
         </div>
       </div>
-
-      <div className="lg">
-        <div><span className="k">Contratante</span><span className="v">{clienteNome}</span></div>
-        <div><span className="k">Proposta</span><span className="v">{codigo}</span></div>
-        <div><span className="k">Rev.</span><span className="v">{revisao}</span></div>
-        <div><span className="k">Emissão</span><span className="v">{emitidaEm}</span></div>
-        <div><span className="k">Válida até</span><span className="v">{validaAte}</span></div>
-        <div><span className="k">Folha</span><span className="v">{4 + off} / {totalFolhas}</span></div>
-      </div>
-      <div className="ft">
-        <span>{DADOS_VL_PADRAO.razaoSocial}<em style={{ fontStyle: 'normal' }}>{DADOS_VL_PADRAO.sede}</em></span>
-        <span>
-          <a href={`https://wa.me/${DADOS_VL_PADRAO.telefoneLink}`}>{DADOS_VL_PADRAO.telefone}</a>
-          <a href={`mailto:${DADOS_VL_PADRAO.email}`}>{DADOS_VL_PADRAO.email}</a>
-        </span>
-      </div>
+      {rodape(3 + off)}
     </section>
   );
 
-  const renderFolha5 = (
-    <section className="sheet" id="p5" key="folha-5">
-      <div className="rh">
-        <VlLogoVector className="h-7 w-auto" style={{ width: '135px', height: '26px' }} />
-        <div className="where"><b>Anexo institucional • Folha 1 de 2</b> Sobre a VL Engenharia</div>
-      </div>
-      <div className="body">
-        <h2>Direção técnica, credenciais, princípios e soluções</h2>
+  const servicosVL = [
+    { t: 'NR-12 · Máquinas', d: 'Apreciação de risco, HRN e laudos de prensas, tornos e esteiras.' },
+    { t: 'NR-11 · Içamento', d: 'Pontes rolantes, guindastes, pórticos e acessórios de carga.' },
+    { t: 'NR-13 · Pressão', d: 'Vasos, caldeiras e compressores, com prontuário e espessura por ultrassom.' },
+    { t: 'Frota e veículos', d: 'Tanques, caminhões-pipa e implementos, com laudos para órgãos fiscalizadores.' },
+    { t: 'Perícias', d: 'Análise de falha, causa raiz, nexo causal e assistência técnica judicial.' },
+    { t: 'NR-35 · Ancoragem', d: 'Linhas de vida e pontos de ancoragem, com cálculo e ensaio.' },
+  ];
 
-        <div className="bio">
-          <img src="/vitor-leonardo.png" alt="Eng. Vitor Leonardo Cordeiro Linhares" />
+  // Folha "Sobre a VL" (modo completo).
+  const renderFolhaSobre = (
+    <section className="sheet pv" id="p4" key="folha-sobre">
+      {cabecalho('04 · Sobre a VL', 'Quem assina o seu laudo')}
+      <div className="pv-corpo">
+        <div className="pv-bio">
+          <img src="/vitor-leonardo.png" alt={DADOS_VL_PADRAO.responsavelTecnico} width={240} height={300} />
           <div>
-            <h4 className="text-[#15264B] font-bold">{DADOS_VL_PADRAO.responsavelTecnico}</h4>
-            <div className="role">Engenheiro Mecânico Responsável Técnico • CREA-PE {DADOS_VL_PADRAO.crea}</div>
-            <p>
-              Graduado em Engenharia Mecânica com registro ativo no Conselho Regional de Engenharia e Agronomia de Pernambuco (CREA-PE). Especialista em engenharia diagnóstica, laudos periciais mecânicos, adequação a Normas Regulamentadoras federais (NR-11, NR-12, NR-13), projetos de climatização (PMOC), prevenção contra incêndio e ensaios instrumentados.
-            </p>
-            <div className="chk">
-              <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium">
-                <svg className="w-3.5 h-3.5 text-[#2459C8]" viewBox="0 0 12 12"><path d="M2 6.4l2.7 2.7L10.2 3.3" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>
-                <span>Emissão Oficial de ART CREA-PE</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium">
-                <svg className="w-3.5 h-3.5 text-[#2459C8]" viewBox="0 0 12 12"><path d="M2 6.4l2.7 2.7L10.2 3.3" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>
-                <span>Engenharia Diagnóstica Avançada</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium">
-                <svg className="w-3.5 h-3.5 text-[#2459C8]" viewBox="0 0 12 12"><path d="M2 6.4l2.7 2.7L10.2 3.3" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>
-                <span>Conformidade com ABNT e NRs Federais</span>
-              </div>
-              <div className="flex items-center gap-1.5 text-xs text-slate-700 font-medium">
-                <svg className="w-3.5 h-3.5 text-[#2459C8]" viewBox="0 0 12 12"><path d="M2 6.4l2.7 2.7L10.2 3.3" fill="none" stroke="currentColor" strokeWidth="1.7"/></svg>
-                <span>Respaldo Jurídico-Pericial Conclusivo</span>
-              </div>
-            </div>
+            <span className="pv-eyebrow">Responsável técnico</span>
+            <h2 className="pv-h2">{DADOS_VL_PADRAO.responsavelTecnico}</h2>
+            <p className="pv-bio-r">Engenheiro mecânico · CREA-PE {DADOS_VL_PADRAO.crea}</p>
+            <p className="pv-lead">Engenharia diagnóstica, laudos com ART, adequação às normas regulamentadoras (NR-11, NR-12, NR-13) e perícias em equipamentos industriais e veículos, com atuação em Pernambuco e no Nordeste.</p>
           </div>
         </div>
 
-        <div className="quote">
-          “Contribuir para um ambiente operacional mais seguro, eficiente e juridicamente protegido, combinando rigor técnico pericial com agilidade e ética profissional inegociável.”
+        <blockquote className="pv-citacao">
+          <span aria-hidden="true">“</span>
+          <p>Um ambiente operacional mais seguro e juridicamente protegido, com rigor técnico, agilidade e ética.</p>
+        </blockquote>
+
+        <h3 className="pv-h3">Princípios</h3>
+        <div className="pv-principios">
+          <div><b>01</b><h4>Prazo cumprido</h4><p>O prazo assumido na proposta é o prazo de entrega.</p></div>
+          <div><b>02</b><h4>Imparcialidade</h4><p>Pareceres baseados no que foi medido e nas normas.</p></div>
+          <div><b>03</b><h4>Clareza</h4><p>Laudos objetivos, com plano de ação que a equipe entende.</p></div>
+          <div><b>04</b><h4>Parceria</h4><p>Apoio técnico também depois da entrega.</p></div>
         </div>
 
-        <div className="blk">
-          <h3>Nossos princípios fundamentais</h3>
-          <div className="g2">
-            <div className="it">
-              <h4 className="font-bold text-[#15264B] text-xs">1. Confiança na entrega</h4>
-              <p>Rigor absoluto nos prazos assumidos. Nossos laudos periciais são emitidos com celeridade para manter suas operações ativas e sem atrasos.</p>
-            </div>
-            <div className="it">
-              <h4 className="font-bold text-[#15264B] text-xs">2. Ética & imparcialidade</h4>
-              <p>Transparência em cada avaliação física. Pareceres técnicos fundamentados estritamente na verdade fática e nas diretrizes normativas da ABNT.</p>
-            </div>
-            <div className="it">
-              <h4 className="font-bold text-[#15264B] text-xs">3. Foco no cliente</h4>
-              <p>Simplificamos procedimentos técnicos complexos, transformando exigências regulatórias em melhorias de produtividade e segurança do trabalho.</p>
-            </div>
-            <div className="it">
-              <h4 className="font-bold text-[#15264B] text-xs">4. Parceria de longo prazo</h4>
-              <p>Mais que uma prestação de serviço pontual, oferecemos suporte consultivo contínuo pós-entrega de laudos e laço corporativo de excelência.</p>
-            </div>
-          </div>
+        <h3 className="pv-h3">Serviços</h3>
+        <div className="pv-servicos">
+          {servicosVL.map(s => (<div key={s.t}><h4>{s.t}</h4><p>{s.d}</p></div>))}
         </div>
 
-        <div className="blk">
-          <h3>O que entregamos (soluções técnicas)</h3>
-          <div className="g2">
-            <div className="it">
-              <h4 className="font-bold text-[#15264B] text-xs">Ambiente operacional seguro</h4>
-              <p>Garantia técnica de conformidade, mitigando substancialmente riscos de acidentes de trabalho e preservando a integridade dos operadores.</p>
-            </div>
-            <div className="it">
-              <h4 className="font-bold text-[#15264B] text-xs">Otimização custo x benefício</h4>
-              <p>Recomendações assertivas e viáveis de engenharia mecânica que eliminam gastos supérfluos e retrabalhos caros em adequações.</p>
-            </div>
-            <div className="it">
-              <h4 className="font-bold text-[#15264B] text-xs">Respaldo jurídico com ART</h4>
-              <p>Emissão de Anotação de Responsabilidade Técnica registrada no CREA-PE para atendimento formal a auditorias fiscais e judiciais.</p>
-            </div>
-            <div className="it">
-              <h4 className="font-bold text-[#15264B] text-xs">Qualidade e confiabilidade</h4>
-              <p>Dossiês completos com fotos de alta resolução, medições quantitativas e embasamento em perícia técnica especializada.</p>
-            </div>
-          </div>
+        <div className="pv-contatos">
+          <div><span className="pv-k">WhatsApp</span><b>{DADOS_VL_PADRAO.telefone}</b></div>
+          <div><span className="pv-k">E-mail</span><b>{DADOS_VL_PADRAO.email}</b></div>
+          <div><span className="pv-k">Site</span><b>www.vlengenhariamecanica.com.br</b></div>
+          <div><span className="pv-k">Sede</span><b>{DADOS_VL_PADRAO.sede}</b></div>
         </div>
       </div>
-
-      <div className="lg">
-        <div><span className="k">Contratante</span><span className="v">{clienteNome}</span></div>
-        <div><span className="k">Proposta</span><span className="v">{codigo}</span></div>
-        <div><span className="k">Rev.</span><span className="v">{revisao}</span></div>
-        <div><span className="k">Emissão</span><span className="v">{emitidaEm}</span></div>
-        <div><span className="k">Válida até</span><span className="v">{validaAte}</span></div>
-        <div><span className="k">Folha</span><span className="v">{5 + off} / {totalFolhas}</span></div>
-      </div>
-      <div className="ft">
-        <span>{DADOS_VL_PADRAO.razaoSocial}<em style={{ fontStyle: 'normal' }}>{DADOS_VL_PADRAO.sede}</em></span>
-        <span>
-          <a href={`https://wa.me/${DADOS_VL_PADRAO.telefoneLink}`}>{DADOS_VL_PADRAO.telefone}</a>
-          <a href={`mailto:${DADOS_VL_PADRAO.email}`}>{DADOS_VL_PADRAO.email}</a>
-        </span>
-      </div>
-    </section>
-  );
-
-  const renderFolha6 = (
-    <section className="sheet" id="p6" key="folha-6">
-      <div className="rh">
-        <VlLogoVector className="h-7 w-auto" style={{ width: '135px', height: '26px' }} />
-        <div className="where"><b>Anexo institucional • Folha 2 de 2</b> Sobre a VL Engenharia</div>
-      </div>
-      <div className="body">
-        <h2>Problemas que resolvemos, serviços e contatos</h2>
-
-        <div className="blk">
-          <h3>Problemas que ajudamos a resolver</h3>
-          <div className="g2">
-            <div className="pb">
-              <h4 className="font-bold text-rose-700">1. Risco de Acidentes</h4>
-              <p>Diagnóstico proativo de falhas de fadiga de materiais, folgas mecânicas ou ausência de dispositivos de proteção.</p>
-            </div>
-            <div className="pb">
-              <h4 className="font-bold text-amber-700">2. Notificações Fiscais</h4>
-              <p>Adequação técnica completa contra multas do Ministério do Trabalho e autos de infração do Corpo de Bombeiros.</p>
-            </div>
-            <div className="pb">
-              <h4 className="font-bold text-blue-700">3. Interdição e Paradas</h4>
-              <p>Elaboração de planos corretivos para reativação imediata de linhas e equipamentos industriais embargados.</p>
-            </div>
-            <div className="pb">
-              <h4 className="font-bold text-indigo-700">4. Retrabalho Técnico</h4>
-              <p>Projetos assertivos de engenharia mecânica para reformas e adequações que solucionam na primeira intervenção.</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="blk">
-          <h3>Resumo de nossos serviços de engenharia</h3>
-          <div className="sv3">
-            <div className="sv">
-              <div className="cd">12</div>
-              <h4 className="font-bold text-[#15264B]">NR-12 • Máquinas</h4>
-              <div className="tg">Apreciação de risco & laudos</div>
-              <p>Inventário técnico, HRN, laudos periciais de conformidade mecânica de prensas, tornos e esteiras.</p>
-            </div>
-            <div className="sv">
-              <div className="cd">11</div>
-              <h4 className="font-bold text-[#15264B]">NR-11 • Cargas</h4>
-              <div className="tg">Elevação & movimentação</div>
-              <p>Inspeção e laudos de pontes rolantes, guindastes, pórticos, ensaios não destrutivos e cabos.</p>
-            </div>
-            <div className="sv">
-              <div className="cd">13</div>
-              <h4 className="font-bold text-[#15264B]">NR-13 • Caldeiras</h4>
-              <div className="tg">Pressão & tubulações</div>
-              <p>Vasos sob pressão, compressores, teste hidrostático, medição de espessura por ultrassom e prontuários.</p>
-            </div>
-            <div className="sv">
-              <div className="cd">AC</div>
-              <h4 className="font-bold text-[#15264B]">PMOC Climatização</h4>
-              <div className="tg">Lei 13.589/2018 & ANVISA</div>
-              <p>Plano de manutenção, operação e controle para qualidade do ar e conformidade sanitária.</p>
-            </div>
-            <div className="sv">
-              <div className="cd">PJ</div>
-              <h4 className="font-bold text-[#15264B]">Perícias Judiciais</h4>
-              <div className="tg">Assistência técnica</div>
-              <p>Quesitos periciais, laudos de impugnação, avaliação de nexo causal e suporte jurídico.</p>
-            </div>
-            <div className="sv">
-              <div className="cd">35</div>
-              <h4 className="font-bold text-[#15264B]">NR-35 Linhas de Vida</h4>
-              <div className="tg">Pontos de ancoragem</div>
-              <p>Cálculo estrutural, teste de arrancamento estático e certificação anual de sistemas antiqueda.</p>
-            </div>
-          </div>
-        </div>
-
-        <div className="thanks">
-          <div className="th">
-            <b>Agradecimento & Parceria Técnica de Confiança</b>
-            <span className="tg">VL Engenharia Mecânica</span>
-          </div>
-          <p>
-            Agradecemos a oportunidade e a confiança depositada. Reafirmamos nosso compromisso inegociável com a excelência técnica, agilidade operacional, conformidade legal e salvaguarda irrestrita de suas operações.
-          </p>
-        </div>
-
-        <div className="blk">
-          <h3>Canais diretos de atendimento</h3>
-          <div className="ct">
-            <div>
-              <span className="k">Direção Técnica</span>
-              <b>Eng. Vitor Leonardo</b>
-              <span className="sub">CREA-PE {DADOS_VL_PADRAO.crea}</span>
-              <p>Responsável Técnico e Perito Especialista</p>
-            </div>
-            <div>
-              <span className="k">Plantão & WhatsApp</span>
-              <b>{DADOS_VL_PADRAO.telefone}</b>
-              <span className="sub">Atendimento Direto</span>
-              <p>Agendamento de vistorias e alinhamentos urgentes</p>
-            </div>
-            <div>
-              <span className="k">Expediente Formal</span>
-              <b className="truncate">{DADOS_VL_PADRAO.email}</b>
-              <span className="sub">E-mail Corporativo</span>
-              <p>Envio de documentações, editais e formalizações</p>
-            </div>
-            <div>
-              <span className="k">Sede Operacional</span>
-              <b>{DADOS_VL_PADRAO.sede}</b>
-              <span className="sub">Pernambuco</span>
-              <p>Atuação em todo o estado de PE e Nordeste</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="lg">
-        <div><span className="k">Contratante</span><span className="v">{clienteNome}</span></div>
-        <div><span className="k">Proposta</span><span className="v">{codigo}</span></div>
-        <div><span className="k">Rev.</span><span className="v">{revisao}</span></div>
-        <div><span className="k">Emissão</span><span className="v">{emitidaEm}</span></div>
-        <div><span className="k">Válida até</span><span className="v">{validaAte}</span></div>
-        <div><span className="k">Folha</span><span className="v">{6 + off} / {totalFolhas}</span></div>
-      </div>
-      <div className="ft">
-        <span>{DADOS_VL_PADRAO.razaoSocial}<em style={{ fontStyle: 'normal' }}>{DADOS_VL_PADRAO.sede}</em></span>
-        <span>
-          <a href={`https://wa.me/${DADOS_VL_PADRAO.telefoneLink}`}>{DADOS_VL_PADRAO.telefone}</a>
-          <a href={`mailto:${DADOS_VL_PADRAO.email}`}>{DADOS_VL_PADRAO.email}</a>
-        </span>
-      </div>
+      {rodape(4 + off)}
     </section>
   );
 
@@ -1736,20 +1198,124 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
       .proposta-print-page .capa-vl .cv-s { display: block; margin-top: .4mm; font: 400 7.8pt var(--cv-jak); color: #CBD5E1; }
       .proposta-print-page .capa-vl .cv-rodape { display: flex; justify-content: space-between; gap: 6mm; padding-top: 4mm; font: 500 7.6pt var(--cv-jak); color: #CBD5E1; }
       .proposta-print-page .capa-vl .cv-site { color: #FFFFFF; font-weight: 700; }
+      /* ---------- folhas internas: editorial, navy + azul (mesma linguagem da capa) ---------- */
+      .proposta-print-page .sheet.pv { --cv-navy: #0F172A; --cv-azul: #0369A1; --cv-ceu: #7DD3FC; --cv-papel: #FFFFFF; --cv-fundo: #F1F5F9; --cv-linha: #E2E8F0; --cv-texto: #334155; --cv-suave: #475569; --cv-jak: 'Plus Jakarta Sans', var(--sans);
+        padding: 0 !important; display: flex; flex-direction: column; overflow: hidden; background: var(--cv-papel); color: var(--cv-navy); font-family: var(--cv-jak); }
+      .proposta-print-page .pv .pv-eyebrow { display: block; font: 600 6.6pt/1.3 var(--cv-jak); letter-spacing: .16em; text-transform: uppercase; color: var(--cv-azul); }
+      .proposta-print-page .pv .pv-claro { color: var(--cv-ceu); }
+      .proposta-print-page .pv .pv-k { display: block; font: 600 6.4pt/1.3 var(--cv-jak); letter-spacing: .12em; text-transform: uppercase; color: var(--cv-suave); }
+      .proposta-print-page .pv .pv-hd { flex: none; height: 19mm; margin: 0 14mm; display: flex; align-items: center; justify-content: space-between; border-bottom: .5mm solid var(--cv-navy); }
+      .proposta-print-page .pv .pv-hd-r { display: flex; flex-direction: column; align-items: flex-end; gap: .8mm; }
+      .proposta-print-page .pv .pv-hd-t { font: 600 8.4pt var(--cv-jak); color: var(--cv-navy); }
+      .proposta-print-page .pv .pv-corpo { flex: 1; min-height: 0; padding: 8mm 14mm 0; display: flex; flex-direction: column; }
+      .proposta-print-page .pv .pv-h2 { border: 0 !important; padding: 0 !important; margin: 1.6mm 0 0; font: 800 18pt/1.12 var(--cv-jak); color: var(--cv-navy); letter-spacing: -.015em; text-wrap: balance; }
+      .proposta-print-page .pv .pv-h3 { margin: 0 0 2.4mm; font: 700 9pt var(--cv-jak); color: var(--cv-navy); padding-bottom: 1.6mm; border-bottom: .3mm solid var(--cv-linha); }
+      .proposta-print-page .pv .pv-lead { margin: 2.6mm 0 0; font: 400 9.6pt/1.55 var(--serif); color: var(--cv-texto); max-width: 175mm; }
+      .proposta-print-page .pv .pv-numeros { margin-top: 7mm; display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr; border: .3mm solid var(--cv-linha); }
+      .proposta-print-page .pv .pv-numeros > div { padding: 4mm 4.5mm; border-left: .3mm solid var(--cv-linha); display: flex; flex-direction: column; gap: 1.2mm; }
+      .proposta-print-page .pv .pv-numeros > div:first-child { border-left: 0; }
+      .proposta-print-page .pv .pv-num-destaque { background: var(--cv-navy); }
+      .proposta-print-page .pv .pv-num-destaque .pv-k { color: var(--cv-ceu); }
+      .proposta-print-page .pv .pv-num-destaque .pv-n { color: #FFFFFF; font-size: 15pt; }
+      .proposta-print-page .pv .pv-n { font: 800 11.5pt/1.15 var(--cv-jak); color: var(--cv-navy); }
+      .proposta-print-page .pv .pv-s { font: 400 7.6pt var(--cv-jak); color: var(--cv-suave); }
+      .proposta-print-page .pv .pv-2col { margin-top: 7mm; display: grid; grid-template-columns: 1fr 1fr; gap: 9mm; }
+      .proposta-print-page .pv .pv-dl { margin: 0; display: grid; grid-template-columns: 25mm 1fr; row-gap: 2mm; column-gap: 3mm; }
+      .proposta-print-page .pv .pv-dl dt { font: 600 6.4pt/1.6 var(--cv-jak); letter-spacing: .1em; text-transform: uppercase; color: var(--cv-suave); }
+      .proposta-print-page .pv .pv-dl dd { margin: 0; font: 500 8.4pt/1.4 var(--cv-jak); color: var(--cv-navy); overflow-wrap: anywhere; }
+      .proposta-print-page .pv .pv-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.8mm; }
+      .proposta-print-page .pv .pv-lista li { display: flex; gap: 2.2mm; align-items: flex-start; font: 400 8.4pt/1.42 var(--cv-jak); color: var(--cv-texto); }
+      .proposta-print-page .pv .pv-lista svg { flex: none; width: 3.2mm; height: 3.2mm; margin-top: .5mm; }
+      .proposta-print-page .pv .pv-lista.ok svg { color: var(--cv-azul); }
+      .proposta-print-page .pv .pv-lista.no svg { color: #94A3B8; }
+      .proposta-print-page .pv .pv-aprovar { margin-top: auto; margin-bottom: 7mm; padding: 5mm 5.5mm; background: var(--cv-fundo); }
+      .proposta-print-page .pv .pv-aprovar ol { list-style: none; margin: 3mm 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 5mm; }
+      .proposta-print-page .pv .pv-aprovar li { display: flex; gap: 2.6mm; align-items: flex-start; font: 400 8pt/1.45 var(--cv-jak); color: var(--cv-texto); }
+      .proposta-print-page .pv .pv-aprovar li b { flex: none; width: 6mm; height: 6mm; border-radius: 50%; background: var(--cv-navy); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font: 700 8pt var(--cv-jak); }
+      .proposta-print-page .pv .pv-aprovar strong { color: var(--cv-navy); font-weight: 700; }
+      .proposta-print-page .pv .pv-fases { list-style: none; margin: 6mm 0 0; padding: 0; }
+      .proposta-print-page .pv .pv-fases > li { display: grid; grid-template-columns: 13mm 1fr; gap: 3mm; padding: 3.6mm 0; border-top: .3mm solid var(--cv-linha); }
+      .proposta-print-page .pv .pv-fases > li:last-child { border-bottom: .3mm solid var(--cv-linha); }
+      .proposta-print-page .pv .pv-fase-n { font: 800 16pt/1 var(--cv-jak); color: var(--cv-azul); letter-spacing: -.02em; }
+      .proposta-print-page .pv .pv-fase-hd { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
+      .proposta-print-page .pv .pv-fase-hd h4 { margin: 0; font: 700 9.4pt/1.3 var(--cv-jak); color: var(--cv-navy); }
+      .proposta-print-page .pv .pv-tag { flex: none; font: 600 6pt var(--cv-jak); letter-spacing: .12em; text-transform: uppercase; color: var(--cv-suave); }
+      .proposta-print-page .pv .pv-fases p { margin: 1.2mm 0 0; font: 400 8.2pt/1.5 var(--serif); color: var(--cv-texto); }
+      .proposta-print-page .pv .pv-fases .pv-entrega { display: flex; gap: 1.8mm; align-items: flex-start; font-family: var(--cv-jak); font-size: 7.8pt; color: var(--cv-suave); }
+      .proposta-print-page .pv .pv-entrega svg { flex: none; width: 3mm; height: 3mm; margin-top: .5mm; color: var(--cv-azul); }
+      .proposta-print-page .pv .pv-entrega b { color: var(--cv-navy); font-weight: 600; }
+      .proposta-print-page .pv .pv-cronograma { margin-top: 7mm; }
+      .proposta-print-page .pv .pv-cronograma ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+      .proposta-print-page .pv .pv-cronograma li { position: relative; padding: 4mm 3mm 0 0; border-top: .9mm solid var(--cv-linha); display: flex; flex-direction: column; gap: .8mm; }
+      .proposta-print-page .pv .pv-cronograma li::before { content: ''; position: absolute; left: 0; top: -1.75mm; width: 2.6mm; height: 2.6mm; border-radius: 50%; background: var(--cv-azul); }
+      .proposta-print-page .pv .pv-cronograma li:first-child { border-top-color: var(--cv-azul); }
+      .proposta-print-page .pv .pv-cronograma li b { font: 700 9pt var(--cv-jak); color: var(--cv-navy); }
+      .proposta-print-page .pv .pv-cronograma li span { font: 400 7.8pt/1.35 var(--cv-jak); color: var(--cv-suave); }
+      .proposta-print-page .pv .pv-acesso { margin-top: 7mm; margin-bottom: 7mm; }
+      .proposta-print-page .pv .pv-tab { width: 100%; margin-top: 5mm; border-collapse: collapse; font-family: var(--cv-jak); }
+      .proposta-print-page .pv .pv-tab th { text-align: left; padding: 0 0 2mm; font: 600 6.4pt var(--cv-jak); letter-spacing: .12em; text-transform: uppercase; color: var(--cv-suave); border-bottom: .5mm solid var(--cv-navy); }
+      .proposta-print-page .pv .pv-tab td { padding: 2.6mm 0; font: 400 8.6pt/1.4 var(--cv-jak); color: var(--cv-texto); border-bottom: .3mm solid var(--cv-linha); vertical-align: top; }
+      .proposta-print-page .pv .pv-tab td b { color: var(--cv-navy); font-weight: 700; }
+      .proposta-print-page .pv .pv-tab .r { text-align: right; white-space: nowrap; padding-left: 4mm; }
+      .proposta-print-page .pv .pv-tab-s { margin-top: 0; }
+      .proposta-print-page .pv .pv-td-s { display: block; margin-top: .6mm; font-size: 7.6pt; color: var(--cv-suave); }
+      .proposta-print-page .pv .pv-opcoes { margin-top: 4mm; display: flex; flex-direction: column; gap: 4mm; }
+      .proposta-print-page .pv .pv-opcao-hd { display: flex; gap: 3mm; align-items: baseline; }
+      .proposta-print-page .pv .pv-opcao-hd b { font: 800 12pt var(--cv-jak); color: var(--cv-azul); }
+      .proposta-print-page .pv .pv-opcao-hd h4 { margin: 0; font: 700 9.4pt var(--cv-jak); color: var(--cv-navy); }
+      .proposta-print-page .pv .pv-opcao-hd p { margin: .6mm 0 0; font: 400 7.8pt var(--cv-jak); color: var(--cv-suave); }
+      .proposta-print-page .pv .pv-opcao .pv-tab { margin-top: 1.6mm; }
+      .proposta-print-page .pv .pv-total { margin-top: 4mm; padding: 5mm 6mm; background: var(--cv-navy); color: #FFFFFF; display: flex; justify-content: space-between; align-items: center; gap: 6mm; }
+      .proposta-print-page .pv .pv-total-s { display: block; margin-top: 1.2mm; max-width: 105mm; font: 400 7.6pt/1.4 var(--cv-jak); color: #CBD5E1; }
+      .proposta-print-page .pv .pv-total-v { font: 800 20pt var(--cv-jak); color: #FFFFFF; white-space: nowrap; }
+      .proposta-print-page .pv .pv-pag { margin-top: 7mm; gap: 8mm; }
+      .proposta-print-page .pv .pv-pix { display: flex; gap: 4mm; align-items: flex-start; }
+      .proposta-print-page .pv .pv-qr { flex: none; width: 30mm; height: 30mm; border: .3mm solid var(--cv-linha); }
+      .proposta-print-page .pv .pv-qr svg { width: 100%; height: 100%; display: block; }
+      .proposta-print-page .pv .pv-pix-d { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+      .proposta-print-page .pv .pv-pix-d .pv-h3 { margin-bottom: 1.6mm; }
+      .proposta-print-page .pv .pv-pix-d .pv-k { margin-top: 1.4mm; }
+      .proposta-print-page .pv .pv-pix-d b { font: 700 8.6pt var(--cv-jak); color: var(--cv-navy); overflow-wrap: anywhere; }
+      .proposta-print-page .pv .pv-copia { margin-top: 4mm; padding: 3mm 3.5mm; background: var(--cv-fundo); display: grid; grid-template-columns: auto 1fr auto; gap: 3mm; align-items: center; }
+      .proposta-print-page .pv .pv-copia code { font: 400 6.6pt/1.35 ui-monospace, monospace; color: var(--cv-texto); overflow-wrap: anywhere; word-break: break-all; }
+      .proposta-print-page .pv .pv-btn { font: 700 7.4pt var(--cv-jak); color: #FFFFFF; background: var(--cv-navy); border: 0; padding: 1.6mm 3mm; cursor: pointer; }
+      .proposta-print-page .pv .pv-aceite { margin-top: auto; margin-bottom: 7mm; padding-top: 6mm; }
+      .proposta-print-page .pv .pv-aceite-t { margin: 0; font: 400 8.2pt/1.5 var(--cv-jak); color: var(--cv-texto); }
+      .proposta-print-page .pv .pv-assin { display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; padding-top: 12mm; }
+      .proposta-print-page .pv .pv-assin > div { display: flex; flex-direction: column; gap: .8mm; }
+      .proposta-print-page .pv .pv-assin i { display: block; height: 0; border-top: .3mm solid var(--cv-navy); margin-bottom: 1.6mm; }
+      .proposta-print-page .pv .pv-assin b { font: 700 8.6pt var(--cv-jak); color: var(--cv-navy); }
+      .proposta-print-page .pv .pv-assin span { font: 400 7.6pt var(--cv-jak); color: var(--cv-suave); }
+      .proposta-print-page .pv .pv-bio { display: grid; grid-template-columns: 40mm 1fr; gap: 7mm; align-items: end; }
+      .proposta-print-page .pv .pv-bio img { width: 40mm; height: 50mm; object-fit: cover; object-position: top; background: var(--cv-fundo); display: block; }
+      .proposta-print-page .pv .pv-bio-r { margin: 1.4mm 0 0; font: 600 8.4pt var(--cv-jak); color: var(--cv-azul); }
+      .proposta-print-page .pv .pv-citacao { margin: 8mm 0 0; padding: 0 0 0 9mm; position: relative; }
+      .proposta-print-page .pv .pv-citacao span { position: absolute; left: -1mm; top: -4mm; font: 800 32pt/1 var(--cv-jak); color: var(--cv-azul); }
+      .proposta-print-page .pv .pv-citacao p { margin: 0; font: italic 400 11pt/1.5 var(--serif); color: var(--cv-texto); }
+      .proposta-print-page .pv .pv-corpo > .pv-h3 { margin-top: 8mm; }
+      .proposta-print-page .pv .pv-principios { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; }
+      .proposta-print-page .pv .pv-principios b { font: 800 12pt var(--cv-jak); color: var(--cv-azul); }
+      .proposta-print-page .pv .pv-principios h4, .proposta-print-page .pv .pv-servicos h4 { margin: 1.4mm 0 0; font: 700 9pt var(--cv-jak); color: var(--cv-navy); }
+      .proposta-print-page .pv .pv-principios p, .proposta-print-page .pv .pv-servicos p { margin: 1mm 0 0; font: 400 7.8pt/1.45 var(--cv-jak); color: var(--cv-suave); }
+      .proposta-print-page .pv .pv-servicos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm 6mm; }
+      .proposta-print-page .pv .pv-servicos > div { padding-left: 3mm; border-left: .8mm solid var(--cv-azul); }
+      .proposta-print-page .pv .pv-servicos h4 { margin-top: 0; }
+      .proposta-print-page .pv .pv-contatos { margin-top: auto; margin-bottom: 7mm; padding: 5mm 6mm; background: var(--cv-navy); display: grid; grid-template-columns: .9fr 2.1fr 1.9fr 1fr; gap: 4mm; }
+      .proposta-print-page .pv .pv-contatos .pv-k { color: var(--cv-ceu); }
+      .proposta-print-page .pv .pv-contatos b { display: block; margin-top: 1.2mm; font: 600 7.3pt var(--cv-jak); color: #FFFFFF; white-space: nowrap; }
+      .proposta-print-page .pv .pv-ft { flex: none; margin: 0 14mm; padding: 3.5mm 0 6mm; border-top: .3mm solid var(--cv-linha); display: flex; justify-content: space-between; gap: 6mm; font: 500 6.8pt var(--cv-jak); color: var(--cv-suave); }
+      .proposta-print-page .pv .pv-ft i { font-style: normal; color: var(--cv-azul); padding: 0 .6mm; }
+      .proposta-print-page .pv .pv-ft b { margin-left: 3mm; color: var(--cv-navy); font-weight: 700; }
     `}</style>
   );
 
   // Seleção de páginas a renderizar
   const todasFolhas = [
     ...(comCapa ? [{ num: 1, element: renderCapa }] : []),
-    { num: 1 + off, element: renderFolha1 },
-    { num: 2 + off, element: renderFolha2 },
-    { num: 3 + off, element: renderFolha3 },
-    { num: 4 + off, element: renderFolha4 },
-    ...(modo === 'completa' ? [
-      { num: 5 + off, element: renderFolha5 },
-      { num: 6 + off, element: renderFolha6 }
-    ] : [])
+    { num: 1 + off, element: renderFolhaProposta },
+    { num: 2 + off, element: renderFolhaExecucao },
+    { num: 3 + off, element: renderFolhaInvestimento },
+    ...(modo === 'completa' ? [{ num: 4 + off, element: renderFolhaSobre }] : []),
   ];
 
   if (folhaEspecifica && folhaEspecifica >= 1) {
