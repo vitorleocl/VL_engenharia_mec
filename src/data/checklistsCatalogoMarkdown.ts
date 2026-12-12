@@ -965,33 +965,18 @@ export const CHECKLISTS_CATALOGO_MARKDOWN: Record<string, ChecklistCatalogoSecao
       },
       {
         "number": "7.3.19",
-        "item": "Método de análise de causa raiz",
-        "criterion": "Ishikawa (6M), 5 Porquês ou árvore de falhas aplicado, sem lacunas entre o evento e a causa"
-      },
-      {
-        "number": "7.3.20",
         "item": "Causa raiz e fatores contribuintes",
         "criterion": "Causa física, humana e de gestão distinguidas e concausas hierarquizadas"
       },
       {
-        "number": "7.3.21",
+        "number": "7.3.20",
         "item": "Nexo causal e responsabilidade técnica",
         "criterion": "Relação entre evento e danos demonstrada e origem técnica apontada (manutenção, operação, fabricante ou terceiro), sem juízo jurídico"
       },
       {
-        "number": "7.3.22",
+        "number": "7.3.21",
         "item": "Recomendações à frota",
         "criterion": "Ações corretivas e preventivas para evitar recorrência, com prioridade"
-      },
-      {
-        "number": "7.3.23",
-        "item": "Respostas aos quesitos",
-        "criterion": "Cada quesito respondido de forma objetiva e fundamentada"
-      },
-      {
-        "number": "7.3.24",
-        "item": "Conclusão, limitações e anexos",
-        "criterion": "Parecer claro, o que não foi possível apurar, relatório fotográfico, documentos e ART anexados"
       }
     ]
   },

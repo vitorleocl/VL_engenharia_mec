@@ -3790,8 +3790,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  // Converte checklists de sinistro veicular/frota preenchidos na versão de 37 itens
-  // para o roteiro atual de 24 itens (uma vez por checklist, depois de carregar a nuvem).
+  // Converte checklists de sinistro veicular/frota preenchidos numa versão anterior (37 ou 24 itens)
+  // para o roteiro atual de 21 itens (uma vez por checklist, depois de carregar a nuvem).
   const checklistsSinistroMigradosRef = useRef<Set<string>>(new Set());
   useEffect(() => {
     if (!isHydratedRef.current) return;

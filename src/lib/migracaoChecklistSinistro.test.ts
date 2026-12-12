@@ -23,11 +23,11 @@ function checklistAntigo(): ChecklistCampo {
   };
 }
 
-test('converte checklist de 37 itens para o roteiro de 24 itens', () => {
+test('converte checklist de 37 itens para o roteiro atual', () => {
   const antigo = checklistAntigo();
   assert.equal(precisaMigrarChecklistSinistro(antigo), true);
   const novo = migrarChecklistSinistro(antigo);
-  assert.equal(novo.itens.length, 24);
+  assert.equal(novo.itens.length, 21);
   assert.equal(precisaMigrarChecklistSinistro(novo), false);
 
   const docs = novo.itens[1];
@@ -44,6 +44,19 @@ test('converte checklist de 37 itens para o roteiro de 24 itens', () => {
   assert.equal(frota.status, 'nao_conforme');
   assert.equal(frota.criticidade, 'alta');
   assert.equal(novo.itens.some((i) => (i.observacao || '').includes('viabilidade')), false);
+});
+
+test('converte checklist de 24 itens tirando método, quesitos e conclusão', () => {
+  const nomes24 = ['a','b','c','d','e','f','g','h','i','j','k','l','m','n','o','p','q','r','Método de análise de causa raiz','Causa raiz e fatores contribuintes','Nexo causal e responsabilidade técnica','Recomendações à frota','Respostas aos quesitos','Conclusão, limitações e anexos'];
+  const base = checklistAntigo();
+  const v24 = { ...base, itens: nomes24.map((d, i) => ({ ...item(i + 1, 'conforme', `obs ${i + 1}`), descricao: d })) };
+  assert.equal(precisaMigrarChecklistSinistro(v24), true);
+  const novo = migrarChecklistSinistro(v24);
+  assert.equal(novo.itens.length, 21);
+  assert.equal(novo.itens[18].descricao, 'Causa raiz e fatores contribuintes');
+  assert.equal(novo.itens[18].observacao, 'obs 20');
+  assert.equal(novo.itens[20].observacao, 'obs 22');
+  assert.equal(precisaMigrarChecklistSinistro(novo), false);
 });
 
 test('não altera checklists de outros tipos', () => {
