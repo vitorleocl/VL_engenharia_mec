@@ -193,55 +193,161 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
     return new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(d);
   })();
 
+  // Engrenagem em traço técnico para a arte da capa (sem foto).
+  const engrenagemPath = (cx: number, cy: number, rExt: number, rInt: number, dentes: number) => {
+    const pts: string[] = [];
+    const passo = (Math.PI * 2) / dentes;
+    for (let i = 0; i < dentes; i++) {
+      const a0 = i * passo;
+      const seq: [number, number][] = [
+        [a0, rInt], [a0 + passo * 0.12, rExt], [a0 + passo * 0.42, rExt], [a0 + passo * 0.54, rInt],
+      ];
+      seq.forEach(([ang, r]) => pts.push(`${(cx + r * Math.cos(ang)).toFixed(1)} ${(cy + r * Math.sin(ang)).toFixed(1)}`));
+    }
+    return `M${pts.join('L')}Z`;
+  };
+
+  const pilaresCapa = [
+    { t: 'Inspeções', d: 'NR-12, NR-13, içamento e frota', icone: (
+      <g><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6Z" /><path d="m8.6 12 2.4 2.4 4.6-4.8" /></g>
+    ) },
+    { t: 'Laudos com ART', d: 'Assinados e verificáveis por QR code', icone: (
+      <g><path d="M6 2.8h8.5L19 7.3v13.9H6Z" /><path d="M14.5 2.8v4.5H19" /><path d="M9 11.5h7M9 14.5h7M9 17.5h4" /></g>
+    ) },
+    { t: 'Projetos mecânicos', d: 'Dimensionamento, adequações e memoriais', icone: (
+      <g><circle cx="12" cy="12" r="3.2" /><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1" /></g>
+    ) },
+    { t: 'Perícias', d: 'Análise de falha, causa raiz e sinistros', icone: (
+      <g><circle cx="10.5" cy="10.5" r="6.2" /><path d="m15 15 5.6 5.6" /><path d="M8 10.5h5M10.5 8v5" /></g>
+    ) },
+  ];
+
   const renderCapa = (
     <section className="sheet capa-vl" id="p0" key="folha-capa">
+      <svg className="cv-grade" viewBox="0 0 210 297" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <pattern id="cvGradeFina" width="6" height="6" patternUnits="userSpaceOnUse">
+            <path d="M6 0H0V6" fill="none" stroke="#FFFFFF" strokeOpacity=".035" strokeWidth=".2" />
+          </pattern>
+          <pattern id="cvGrade" width="30" height="30" patternUnits="userSpaceOnUse">
+            <rect width="30" height="30" fill="url(#cvGradeFina)" />
+            <path d="M30 0H0V30" fill="none" stroke="#FFFFFF" strokeOpacity=".07" strokeWidth=".25" />
+          </pattern>
+        </defs>
+        <rect width="210" height="297" fill="url(#cvGrade)" />
+      </svg>
+
       <div className="cv-head">
-        <VlLogoVector className="h-9 w-auto" style={{ width: '168px', height: '33px' }} />
-        <span className="cv-tag">Proposta técnica e comercial</span>
+        <VlLogoVector className="h-9 w-auto" style={{ width: '170px', height: '34px' }} />
+        <div className="cv-head-r">
+          <span className="cv-tag">Proposta técnica e comercial</span>
+          <span className="cv-num">Nº {codigo} · Rev. {revisao}</span>
+        </div>
       </div>
 
       <div className={`cv-hero ${orcamento.imagemCapaUrl ? 'com-foto' : ''}`}>
         {orcamento.imagemCapaUrl ? (
-          <img src={orcamento.imagemCapaUrl} alt={orcamento.imagemCapaLegenda || 'Equipamento objeto da proposta'} width={794} height={520} />
+          <img src={orcamento.imagemCapaUrl} alt={orcamento.imagemCapaLegenda || 'Equipamento objeto da proposta'} width={794} height={420} />
         ) : (
-          <svg className="cv-arte" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            <g fill="none" stroke="#FFFFFF" strokeLinecap="round">
-              <circle cx="470" cy="210" r="250" strokeOpacity=".06" strokeWidth="1" />
-              <circle cx="470" cy="210" r="190" strokeOpacity=".09" strokeWidth="1" />
-              <circle cx="470" cy="210" r="132" strokeOpacity=".08" strokeWidth="18" strokeDasharray="10 12" />
-              <circle cx="470" cy="210" r="92" strokeOpacity=".22" strokeWidth="2" />
-              <path d="M470 118 A92 92 0 0 1 562 210" stroke="#4C8DFF" strokeOpacity=".9" strokeWidth="3" />
-              <line x1="0" y1="330" x2="600" y2="330" strokeOpacity=".08" />
-              <line x1="0" y1="350" x2="600" y2="350" strokeOpacity=".05" />
+          <svg className="cv-arte" viewBox="0 0 600 310" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <g fill="none" stroke="#CFE0FF" strokeLinecap="round" strokeLinejoin="round" transform="translate(0 -22)">
+              {/* vaso de pressão em elevação */}
+              <g strokeOpacity=".55" strokeWidth="1.3">
+                <path d="M92 118H318A46 46 0 0 1 318 210H92A46 46 0 0 1 92 118Z" />
+                <path d="M92 118V210M318 118V210" strokeOpacity=".35" strokeDasharray="4 4" />
+                <path d="M150 118V96H170V118M240 118V102H254V118" />
+                <path d="M144 96H176M236 102H258" />
+                <path d="M120 210L108 236H168L156 210M256 210L244 236H304L292 210" />
+                <path d="M92 236H330" strokeOpacity=".4" />
+              </g>
+              <path d="M30 164H360" stroke="#4C8DFF" strokeOpacity=".7" strokeDasharray="14 4 2 4" strokeWidth=".9" />
+              {/* cotas */}
+              <g strokeOpacity=".45" strokeWidth=".8">
+                <path d="M46 118V74M364 118V74M46 82H364" />
+                <path d="M46 82l8-3v6zM364 82l-8-3v6z" fill="#CFE0FF" fillOpacity=".45" />
+                <path d="M368 118H392M368 210H392M384 118V210" />
+                <path d="M384 118l-3 8h6zM384 210l-3-8h6z" fill="#CFE0FF" fillOpacity=".45" />
+              </g>
+              <g fill="#CFE0FF" fillOpacity=".6" stroke="none" fontFamily="IBM Plex Mono, monospace" fontSize="9">
+                <text x="190" y="76">L = 4.200</text>
+                <text x="398" y="164" transform="rotate(-90 398 164)" textAnchor="middle">Ø 1.800</text>
+              </g>
+              {/* engrenagens */}
+              <g transform="translate(0 0)">
+                <path d={engrenagemPath(500, 128, 74, 62, 18)} strokeOpacity=".7" strokeWidth="1.4" />
+                <circle cx="500" cy="128" r="40" strokeOpacity=".35" />
+                <circle cx="500" cy="128" r="14" stroke="#4C8DFF" strokeWidth="2" />
+                <path d="M500 128m-74 0a74 74 0 0 1 74-74" stroke="#4C8DFF" strokeWidth="2.6" strokeOpacity=".9" />
+                <path d={engrenagemPath(448, 236, 44, 36, 12)} strokeOpacity=".45" strokeWidth="1.2" />
+                <circle cx="448" cy="236" r="10" strokeOpacity=".5" />
+              </g>
+              <circle cx="500" cy="128" r="120" strokeOpacity=".08" />
+              <circle cx="500" cy="128" r="160" strokeOpacity=".05" />
             </g>
           </svg>
         )}
+        <div className="cv-hero-sombra" aria-hidden="true"></div>
         <div className="cv-hero-txt">
-          <span className="cv-kicker">Proposta {codigo} · Rev. {revisao}</span>
+          <span className="cv-kicker"><i aria-hidden="true"></i>Objeto da proposta</span>
           <span className="cv-hero-t">{servicoTitulo}</span>
         </div>
       </div>
 
-      <div className="cv-body">
-        <span className="cv-k">Preparada para</span>
-        <h1 className="cv-cliente">{clienteNome}</h1>
-        {ativosDescricao && <p className="cv-ativo">{ativosDescricao}</p>}
-        <i className="cv-rule" aria-hidden="true"></i>
-        <p className="cv-apres">
-          A VL Engenharia Mecânica realiza inspeções, laudos técnicos com ART e projetos de engenharia mecânica,
-          com foco em segurança, conformidade normativa e agilidade na entrega.
-        </p>
+      <div className="cv-cliente-box">
+        <div className="cv-cliente-col">
+          <span className="cv-k">Preparada para</span>
+          <h1 className="cv-cliente">{clienteNome}</h1>
+          {ativosDescricao && <p className="cv-ativo">{ativosDescricao}</p>}
+        </div>
+        <div className="cv-selo" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <defs><path id="cvSeloArco" d="M50 50m-36 0a36 36 0 1 1 72 0a36 36 0 1 1-72 0" /></defs>
+            <circle cx="50" cy="50" r="47" fill="none" stroke="#4C8DFF" strokeOpacity=".55" strokeWidth="1" />
+            <circle cx="50" cy="50" r="28" fill="none" stroke="#FFFFFF" strokeOpacity=".2" strokeWidth="1" />
+            <text fill="#9DBBEB" fontSize="7" fontFamily="IBM Plex Sans, sans-serif" fontWeight="600" letterSpacing="1.6">
+              <textPath href="#cvSeloArco">ENGENHARIA MECÂNICA · LAUDOS COM ART ·</textPath>
+            </text>
+            <path d="M38 41h6.5l4.3 11 4.9-11H60l-8.6 19H45Z" fill="#FFFFFF" />
+          </svg>
+        </div>
+      </div>
+
+      <p className="cv-apres">
+        A <b>VL Engenharia Mecânica</b> realiza inspeções, laudos técnicos com ART, projetos e perícias em equipamentos
+        industriais, veículos e sistemas mecânicos, com foco em segurança, conformidade normativa e agilidade na entrega.
+      </p>
+
+      <div className="cv-pilares">
+        {pilaresCapa.map(p => (
+          <div className="cv-pilar" key={p.t}>
+            <span className="cv-ico">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{p.icone}</svg>
+            </span>
+            <span className="cv-pt">{p.t}</span>
+            <span className="cv-pd">{p.d}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="cv-etapas">
+        <span className="cv-k">Como funciona</span>
+        <ol>
+          <li><b>01</b><span>Aprovação da proposta e agendamento</span></li>
+          <li><b>02</b><span>Vistoria técnica em campo, com registro fotográfico</span></li>
+          <li><b>03</b><span>Laudo com ART, assinado e verificável por QR code</span></li>
+        </ol>
       </div>
 
       <div className="cv-meta">
-        <div><span className="cv-k">Responsável técnico</span><span className="cv-v">{DADOS_VL_PADRAO.responsavelTecnico}</span><span className="cv-s">CREA-PE {DADOS_VL_PADRAO.crea}</span></div>
-        <div><span className="cv-k">Emissão</span><span className="cv-v">{emitidaEm}</span><span className="cv-s">{mesAnoCapa}</span></div>
-        <div><span className="cv-k">Validade</span><span className="cv-v">{validaAte}</span><span className="cv-s">{validadeDias} dias</span></div>
+        <div><span className="cv-mk">Responsável técnico</span><span className="cv-v">{DADOS_VL_PADRAO.responsavelTecnico}</span><span className="cv-s">CREA-PE {DADOS_VL_PADRAO.crea}</span></div>
+        <div><span className="cv-mk">Emissão</span><span className="cv-v">{emitidaEm}</span><span className="cv-s">{mesAnoCapa}</span></div>
+        <div><span className="cv-mk">Validade</span><span className="cv-v">{validaAte}</span><span className="cv-s">{validadeDias} dias</span></div>
+        <div><span className="cv-mk">Entrega do laudo</span><span className="cv-v">{prazoEntrega}</span><span className="cv-s">após a vistoria</span></div>
       </div>
 
       <div className="cv-foot">
-        <span>Inspeções <b>·</b> Laudos técnicos <b>·</b> Engenharia mecânica</span>
-        <span>www.vlengenhariamecanica.com.br <b>·</b> {DADOS_VL_PADRAO.telefone} <b>·</b> {DADOS_VL_PADRAO.sede}</span>
+        <span className="cv-site">www.vlengenhariamecanica.com.br</span>
+        <span>{DADOS_VL_PADRAO.telefone} <b>·</b> {DADOS_VL_PADRAO.sede}</span>
       </div>
     </section>
   );
@@ -1642,27 +1748,49 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
       }
 
       /* ---------- capa de apresentação (folha 1) ---------- */
-      .proposta-print-page .sheet.capa-vl { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
-      .proposta-print-page .capa-vl .cv-head { height: 26mm; padding: 0 16mm; display: flex; align-items: center; justify-content: space-between; }
-      .proposta-print-page .capa-vl .cv-tag { font: 600 7.6pt var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-      .proposta-print-page .capa-vl .cv-hero { position: relative; height: 128mm; background: #0B1E3D; overflow: hidden; }
+      .proposta-print-page .sheet.capa-vl { padding: 0; display: flex; flex-direction: column; overflow: hidden; position: relative; background: #0B1E3D; color: #FFFFFF; }
+      .proposta-print-page .capa-vl > * { position: relative; z-index: 1; }
+      .proposta-print-page .capa-vl .cv-grade { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+      .proposta-print-page .capa-vl .cv-head { flex: none; height: 24mm; padding: 0 14mm; display: flex; align-items: center; justify-content: space-between; background: #FFFFFF; border-bottom: 1.4mm solid #1E5BD8; }
+      .proposta-print-page .capa-vl .cv-head-r { display: flex; flex-direction: column; align-items: flex-end; gap: 1mm; }
+      .proposta-print-page .capa-vl .cv-tag { font: 600 7.4pt var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+      .proposta-print-page .capa-vl .cv-num { font: 700 9pt var(--sans); color: #0B2447; font-variant-numeric: tabular-nums; }
+      .proposta-print-page .capa-vl .cv-hero { flex: none; height: 98mm; overflow: hidden; background: linear-gradient(135deg, #12305E 0%, #0B1E3D 70%); }
       .proposta-print-page .capa-vl .cv-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-      .proposta-print-page .capa-vl .cv-hero.com-foto::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,30,61,0) 45%, rgba(11,30,61,.82) 100%); }
       .proposta-print-page .capa-vl .cv-arte { position: absolute; inset: 0; width: 100%; height: 100%; }
-      .proposta-print-page .capa-vl .cv-hero-txt { position: absolute; left: 16mm; right: 16mm; bottom: 11mm; z-index: 1; display: flex; flex-direction: column; gap: 2.5mm; }
-      .proposta-print-page .capa-vl .cv-kicker { font: 600 7.8pt var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #9DBBEB; }
-      .proposta-print-page .capa-vl .cv-hero-t { font: 700 21pt/1.12 var(--sans); color: #FFFFFF; max-width: 150mm; text-wrap: balance; }
-      .proposta-print-page .capa-vl .cv-body { padding: 14mm 16mm 0; flex: 1; }
-      .proposta-print-page .capa-vl .cv-k { display: block; font: 600 7.2pt var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-      .proposta-print-page .capa-vl .cv-cliente { margin: 2.2mm 0 0; font: 700 27pt/1.08 var(--sans); color: var(--ink); text-wrap: balance; overflow-wrap: anywhere; }
-      .proposta-print-page .capa-vl .cv-ativo { margin: 2mm 0 0; font: 400 10.5pt/1.4 var(--serif); color: var(--muted); }
-      .proposta-print-page .capa-vl .cv-rule { display: block; width: 22mm; height: 1.2mm; background: var(--blue); margin: 7mm 0 6mm; }
-      .proposta-print-page .capa-vl .cv-apres { margin: 0; max-width: 140mm; font: 400 10.5pt/1.55 var(--serif); color: var(--text); }
-      .proposta-print-page .capa-vl .cv-meta { margin: 0 16mm; padding: 5mm 0; border-top: var(--w2) solid var(--ink); display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 6mm; }
-      .proposta-print-page .capa-vl .cv-v { display: block; margin-top: 1.2mm; font: 700 10pt var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
-      .proposta-print-page .capa-vl .cv-s { display: block; font: 400 8pt var(--serif); color: var(--muted); }
-      .proposta-print-page .capa-vl .cv-foot { margin: 0 16mm; padding: 3.5mm 0 8mm; border-top: var(--w1) solid var(--rule); display: flex; justify-content: space-between; gap: 6mm; font: 500 7.4pt var(--sans); color: var(--muted); }
-      .proposta-print-page .capa-vl .cv-foot b { color: var(--blue); font-weight: 700; }
+      .proposta-print-page .capa-vl .cv-hero-sombra { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(11,30,61,0) 38%, rgba(11,30,61,.92) 100%); }
+      .proposta-print-page .capa-vl .cv-hero:not(.com-foto) .cv-hero-sombra { background: linear-gradient(180deg, rgba(11,30,61,0) 55%, rgba(11,30,61,.85) 100%); }
+      .proposta-print-page .capa-vl .cv-hero-txt { position: absolute; left: 14mm; right: 14mm; bottom: 8mm; z-index: 1; display: flex; flex-direction: column; gap: 2.4mm; }
+      .proposta-print-page .capa-vl .cv-kicker { display: inline-flex; align-items: center; gap: 2.5mm; font: 600 7.6pt var(--sans); letter-spacing: .18em; text-transform: uppercase; color: #9DBBEB; }
+      .proposta-print-page .capa-vl .cv-kicker i { display: inline-block; width: 9mm; height: .7mm; background: #4C8DFF; }
+      .proposta-print-page .capa-vl .cv-hero-t { font: 700 24pt/1.1 var(--sans); color: #FFFFFF; max-width: 165mm; text-wrap: balance; }
+      .proposta-print-page .capa-vl .cv-cliente-box { flex: none; margin: 0 14mm; padding: 7mm 0 5mm; display: flex; align-items: center; justify-content: space-between; gap: 8mm; border-bottom: .3mm solid rgba(255,255,255,.16); }
+      .proposta-print-page .capa-vl .cv-cliente-col { min-width: 0; }
+      .proposta-print-page .capa-vl .cv-k { display: block; font: 600 7.2pt var(--sans); letter-spacing: .16em; text-transform: uppercase; color: #9DBBEB; }
+      .proposta-print-page .capa-vl .cv-cliente { margin: 2mm 0 0; font: 700 25pt/1.08 var(--sans); color: #FFFFFF; text-wrap: balance; overflow-wrap: anywhere; }
+      .proposta-print-page .capa-vl .cv-ativo { margin: 2mm 0 0; font: 400 10.5pt/1.4 var(--serif); color: #C8D6EE; }
+      .proposta-print-page .capa-vl .cv-selo { flex: none; width: 30mm; height: 30mm; }
+      .proposta-print-page .capa-vl .cv-selo svg { width: 100%; height: 100%; display: block; }
+      .proposta-print-page .capa-vl .cv-apres { flex: none; margin: 6mm 14mm 0; max-width: 168mm; font: 400 10.2pt/1.55 var(--serif); color: #D5E0F2; }
+      .proposta-print-page .capa-vl .cv-apres b { color: #FFFFFF; font-weight: 600; }
+      .proposta-print-page .capa-vl .cv-pilares { flex: none; margin: 7mm 14mm 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; align-content: start; }
+      .proposta-print-page .capa-vl .cv-pilar { padding: 4.5mm 4mm 4mm; border: .3mm solid rgba(157,187,235,.28); border-top: .9mm solid #4C8DFF; background: rgba(255,255,255,.04); display: flex; flex-direction: column; gap: 1.4mm; }
+      .proposta-print-page .capa-vl .cv-ico { width: 9mm; height: 9mm; color: #4C8DFF; margin-bottom: 1mm; }
+      .proposta-print-page .capa-vl .cv-ico svg { width: 100%; height: 100%; display: block; }
+      .proposta-print-page .capa-vl .cv-pt { font: 700 9pt/1.2 var(--sans); color: #FFFFFF; }
+      .proposta-print-page .capa-vl .cv-pd { font: 400 7.8pt/1.38 var(--serif); color: #B7C7E2; }
+      .proposta-print-page .capa-vl .cv-etapas { flex: none; margin: auto 14mm 6mm; padding-top: 5mm; }
+      .proposta-print-page .capa-vl .cv-etapas ol { list-style: none; margin: 3mm 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; counter-reset: none; }
+      .proposta-print-page .capa-vl .cv-etapas li { display: flex; align-items: flex-start; gap: 3mm; padding-top: 3mm; border-top: .3mm solid rgba(157,187,235,.35); }
+      .proposta-print-page .capa-vl .cv-etapas li b { font: 700 15pt/1 var(--sans); color: #4C8DFF; font-variant-numeric: tabular-nums; }
+      .proposta-print-page .capa-vl .cv-etapas li span { font: 400 8.2pt/1.38 var(--serif); color: #D5E0F2; }
+      .proposta-print-page .capa-vl .cv-meta { flex: none; margin: 0 14mm; padding: 5mm 6mm; background: #FFFFFF; color: var(--ink); display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 5mm; border-left: 1.4mm solid #1E5BD8; }
+      .proposta-print-page .capa-vl .cv-mk { display: block; font: 600 6.8pt var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+      .proposta-print-page .capa-vl .cv-v { display: block; margin-top: 1.2mm; font: 700 9.6pt var(--sans); color: #0B2447; }
+      .proposta-print-page .capa-vl .cv-s { display: block; font: 400 7.8pt var(--serif); color: var(--muted); }
+      .proposta-print-page .capa-vl .cv-foot { flex: none; margin: 0 14mm; padding: 4.5mm 0 6mm; display: flex; justify-content: space-between; gap: 6mm; font: 500 7.6pt var(--sans); color: #B7C7E2; }
+      .proposta-print-page .capa-vl .cv-site { color: #FFFFFF; font-weight: 700; letter-spacing: .02em; }
+      .proposta-print-page .capa-vl .cv-foot b { color: #4C8DFF; font-weight: 700; }
     `}</style>
   );
 
