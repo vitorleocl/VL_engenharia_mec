@@ -14,7 +14,8 @@ import {
   Trash2,
   FileUp,
   Globe,
-  Send
+  Send,
+  Film
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
@@ -23,6 +24,7 @@ import { AnexarLaudoAssinadoModal } from './AnexarLaudoAssinadoModal';
 import { PublicarNoSiteModal } from './PublicarNoSiteModal';
 import { RenomearLaudoModal } from './RenomearLaudoModal';
 import { EnviarLaudoClienteModal } from './EnviarLaudoClienteModal';
+import { VideosVerificacaoModal } from './VideosVerificacaoModal';
 import { Laudo, TrabalhoPublicadoSite } from '../../types';
 import { resolverUrlPdfVisualizacao } from '../../lib/pdfStorage';
 import { ref as storageRef, uploadString, getDownloadURL } from 'firebase/storage';
@@ -56,6 +58,7 @@ export const LaudosCentralView: React.FC = () => {
   const [laudoParaAnexarPdf, setLaudoParaAnexarPdf] = useState<Laudo | null>(null);
   const [laudoVisualizandoPdfAssinado, setLaudoVisualizandoPdfAssinado] = useState<Laudo | null>(null);
   const [laudoParaEnviar, setLaudoParaEnviar] = useState<Laudo | null>(null);
+  const [laudoVideosId, setLaudoVideosId] = useState<string | null>(null);
   const [pdfPreviewSrc, setPdfPreviewSrc] = useState<string | null>(null);
   const [pdfPreviewErro, setPdfPreviewErro] = useState<string | null>(null);
   const [laudoParaPublicar, setLaudoParaPublicar] = useState<Laudo | null>(null);
@@ -563,6 +566,17 @@ export const LaudosCentralView: React.FC = () => {
                         >
                           <Send className="w-3 h-3" />
                           <span>Enviar</span>
+                        </button>
+                      )}
+                      {!isCliente && (
+                        <button
+                          type="button"
+                          onClick={() => setLaudoVideosId(laudo.id)}
+                          className="mt-1.5 ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[var(--blue)]/10 text-[var(--blue)] border border-[var(--blue)]/30 hover:bg-[var(--blue)]/20 transition-colors cursor-pointer"
+                          title="Vídeos que aparecem na página de verificação (QR code)"
+                        >
+                          <Film className="w-3 h-3" />
+                          <span>Vídeos{laudo.videosVerificacao?.length ? ` (${laudo.videosVerificacao.length})` : ''}</span>
                         </button>
                       )}
                     </td>
@@ -1079,6 +1093,9 @@ export const LaudosCentralView: React.FC = () => {
       {/* Modal: Visualizador In-App do PDF Assinado */}
       {laudoParaEnviar && (
         <EnviarLaudoClienteModal laudo={laudoParaEnviar} onClose={() => setLaudoParaEnviar(null)} />
+      )}
+      {laudoVideosId && !isCliente && (
+        <VideosVerificacaoModal laudo={laudos.find((l) => l.id === laudoVideosId) || null} onClose={() => setLaudoVideosId(null)} />
       )}
 
       {laudoVisualizandoPdfAssinado && laudoVisualizandoPdfAssinado.laudoAssinadoPdfUrl && (

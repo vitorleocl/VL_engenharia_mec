@@ -659,12 +659,26 @@ export interface Laudo {
   publicadoNoSiteEm?: string;
   /** Card público do site (sem empresa, placa ou ativo), lido por /api/trabalhos-publicados. */
   publicacaoSite?: TrabalhoPublicadoSite;
+  /** Vídeos mostrados na página pública de verificação (QR code do laudo). */
+  videosVerificacao?: VideoVerificacao[];
   laudoAssinadoPdfUrl?: string;
   laudoAssinadoPdfNome?: string;
   laudoAssinadoEm?: string;
   laudoAssinadoTamanho?: number;
   criadoEm: string;
   atualizadoEm: string;
+}
+
+/** Vídeo anexado ao laudo para a página /verificar (Firebase Storage em laudos/{id}/videos). */
+export interface VideoVerificacao {
+  id: string;
+  url: string;
+  caminho: string;
+  nome: string;
+  legenda: string;
+  tamanho: number;
+  tipo: string;
+  enviadoEm: string;
 }
 
 export interface TrabalhoPublicadoSite {

@@ -650,6 +650,14 @@ async function verificarLaudoPublico(res: ServerResponse, url: URL): Promise<voi
   const laudo: Record<string, unknown> = {};
   for (const c of campos) if (l[c] != null && l[c] !== '') laudo[c] = l[c];
   if (l.artArquivoUrl) laudo.artArquivoUrl = 'anexada';
+  // Vídeos que a equipe escolheu mostrar na verificação: só o link do Storage e a legenda.
+  if (Array.isArray(l.videosVerificacao)) {
+    const videos = l.videosVerificacao
+      .filter((v: any) => v && typeof v.url === 'string' && /^https:\/\/firebasestorage\.googleapis\.com\//.test(v.url))
+      .slice(0, 10)
+      .map((v: any) => ({ url: v.url, legenda: String(v.legenda || '').slice(0, 140), tipo: String(v.tipo || 'video/mp4') }));
+    if (videos.length) laudo.videos = videos;
+  }
   responder(res, 200, { encontrado: true, laudo });
 }
 
