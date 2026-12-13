@@ -208,20 +208,6 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
     return new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(d);
   })();
 
-  // Engrenagem em traço técnico para a arte da capa (sem foto).
-  const engrenagemPath = (cx: number, cy: number, rExt: number, rInt: number, dentes: number) => {
-    const pts: string[] = [];
-    const passo = (Math.PI * 2) / dentes;
-    for (let i = 0; i < dentes; i++) {
-      const a0 = i * passo;
-      const seq: [number, number][] = [
-        [a0, rInt], [a0 + passo * 0.12, rExt], [a0 + passo * 0.42, rExt], [a0 + passo * 0.54, rInt],
-      ];
-      seq.forEach(([ang, r]) => pts.push(`${(cx + r * Math.cos(ang)).toFixed(1)} ${(cy + r * Math.sin(ang)).toFixed(1)}`));
-    }
-    return `M${pts.join('L')}Z`;
-  };
-
   const pilaresCapa = [
     { t: 'Inspeções', d: 'NR-12, NR-13, içamento e frota', icone: (
       <g><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6Z" /><path d="m8.6 12 2.4 2.4 4.6-4.8" /></g>
@@ -237,105 +223,9 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
     ) },
   ];
 
-  // Arte da capa sem foto: desenho técnico conforme o tipo de serviço/ativo.
-  const tipoArte = (() => {
-    const t = `${servicoTitulo} ${ativo?.tipo || ''} ${ativo?.subcategoria || ''}`.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-    if (/munck|guindaste|guindauto|ponte rolante|icamento|portico|nr-?11/.test(t)) return 'icamento';
-    if (/vaso|caldeira|pressao|nr-?13|compressor/.test(t)) return 'pressao';
-    if (/caminhao|pipa|carreta|implemento|tanque/.test(t)) return 'caminhao';
-    if (/veicul|sinistro|frota|carro|automovel|monta|colisao/.test(t)) return 'veiculo';
-    return 'maquina';
-  })();
-
-  const rodaArte = (cx: number, cy: number, r: number) => (
-    <g key={`r${cx}`}><circle cx={cx} cy={cy} r={r} /><circle cx={cx} cy={cy} r={r * 0.46} stroke="#38BDF8" /><circle cx={cx} cy={cy} r={2.2} fill="#38BDF8" stroke="none" /></g>
-  );
-
-  const caminhaoBase = (
-    <g>
-      <path d="M34 262V204L52 170H114V262Z" />
-      <path d="M58 178L44 204H104V178Z" strokeOpacity=".7" />
-      <path d="M114 238H376V252H114M34 252H114" />
-      {rodaArte(80, 268, 26)}{rodaArte(262, 268, 26)}{rodaArte(320, 268, 26)}
-    </g>
-  );
-
-  const desenhoArte = {
-    veiculo: (
-      <g>
-        <path d="M40 262V236Q42 222 60 218L140 208L178 168Q186 162 200 162H282Q296 162 304 172L330 206L352 212Q362 216 362 232V262H334A34 34 0 0 0 266 262H144A34 34 0 0 0 76 262Z" />
-        <path d="M170 204L190 174Q194 170 200 170H244V204ZM252 170H286Q292 170 296 176L318 204H252Z" strokeOpacity=".7" />
-        <path d="M248 206V256M160 210V256M42 232H58M346 222H360" strokeOpacity=".55" />
-        {rodaArte(110, 262, 28)}{rodaArte(300, 262, 28)}
-        <g stroke="#38BDF8">
-          <circle cx="52" cy="238" r="16" />
-          <circle cx="52" cy="238" r="30" strokeDasharray="3 4" strokeOpacity=".8" />
-          <path d="M52 198V214M52 262V278M12 238H28M76 238H92" />
-        </g>
-        <g strokeOpacity=".45" strokeWidth=".8">
-          <path d="M40 316H362M40 308V324M362 308V324" />
-          <path d="M392 162V290M384 162H400M384 290H400" />
-          <path d="M40 162H372" strokeDasharray="2 5" />
-        </g>
-      </g>
-    ),
-    caminhao: (
-      <g>
-        {caminhaoBase}
-        <path d="M132 238V184Q132 166 150 166H350Q368 166 368 184V238" />
-        <path d="M190 166V238M250 166V238M310 166V238" strokeOpacity=".4" strokeDasharray="4 4" />
-        <path d="M236 166V154H264V166" stroke="#38BDF8" />
-        <g strokeOpacity=".45" strokeWidth=".8"><path d="M34 318H376M34 310V326M376 310V326" /><path d="M396 166V294M388 166H404M388 294H404" /></g>
-      </g>
-    ),
-    icamento: (
-      <g>
-        {caminhaoBase}
-        <path d="M150 238V226H376V238" strokeOpacity=".7" />
-        <path d="M120 238V150H142V238" />
-        <path d="M128 148L334 58M138 162L340 74M334 58L340 74" />
-        <path d="M146 222L206 124" stroke="#38BDF8" strokeWidth="2" />
-        <path d="M337 70V150" strokeOpacity=".7" />
-        <path d="M337 150V160A7 7 0 1 1 329 165" stroke="#38BDF8" />
-        <path d="M124 252L112 284H144L134 252" strokeOpacity=".7" />
-        <path d="M352 156A222 222 0 0 0 296 12" stroke="#38BDF8" strokeOpacity=".7" strokeDasharray="5 5" />
-        <g strokeOpacity=".45" strokeWidth=".8"><path d="M131 318H337M131 310V326M337 310V326" /></g>
-      </g>
-    ),
-    pressao: (
-      <g>
-        <path d="M80 140H290A50 50 0 0 1 290 240H80A50 50 0 0 1 80 140Z" />
-        <path d="M80 140V240M290 140V240" strokeOpacity=".4" strokeDasharray="4 4" />
-        <path d="M130 140V116H150V140M226 140V122H240V140M124 116H156M220 122H246" />
-        <path d="M104 240L92 268H148L136 240M234 240L222 268H278L266 240M60 268H310" />
-        <path d="M14 190H352" stroke="#38BDF8" strokeOpacity=".8" strokeDasharray="14 4 2 4" strokeWidth=".9" />
-        <circle cx="233" cy="98" r="16" stroke="#38BDF8" />
-        <path d="M233 98L242 90" stroke="#38BDF8" strokeWidth="1.8" />
-        <g strokeOpacity=".45" strokeWidth=".8"><path d="M30 312H340M30 304V320M340 304V320" /><path d="M368 140V240M360 140H376M360 240H376" /></g>
-      </g>
-    ),
-    maquina: (
-      <g>
-        <path d={engrenagemPath(150, 200, 80, 68, 18)} />
-        <circle cx="150" cy="200" r="24" stroke="#38BDF8" />
-        <path d={engrenagemPath(260, 112, 50, 41, 11)} strokeOpacity=".8" />
-        <circle cx="260" cy="112" r="14" stroke="#38BDF8" />
-        <path d="M150 200L260 112" stroke="#38BDF8" strokeOpacity=".7" strokeDasharray="14 4 2 4" strokeWidth=".9" />
-        <path d="M40 200H350M150 90V320M260 30V180" strokeOpacity=".35" strokeDasharray="10 4 2 4" strokeWidth=".8" />
-        <circle cx="150" cy="200" r="96" strokeOpacity=".3" strokeDasharray="3 5" />
-      </g>
-    ),
-  }[tipoArte];
-
+  // Arte padrão da capa sem foto: a mesma para qualquer serviço.
   const arteCapa = (
-    <svg className="cv-arte" viewBox="0 0 420 380" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
-      <rect width="420" height="380" fill="#0F172A" />
-      <g stroke="#1E3A5F" strokeWidth=".6">
-        {Array.from({ length: 21 }, (_, k) => <path key={`v${k}`} d={`M${k * 20} 0V380`} />)}
-        {Array.from({ length: 19 }, (_, k) => <path key={`h${k}`} d={`M0 ${k * 20}H420`} />)}
-      </g>
-      <g fill="none" stroke="#BAE6FD" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" transform={tipoArte === 'caminhao' || tipoArte === 'icamento' ? 'translate(16 24) scale(.88)' : undefined}>{desenhoArte}</g>
-    </svg>
+    <img className="cv-arte" src="/capa/arte-padrao.jpg" alt="" aria-hidden="true" width={2044} height={1680} />
   );
 
   // Título do serviço: a parte antes de "•" é o título; o resto vira subtítulo.
