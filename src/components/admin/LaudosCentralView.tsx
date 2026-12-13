@@ -25,6 +25,8 @@ import { RenomearLaudoModal } from './RenomearLaudoModal';
 import { EnviarLaudoClienteModal } from './EnviarLaudoClienteModal';
 import { Laudo, TrabalhoPublicadoSite } from '../../types';
 import { resolverUrlPdfVisualizacao } from '../../lib/pdfStorage';
+import { ref as storageRef, uploadString, getDownloadURL } from 'firebase/storage';
+import { storage } from '../../lib/firebase';
 
 export const LaudosCentralView: React.FC = () => {
   const { 
@@ -226,9 +228,25 @@ export const LaudosCentralView: React.FC = () => {
   }, [laudos, clientes, busca, statusFiltro]);
 
   // Publish to site handler (called after confirming modal with chosen photo & title)
-  const handleConfirmarPublicarNoSite = async (novoTrabalho: TrabalhoPublicadoSite) => {
-    const laudoId = novoTrabalho.laudoId || novoTrabalho.id;
-    const agora = novoTrabalho.publicadoEm || new Date().toISOString();
+  const handleConfirmarPublicarNoSite = async (trabalhoModal: TrabalhoPublicadoSite) => {
+    const laudoId = trabalhoModal.laudoId || trabalhoModal.id;
+    const agora = trabalhoModal.publicadoEm || new Date().toISOString();
+    let novoTrabalho: TrabalhoPublicadoSite = trabalhoModal;
+
+    // Foto enviada do aparelho chega como data URL: vai para o Storage, para o card
+    // não pesar no documento do laudo e abrir para qualquer visitante.
+    if (novoTrabalho.foto && novoTrabalho.foto.startsWith('data:')) {
+      try {
+        const destino = storageRef(storage, `laudos/${laudoId}/site/capa-${Date.now()}.jpg`);
+        await uploadString(destino, novoTrabalho.foto, 'data_url');
+        novoTrabalho = { ...novoTrabalho, foto: await getDownloadURL(destino) };
+      } catch (erro) {
+        console.error('[Publicar no site] Falha ao enviar a foto:', erro);
+        const { foto: _semFoto, ...semFoto } = novoTrabalho;
+        novoTrabalho = semFoto as TrabalhoPublicadoSite;
+        showToast('A foto não foi enviada; o card usa a imagem padrão da categoria.');
+      }
+    }
 
     try {
       const existingRaw = localStorage.getItem('vl-publicados');
@@ -245,7 +263,8 @@ export const LaudosCentralView: React.FC = () => {
 
     setPublicadosIds(prev => new Set(prev).add(laudoId));
     setPublicacoesMap(prev => ({ ...prev, [laudoId]: novoTrabalho }));
-    atualizarLaudo(laudoId, { publicadoNoSite: true, publicadoNoSiteEm: agora });
+    // Fica no próprio laudo (Firestore): a página inicial lê pela rota /api/trabalhos-publicados.
+    atualizarLaudo(laudoId, { publicadoNoSite: true, publicadoNoSiteEm: agora, publicacaoSite: novoTrabalho });
 
     try {
       await fetch('/api/trabalhos-publicados', {
@@ -283,7 +302,7 @@ export const LaudosCentralView: React.FC = () => {
       delete copy[laudo.id];
       return copy;
     });
-    atualizarLaudo(laudo.id, { publicadoNoSite: false, publicadoNoSiteEm: null });
+    atualizarLaudo(laudo.id, { publicadoNoSite: false, publicadoNoSiteEm: null, publicacaoSite: null });
 
     try {
       await fetch('/api/trabalhos-publicados', {
