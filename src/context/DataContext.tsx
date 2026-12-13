@@ -1116,7 +1116,15 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (draft.id?.startsWith('draft-new-')) {
         if (!draft.dirty || !Array.isArray(payload.itens) || payload.itens.length === 0) return;
         const id = `chk-recuperado-${draft.id.replace(/^draft-new-/, '')}`;
-        const quando = draft.localUpdatedAt || new Date().toISOString();
+        // Já recuperado e publicado (está na lista, vindo da nuvem): o rascunho antigo
+        // do aparelho não pode voltar por cima do que foi editado depois.
+        const jaNaLista = checklistsCampoRef.current.find(c => c.id === id);
+        if (jaNaLista) {
+          void removeDraftOffline(draft.id);
+          return;
+        }
+        // Sem data própria, o rascunho fica "antigo": qualquer versão da nuvem vence.
+        const quando = payload.atualizadoEm || payload.criadoEm || draft.localUpdatedAt || '2000-01-01T00:00:00.000Z';
         console.warn('[Checklists] Recuperando rascunho de checklist novo:', {
           draft: draft.id,
           ativo: payload.ativoIdentificacao,
@@ -1645,6 +1653,27 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           saveStorage('vl_checklists_campo', merged);
           return merged;
         });
+        // Cópia local sem alteração pendente na fila não pode esconder a versão da
+        // nuvem (ex.: checklist editado no computador aparecia vazio no celular).
+        if (!snapshot.metadata.fromCache) {
+          void getPendingQueue().then(fila => {
+            const pendentes = new Set(fila.map(f => f.checklistId));
+            const remotosPorId = new Map(docs.map(d => [d.id, d]));
+            setChecklistsCampo(prev => {
+              let mudou = false;
+              const atualizados = prev.map(c => {
+                const remoto = remotosPorId.get(c.id);
+                if (!remoto || pendentes.has(c.id) || JSON.stringify(remoto) === JSON.stringify(c)) return c;
+                mudou = true;
+                return remoto;
+              });
+              if (!mudou) return prev;
+              saveStorage('vl_checklists_campo', atualizados);
+              void saveChecklistsCopiaLocal(atualizados);
+              return atualizados;
+            });
+          }).catch(() => undefined);
+        }
         void reconciliarChecklistsLocais(idsNuvem);
       }, (error) => {
         handleFirestoreError(error, OperationType.GET, 'checklistsCampo');
@@ -3501,6 +3530,24 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           // Verifica possível conflito no Firestore quando autenticado
           let conflitoDetectado = false;
           let versaoRemotaConflitante: ChecklistCampo | null = null;
+
+          // Recuperação do aparelho entra como "create": se a nuvem já tem uma versão
+          // mais nova, não sobrescreve; a lista passa a mostrar a versão da nuvem.
+          if (db && auth?.currentUser && item.action === 'create') {
+            try {
+              const snapCriacao = await getDocFromServer(doc(db, 'checklistsCampo', item.checklistId));
+              if (snapCriacao.exists()) {
+                const remoto = { ...(snapCriacao.data() as ChecklistCampo), id: item.checklistId };
+                if (getTimestampMs(remoto) >= getTimestampMs(item.payload)) {
+                  await removeFromQueue(item.id);
+                  setChecklistsCampo(prev => prev.map(c => (c.id === remoto.id ? remoto : c)));
+                  continue;
+                }
+              }
+            } catch {
+              // Sem leitura do servidor agora: segue o envio normal.
+            }
+          }
 
           if (db && auth?.currentUser && item.action !== 'create') {
             try {
