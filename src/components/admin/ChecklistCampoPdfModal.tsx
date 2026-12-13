@@ -88,8 +88,47 @@ function carregarDimensoesImagem(src: string): Promise<{ largura: number; altura
   });
 }
 
-/** Obtém a foto como data URL (sem depender de CORS) e suas dimensões reais. */
-async function carregarFotoParaPdf(url: string): Promise<{ dataUrl: string; largura: number; altura: number }> {
+type FotoPdf = { dataUrl: string; largura: number; altura: number };
+
+/** Fotos já carregadas: a prévia e o PDF usam o mesmo download. */
+const cacheFotosPdf = new Map<string, Promise<FotoPdf>>();
+
+/** Lado maior da foto no PDF: suficiente para A4 e muito mais leve que a foto original do celular. */
+const LADO_MAX_FOTO = 1600;
+
+async function reduzirFoto(blob: Blob): Promise<FotoPdf> {
+  try {
+    const bitmap = await createImageBitmap(blob);
+    const escala = Math.min(1, LADO_MAX_FOTO / Math.max(bitmap.width, bitmap.height));
+    const largura = Math.max(1, Math.round(bitmap.width * escala));
+    const altura = Math.max(1, Math.round(bitmap.height * escala));
+    const canvas = document.createElement('canvas');
+    canvas.width = largura;
+    canvas.height = altura;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Canvas indisponível.');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, largura, altura);
+    ctx.drawImage(bitmap, 0, 0, largura, altura);
+    bitmap.close?.();
+    return { dataUrl: canvas.toDataURL('image/jpeg', 0.85), largura, altura };
+  } catch {
+    const dataUrl = await blobParaDataUrl(blob);
+    return { dataUrl, ...(await carregarDimensoesImagem(dataUrl)) };
+  }
+}
+
+/** Obtém a foto como data URL (sem depender de CORS), reduzida, com cache por URL. */
+function carregarFotoParaPdf(url: string): Promise<FotoPdf> {
+  const emCache = cacheFotosPdf.get(url);
+  if (emCache) return emCache;
+  const promessa = carregarFotoParaPdfSemCache(url);
+  cacheFotosPdf.set(url, promessa);
+  promessa.catch(() => cacheFotosPdf.delete(url));
+  return promessa;
+}
+
+async function carregarFotoParaPdfSemCache(url: string): Promise<FotoPdf> {
   if (url.startsWith('data:')) {
     return { dataUrl: url, ...(await carregarDimensoesImagem(url)) };
   }
@@ -131,8 +170,7 @@ async function carregarFotoParaPdf(url: string): Promise<{ dataUrl: string; larg
     try {
       const blob = await fonte.obter();
       if (!blob.type.startsWith('image/')) throw new Error('O arquivo da evidência não é uma imagem.');
-      const dataUrl = await blobParaDataUrl(blob);
-      return { dataUrl, ...(await carregarDimensoesImagem(dataUrl)) };
+      return await reduzirFoto(blob);
     } catch (error) {
       ultimoErro = error;
       console.info(`[PDF] Falha ao carregar a foto pela via "${fonte.nome}".`, error);
@@ -273,15 +311,24 @@ function ImagemFotoChecklist({
   url,
   alt,
   className,
+  direta = false,
 }: {
   url: string;
   alt: string;
   className: string;
+  /** Mostra a URL direto (rápido, com cache do navegador) e só cai no carregamento autenticado se falhar. */
+  direta?: boolean;
 }) {
   const [src, setSrc] = useState<string | null>(null);
   const [falhou, setFalhou] = useState(false);
+  const [usarDireta, setUsarDireta] = useState(direta && /^https?:/i.test(url));
 
   useEffect(() => {
+    setUsarDireta(direta && /^https?:/i.test(url));
+  }, [url, direta]);
+
+  useEffect(() => {
+    if (usarDireta) return;
     let ativo = true;
     setSrc(null);
     setFalhou(false);
@@ -297,8 +344,20 @@ function ImagemFotoChecklist({
     return () => {
       ativo = false;
     };
-  }, [url]);
+  }, [url, usarDireta]);
 
+  if (usarDireta) {
+    return (
+      <img
+        src={url}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        className={className}
+        onError={() => setUsarDireta(false)}
+      />
+    );
+  }
   if (falhou) {
     return (
       <div className="flex min-h-[120px] w-full flex-col items-center justify-center gap-2 bg-slate-50 px-4 text-center text-[11px] text-slate-500">
@@ -491,14 +550,22 @@ export const ChecklistCampoPdfModal: React.FC<ChecklistCampoPdfModalProps> = ({
     // As fotos são inseridas diretamente no PDF (uma por página) para garantir que
     // apareçam mesmo se o html2canvas não conseguir capturar a imagem no layout.
     if (fotosChecklist.length > 0) {
-      const fotosCarregadas: { foto: FotoChecklistPdf; dataUrl: string; largura: number; altura: number }[] = [];
-      for (const foto of fotosChecklist) {
-        try {
-          fotosCarregadas.push({ foto, ...(await carregarFotoParaPdf(foto.url)) });
-        } catch (error) {
-          console.warn('Foto do checklist não pôde ser incluída no PDF:', foto.url, error);
+      // Até 4 downloads ao mesmo tempo, mantendo a ordem das evidências.
+      const resultados: ({ foto: FotoChecklistPdf } & FotoPdf | null)[] = new Array(fotosChecklist.length).fill(null);
+      let proxima = 0;
+      const trabalhar = async () => {
+        while (proxima < fotosChecklist.length) {
+          const i = proxima++;
+          const foto = fotosChecklist[i];
+          try {
+            resultados[i] = { foto, ...(await carregarFotoParaPdf(foto.url)) };
+          } catch (error) {
+            console.warn('Foto do checklist não pôde ser incluída no PDF:', foto.url, error);
+          }
         }
-      }
+      };
+      await Promise.all(Array.from({ length: Math.min(4, fotosChecklist.length) }, trabalhar));
+      const fotosCarregadas = resultados.filter((r): r is { foto: FotoChecklistPdf } & FotoPdf => r !== null);
       if (fotosCarregadas.length === 0) {
         throw new Error('As fotos registradas não puderam ser carregadas. Verifique a conexão e tente novamente.');
       }
@@ -786,7 +853,7 @@ atendimento@vlengenhariamecanica.com.br · (81) 98843-0965`;
                   Engenharia mecânica · inspeções e laudos técnicos
                 </p>
                 <p className="text-[9px] text-slate-500">
-                  CREA-PE {DADOS_VL_PADRAO.crea} • CNPJ {DADOS_VL_PADRAO.cnpj} • {DADOS_VL_PADRAO.sede}
+                  CREA-PE {DADOS_VL_PADRAO.crea} • {DADOS_VL_PADRAO.sede}
                 </p>
               </div>
 
@@ -1008,6 +1075,7 @@ atendimento@vlengenhariamecanica.com.br · (81) 98843-0965`;
                       </figcaption>
                       <div className="flex min-h-[250px] w-full items-center justify-center bg-slate-50">
                         <ImagemFotoChecklist
+                          direta
                           url={foto.url}
                           alt={`Evidência fotográfica do item ${foto.numeroItem}: ${foto.legenda}`}
                           className="block max-h-[380px] w-full object-contain"
