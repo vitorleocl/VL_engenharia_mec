@@ -657,6 +657,8 @@ export interface Laudo {
   trechosIaPendentes?: { secaoId: string; revisado: boolean }[] | number;
   publicadoNoSite?: boolean;
   publicadoNoSiteEm?: string;
+  /** Card público do site (sem empresa, placa ou ativo), lido por /api/trabalhos-publicados. */
+  publicacaoSite?: TrabalhoPublicadoSite;
   laudoAssinadoPdfUrl?: string;
   laudoAssinadoPdfNome?: string;
   laudoAssinadoEm?: string;

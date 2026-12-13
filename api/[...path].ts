@@ -653,6 +653,52 @@ async function verificarLaudoPublico(res: ServerResponse, url: URL): Promise<voi
   responder(res, 200, { encontrado: true, laudo });
 }
 
+/* Trabalhos publicados no site (página inicial). Os dados ficam no próprio laudo
+   (publicadoNoSite + publicacaoSite), que só a equipe grava; esta rota lê no servidor e
+   devolve só o card público, sem empresa, placa, CNPJ ou ativo. */
+const PUB_PLACA = /\b[A-Z]{3}-?\d[A-Z0-9]\d{2}\b/gi;
+const PUB_DOC = /\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b|\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g;
+const PUB_COD = /\b(?:LAR|VL|LAU|CHK|PROP|NR\d+|VEIC(?:-[A-Z]+)?)-[A-Z0-9-]*\d{3,}\b/gi;
+function pubLimpar(texto: any, termos: any[] = []): string {
+  let r = String(texto || '');
+  for (const t of termos.map((x) => String(x || '').trim()).filter((x) => x.length >= 3).sort((a, b) => b.length - a.length)) {
+    r = r.split(t).join('').replace(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '');
+  }
+  return r.replace(/\bART\s*(?:n[ºo°.]?\s*)?\d{5,}\b/gi, 'ART').replace(PUB_COD, '').replace(PUB_DOC, '').replace(PUB_PLACA, '')
+    .replace(/\(\s*[,/·-]?\s*\)/g, '').replace(/(?:\s*[·•|,-]\s*){2,}/g, ' · ').replace(/\s+([,.;:)])/g, '$1')
+    .replace(/^\s*[·•|,;:-]\s*|\s*[·•|,;:-]\s*$/g, '').replace(/\s{2,}/g, ' ').trim();
+}
+async function trabalhosPublicados(res: ServerResponse): Promise<void> {
+  const laudos = await mcpColecao('laudos');
+  const trabalhos = laudos
+    .filter((l) => l.publicadoNoSite === true)
+    .map((l) => {
+      const p = (l.publicacaoSite && typeof l.publicacaoSite === 'object') ? l.publicacaoSite : {};
+      const termos = [l.clienteNome, l.clienteCnpj, l.ativoIdentificacao];
+      const titulo = pubLimpar(p.titulo || l.tipo || 'Laudo técnico', termos) || 'Laudo técnico';
+      const local = typeof p.local === 'string' ? pubLimpar(p.local, termos) : '';
+      const anonimo = p.anonimo === true;
+      return {
+        id: String(l.id),
+        laudoId: String(l.id),
+        anonimo: true,
+        titulo,
+        badge: pubLimpar(p.badge || 'Laudo emitido', termos),
+        norma: pubLimpar(p.norma || l.normasReferencia || 'CREA-PE', termos),
+        escopo: anonimo && p.escopo ? pubLimpar(p.escopo, termos) : (local ? `Atendimento técnico em ${local.replace(/\s*·\s*/, '/')}` : 'Laudo técnico com ART registrada no CREA-PE'),
+        prazo: 'ART registrada no CREA-PE',
+        resumo: anonimo && p.resumo ? pubLimpar(p.resumo, termos) : `${titulo}, com vistoria em campo, registro fotográfico e ART registrada no CREA-PE.`,
+        local,
+        ...(typeof p.foto === 'string' && /^https:\/\//.test(p.foto) ? { foto: p.foto } : {}),
+        ...(p.categoriaFoto ? { categoriaFoto: String(p.categoriaFoto) } : {}),
+        publicadoEm: String(p.publicadoEm || l.publicadoNoSiteEm || l.atualizadoEm || ''),
+      };
+    })
+    .sort((a, b) => b.publicadoEm.localeCompare(a.publicadoEm));
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  responder(res, 200, { trabalhos });
+}
+
 export default async function handler(request: IncomingMessage, response: ServerResponse): Promise<void> {
   const url = new URL(String(request.url || '/'), 'http://localhost');
   const caminho = url.pathname;
@@ -681,6 +727,10 @@ export default async function handler(request: IncomingMessage, response: Server
     }
     if (caminho === '/api/verificar' && metodo === 'GET') {
       await verificarLaudoPublico(response, url);
+      return;
+    }
+    if (caminho === '/api/trabalhos-publicados' && metodo === 'GET') {
+      await trabalhosPublicados(response);
       return;
     }
     if (caminho === '/api/proxy-image' && metodo === 'GET') {
