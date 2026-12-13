@@ -1,3 +1,4 @@
+import { removerIdentificadores, resumoPublicoPadrao, escopoPublicoPadrao } from '../../lib/anonimizarPublicacao';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Globe,
@@ -191,23 +192,20 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
       (laudo.clienteNome && !/^cliente$/i.test(laudo.clienteNome.trim()) ? laudo.clienteNome : 'Cliente corporativo');
     const infoCat = inferirCategoriaTrabalhoSite(`${laudo.tipo || ''} ${laudo.normasReferencia || ''}`);
 
-    const tituloInicial = publicacaoExistente?.titulo
-      ? limparCodigoLaudoDoTitulo(publicacaoExistente.titulo)
-      : limparCodigoLaudoDoTitulo(laudo.tipo || 'Laudo Técnico Mecânico');
+    const termosPrivados = [nomeCliente, cliente?.razaoSocial, cliente?.nomeFantasia, laudo.clienteNome, laudo.ativoIdentificacao];
+    const tituloInicial = removerIdentificadores(
+      limparCodigoLaudoDoTitulo(publicacaoExistente?.titulo || laudo.tipo || 'Laudo Técnico Mecânico'),
+      termosPrivados
+    );
 
     setTitulo(tituloInicial);
     setBadge(publicacaoExistente?.badge || infoCat.badge);
     setNorma(publicacaoExistente?.norma || laudo.normasReferencia || infoCat.normaPadrao);
-    setEscopo(
-      publicacaoExistente?.escopo
-        ? publicacaoExistente.escopo.replace(/^Laudo\s+[A-Z0-9-]+\s*·\s*/i, '').trim()
-        : `${laudo.ativoIdentificacao && laudo.ativoIdentificacao !== laudo.tipo ? `${laudo.ativoIdentificacao} · ` : ''}${nomeCliente} (${cidade}/${estado})`
-    );
-    setResumo(
-      publicacaoExistente?.resumo ||
-        laudo.resumoExecutivo ||
-        `Laudo técnico com ART registrada no CREA-PE para ${nomeCliente} (${cidade}/${estado}). Conformidade e segurança operacional validadas.`
-    );
+    // Site público: sem nome de empresa, placa ou ativo. Publicações antigas
+    // (sem a marca "anonimo") voltam ao texto padrão.
+    const pubAnonima = Boolean(publicacaoExistente?.anonimo);
+    setEscopo(pubAnonima && publicacaoExistente?.escopo ? publicacaoExistente.escopo : escopoPublicoPadrao(cidade, estado));
+    setResumo(pubAnonima && publicacaoExistente?.resumo ? publicacaoExistente.resumo : resumoPublicoPadrao(limparCodigoLaudoDoTitulo(laudo.tipo || 'Laudo técnico'), cidade, estado));
 
     const fotoInicial =
       publicacaoExistente?.foto ||
@@ -301,19 +299,29 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
       const estado = cliente?.endereco?.estado || 'PE';
       const agora = new Date().toISOString();
 
+      const termosPrivados = [
+        cliente?.razaoSocial,
+        cliente?.nomeFantasia,
+        laudo.clienteNome && !/^cliente$/i.test(laudo.clienteNome.trim()) ? laudo.clienteNome : '',
+        laudo.ativoIdentificacao,
+        laudo.clienteCnpj,
+      ];
+      const limpar = (t: string) => removerIdentificadores(t, termosPrivados);
+
       const trabalho: TrabalhoPublicadoSite = {
         id: laudo.id,
         laudoId: laudo.id,
-        titulo: titulo.trim(),
+        anonimo: true,
+        titulo: limpar(titulo.trim()) || limparCodigoLaudoDoTitulo(laudo.tipo || 'Laudo técnico'),
         badge: badge.trim() || infoCat.badge,
         norma: norma.trim() || infoCat.normaPadrao,
-        escopo: escopo.trim() || `${cidade}/${estado}`,
-        prazo: laudo.artNumero ? `ART ${laudo.artNumero}` : 'ART emitida · CREA-PE',
-        resumo: resumo.trim() || 'Inspeção técnica com emissão de laudo e ART registrada no CREA-PE.',
+        escopo: limpar(escopo.trim()) || escopoPublicoPadrao(cidade, estado),
+        prazo: 'ART registrada no CREA-PE',
+        resumo: limpar(resumo.trim()) || resumoPublicoPadrao(laudo.tipo || 'Laudo técnico', cidade, estado),
         local: `${cidade} · ${estado}`,
         ...( !usarImagemPadrao && fotoSelecionada ? { foto: fotoSelecionada } : {}),
         categoriaFoto: infoCat.categoriaFoto,
-        whatsappMsg: `Olá, Eng. Vitor Leonardo! Vi o trabalho "${titulo.trim()}" no site e gostaria de um orçamento similar.`,
+        whatsappMsg: `Olá, Eng. Vitor Leonardo! Vi o trabalho "${limpar(titulo.trim())}" no site e gostaria de um orçamento similar.`,
         publicadoEm: agora,
       };
 
@@ -377,7 +385,7 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
                 required
               />
               <span className="text-[11px] text-[var(--muted)] mt-1 block">
-                O código interno ({laudo.numero}) é omitido automaticamente do título público.
+                O código interno ({laudo.numero}), o nome da empresa, placas e a identificação do ativo são retirados automaticamente do texto público.
               </span>
             </label>
 

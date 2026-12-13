@@ -45,7 +45,7 @@ export const ChecklistCampoView: React.FC = () => {
     restaurarChecklistOculto,
     resolverConflitoChecklist,
     removerChecklistCampo,
-    gerarOuAtualizarLaudoDeChecklist,
+    atualizarChecklistCampo,
   } = useData();
   const { isOnline, firebaseUser, loginWithGoogle, currentUser } = useAuth();
   const isCliente = currentUser?.role === 'cliente';
@@ -223,10 +223,14 @@ export const ChecklistCampoView: React.FC = () => {
     removerChecklistCampo(chk.id);
   };
 
-  const handleGerarOuAbrirLaudo = (chk: ChecklistCampo) => {
-    const { laudoId } = gerarOuAtualizarLaudoDeChecklist(chk);
-    navigate(`/admin/laudos/${laudoId}/imprimir`);
-  };
+  // Laudos da Central para referenciar no checklist: do mesmo cliente primeiro.
+  const laudosParaVincular = (chk: ChecklistCampo) =>
+    [...laudos].sort((x, y) => {
+      const mx = x.clienteId === chk.clienteId ? 0 : 1;
+      const my = y.clienteId === chk.clienteId ? 0 : 1;
+      if (mx !== my) return mx - my;
+      return String(y.dataInspecao || y.numero || '').localeCompare(String(x.dataInspecao || x.numero || ''));
+    });
 
   return (
     <div className="space-y-4 max-w-[920px] mx-auto">
@@ -607,9 +611,9 @@ export const ChecklistCampoView: React.FC = () => {
             const cliente = clientes.find((c) => c.id === chk.clienteId);
             const ativo = ativos.find((a) => a.id === chk.ativoId);
             const orcamento = orcamentos.find((o) => o.id === chk.vinculadoAOrcamentoId);
-            const laudoVinculado = laudos.find(
-              (l) => l.checklistCampoOrigemId === chk.id || l.id === chk.vinculadoALaudoId
-            );
+            const laudoVinculado =
+              (chk.vinculadoALaudoId && laudos.find((l) => l.id === chk.vinculadoALaudoId)) ||
+              laudos.find((l) => l.checklistCampoOrigemId === chk.id);
 
             const todosItens = [...(chk.itens || []), ...(chk.itensExtras || [])];
             const total = todosItens.length;
@@ -815,18 +819,23 @@ Este é um resumo do checklist de campo. Para esclarecimentos, responda a esta m
                           WhatsApp
                         </button>
 
-                        <button
-                          type="button"
-                          onClick={() => handleGerarOuAbrirLaudo(chk)}
-                          className="min-h-[42px] py-2.5 px-4 rounded-xl border border-[var(--adm-line)] bg-transparent hover:border-[var(--adm-blue-soft)] text-[var(--adm-text)] text-xs sm:text-sm font-semibold transition cursor-pointer"
-                          title={
-                            laudoVinculado
-                              ? `Abrir ou atualizar o laudo ${laudoVinculado.numero} sem duplicar`
-                              : 'Gerar rascunho de laudo preenchido a partir desta vistoria'
-                          }
-                        >
-                          {laudoVinculado ? 'Abrir laudo' : 'Gerar laudo'}
-                        </button>
+                        <label className="min-h-[42px] rounded-xl border border-[var(--adm-line)] bg-transparent hover:border-[var(--adm-blue-soft)] text-[var(--adm-text)] text-xs sm:text-sm font-semibold transition inline-flex items-center gap-1.5 px-3 cursor-pointer">
+                          <FileText className="w-3.5 h-3.5 shrink-0 text-[var(--adm-mut)]" aria-hidden="true" />
+                          <span className="sr-only">Laudo da Central de Laudos vinculado a este checklist</span>
+                          <select
+                            value={laudoVinculado?.id || ''}
+                            onChange={(e) => atualizarChecklistCampo(chk.id, { vinculadoALaudoId: e.target.value || null })}
+                            className="bg-transparent outline-none cursor-pointer max-w-[190px] truncate"
+                            title="Referenciar um laudo da Central de Laudos"
+                          >
+                            <option value="">Referenciar laudo…</option>
+                            {laudosParaVincular(chk).map((l) => (
+                              <option key={l.id} value={l.id}>
+                                {l.numero} · {l.clienteNome || 'Cliente'}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
                       </>
                     )}
                   </div>
