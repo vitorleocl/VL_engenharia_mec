@@ -668,6 +668,8 @@ export interface Laudo {
 export interface TrabalhoPublicadoSite {
   id: string;
   laudoId?: string;
+  /** Texto já sem empresa, placa e ativo (publicações a partir de dez/2026). */
+  anonimo?: boolean;
   titulo: string;
   badge: string;
   norma: string;

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { removerIdentificadores, resumoPublicoPadrao } from '../../lib/anonimizarPublicacao';
 import reviewsDataJson from '../../data/googleReviews.json';
 import { DraftingCompass, Cog } from 'lucide-react';
 
@@ -226,21 +227,26 @@ function limparCodigoInternoPublico(texto: string): string {
 function normalizarTrabalhoPublicado(raw: any): TrabalhoRealizado | null {
   if (!raw || !raw.titulo) return null;
   const id = String(raw.id || raw.laudoId || raw.titulo);
-  const tituloLimpo = limparCodigoInternoPublico(String(raw.titulo));
-  const escopoBruto = String(
-    raw.escopo || (raw.local ? `Atendimento técnico em ${raw.local}` : 'Laudo técnico com ART registrada no CREA-PE')
-  );
-  const escopoLimpo = escopoBruto.replace(/^Laudo\s+[A-Z0-9-]+\s*·\s*/i, '').trim() || escopoBruto;
+  // Sem empresa, placa ou ativo no site público. Publicações antigas (sem "anonimo")
+  // podiam citar o cliente: nelas o escopo e o resumo viram texto genérico.
+  const tituloLimpo = removerIdentificadores(limparCodigoInternoPublico(String(raw.titulo)));
+  const local = typeof raw.local === 'string' ? raw.local.replace(/\s*·\s*/, '/') : '';
+  const escopo = raw.anonimo && raw.escopo
+    ? removerIdentificadores(String(raw.escopo))
+    : (local ? `Atendimento técnico em ${local}` : 'Laudo técnico com ART registrada no CREA-PE');
+  const resumo = raw.anonimo && raw.resumo
+    ? removerIdentificadores(String(raw.resumo))
+    : resumoPublicoPadrao(tituloLimpo || 'Laudo técnico');
   return {
     id,
-    titulo: tituloLimpo || String(raw.titulo),
+    titulo: tituloLimpo || 'Laudo técnico',
     badge: String(raw.badge || raw.resultado || 'Laudo Emitido'),
     norma: String(raw.norma || 'CREA-PE'),
-    escopo: escopoLimpo,
-    prazo: String(raw.prazo || 'ART emitida'),
-    resumo: String(raw.resumo || 'Inspeção técnica e emissão de laudo de conformidade com ART registrada no CREA-PE.'),
+    escopo,
+    prazo: 'ART registrada no CREA-PE',
+    resumo,
     foto: resolverFotoTrabalho(raw),
-    whatsappMsg: raw.whatsappMsg || `Olá, Eng. Vitor Leonardo! Gostaria de um orçamento similar ao trabalho: ${tituloLimpo}.`,
+    whatsappMsg: `Olá, Eng. Vitor Leonardo! Gostaria de um orçamento similar ao trabalho: ${tituloLimpo}.`,
   };
 }
 
