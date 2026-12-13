@@ -120,6 +120,9 @@ export const VerificacaoPublicaView: React.FC = () => {
   const isAutentico = Boolean(laudo && isEmitido && temArt);
   const parecer = laudo?.parecer ? PARECERES[laudo.parecer] : undefined;
   const codigoExibido = laudo?.codigoVerificacao || laudo?.numero || codigoNormalizado;
+  const videos: { url: string; legenda: string; tipo: string }[] = (laudoRemoto?.videos
+    || (laudoLocal?.videosVerificacao || []).map((v: any) => ({ url: v.url, legenda: v.legenda || '', tipo: v.tipo || 'video/mp4' })))
+    .filter((v: any) => v && typeof v.url === 'string');
 
   const [copiado, setCopiado] = useState(false);
   const copiarCodigo = async () => {
@@ -191,6 +194,28 @@ export const VerificacaoPublicaView: React.FC = () => {
               <Linha rotulo="Fabricante e modelo" valor={fabricanteModelo} />
               <Linha rotulo="Nº de série" valor={laudo.ativoNumeroSerie} mono />
             </Bloco>
+
+            {videos.length > 0 && (
+              <section className="pt-6">
+                <h2 className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mb-3">
+                  {videos.length === 1 ? 'Vídeo do registro' : 'Vídeos do registro'}
+                </h2>
+                <ul className="space-y-4">
+                  {videos.map((v, i) => (
+                    <li key={v.url}>
+                      <video controls playsInline preload="metadata" className="w-full rounded-[12px] bg-black aspect-video"
+                        aria-label={v.legenda || `Vídeo ${i + 1} do laudo`}>
+                        <source src={v.url} type={v.tipo === 'video/quicktime' ? 'video/mp4' : v.tipo} />
+                        <a href={v.url}>Abrir o vídeo {i + 1}</a>
+                      </video>
+                      <p className="text-[13.5px] text-[var(--ink)] mt-1.5 leading-snug">
+                        <span className="text-[var(--muted)]">Vídeo {i + 1}{v.legenda ? ' · ' : ''}</span>{v.legenda}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
 
             <Bloco titulo="Responsável técnico">
               <Linha rotulo="Engenheiro" valor={RT.nome} />
