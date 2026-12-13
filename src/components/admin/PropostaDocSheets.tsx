@@ -50,6 +50,8 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
   const telefoneCliente = orcamento.telefoneCliente || primeiroContato?.telefone || '(81) 98444-2592';
 
   const servicoTitulo = orcamento.servico || 'Laudo de Análise e Conformidade de Engenharia Mecânica';
+  // Subtipo do serviço (parte depois de "•"): é o que aparece como objeto e descrição.
+  const servicoSubtipoTxt = (() => { const p = servicoTitulo.split(/\s+[•|–]\s+/); return p.length > 1 ? p.slice(1).join(' · ') : servicoTitulo; })();
   const tituloLaudoDestaque = obterTituloLaudoProposta(orcamento);
   // Ativo: descreve o equipamento real (tipo, marca/modelo, placa ou tag, ano).
   // Textos genéricos ("01 Ativo Principal", "A combinar") não vão para o PDF.
@@ -77,18 +79,18 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
   // Memorial de Cálculo dinâmico
   const itensCalculo = useMemo(() => {
     if (orcamento.itensCalculo && orcamento.itensCalculo.length > 0) {
-      return orcamento.itensCalculo;
+      return orcamento.itensCalculo.map(it => (it.descricao || '').trim() === servicoTitulo.trim() ? { ...it, descricao: servicoSubtipoTxt } : it);
     }
     return [
       {
         id: 'item-1',
-        descricao: servicoTitulo,
+        descricao: servicoSubtipoTxt,
         quantidade: 1,
         valorUnitario: valorTotalNum,
         valorTotal: valorTotalNum,
       }
     ];
-  }, [orcamento.itensCalculo, servicoTitulo, valorTotalNum]);
+  }, [orcamento.itensCalculo, servicoTitulo, servicoSubtipoTxt, valorTotalNum]);
 
   // Metodologia em etapas dinâmica
   const fasesMetodologia = useMemo(() => {
@@ -237,8 +239,10 @@ export const PropostaDocSheets: React.FC<PropostaDocSheetsProps> = ({
   );
 
   // Título do serviço: a parte antes de "•" é o título; o resto vira subtítulo.
-  const [servicoPrincipal, ...servicoResto] = servicoTitulo.replace(/\b(NR|NBR)-(\d)/g, '$1\u2011$2').split(/\s+[•|–]\s+/);
-  const servicoSub = servicoResto.join(' · ');
+  // Mostra só o subtipo (a parte depois de "•"); sem subtipo, o serviço inteiro.
+  const partesServico = servicoTitulo.replace(/\b(NR|NBR)-(\d)/g, '$1\u2011$2').split(/\s+[•|–]\s+/);
+  const servicoPrincipal = partesServico.length > 1 ? partesServico.slice(1).join(' · ') : partesServico[0];
+  const servicoSub = '';
   const tamServico = servicoPrincipal.length > 90 ? '15pt' : servicoPrincipal.length > 60 ? '19pt' : '25pt';
 
   const renderCapa = (

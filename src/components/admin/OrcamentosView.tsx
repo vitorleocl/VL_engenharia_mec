@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
-import { Orcamento, OrcamentoOpcaoValor, OrcamentoOpcaoValorItem } from '../../types';
+import { Orcamento, OrcamentoMetodologiaFase, OrcamentoOpcaoValor, OrcamentoOpcaoValorItem } from '../../types';
 import { PropostaViewerModal } from './PropostaViewerModal';
 import { FaturarOrcamentoModal } from './FaturarOrcamentoModal';
 import { parseDataLocalSegura, obterYmLocal, formatarDataBrSegura } from '../../lib/dateUtils';
@@ -103,6 +103,7 @@ export const OrcamentosView: React.FC = () => {
   const [orcamentoEditando, setOrcamentoEditando] = useState<Orcamento | null>(null);
   const [formaPagamento, setFormaPagamento] = useState<FormaPagamentoId>('50_50');
   const [metodologiaEmEtapas, setMetodologiaEmEtapas] = useState(true);
+  const [fasesMetodologia, setFasesMetodologia] = useState<OrcamentoMetodologiaFase[]>(() => FASES_METODOLOGIA_PADRAO.map(f => ({ ...f, ativa: true })));
   const [ativosInspecionados, setAtivosInspecionados] = useState<string>(TEXTO_OPERACIONAL_PADRAO.ativosInspecionados);
   const [horasTecnicas, setHorasTecnicas] = useState<string>(TEXTO_OPERACIONAL_PADRAO.horasTecnicas);
   const [mobilizacao, setMobilizacao] = useState<string>(TEXTO_OPERACIONAL_PADRAO.mobilizacao);
@@ -270,6 +271,7 @@ export const OrcamentosView: React.FC = () => {
     setValorTotal('3500');
     aplicarFormaPagamento('50_50');
     setMetodologiaEmEtapas(true);
+    setFasesMetodologia(FASES_METODOLOGIA_PADRAO.map(f => ({ ...f, ativa: true })));
     setAtivosInspecionados(TEXTO_OPERACIONAL_PADRAO.ativosInspecionados);
     setHorasTecnicas(TEXTO_OPERACIONAL_PADRAO.horasTecnicas);
     setMobilizacao(TEXTO_OPERACIONAL_PADRAO.mobilizacao);
@@ -300,6 +302,7 @@ export const OrcamentosView: React.FC = () => {
     setFormaPagamento(forma);
     setCondicoesPagamento(orcamento.condicoesPagamento || obterFormaPagamento(forma).condicoes);
     setMetodologiaEmEtapas(orcamento.metodologiaEmEtapas !== false);
+    setFasesMetodologia(((orcamento.metodologiaFases && orcamento.metodologiaFases.length > 0) ? orcamento.metodologiaFases : FASES_METODOLOGIA_PADRAO).map(f => ({ ...f, ativa: f.ativa !== false })));
     setAtivosInspecionados(orcamento.qtdEquipamentos || TEXTO_OPERACIONAL_PADRAO.ativosInspecionados);
     setHorasTecnicas(orcamento.horasEngenharia || TEXTO_OPERACIONAL_PADRAO.horasTecnicas);
     setMobilizacao(orcamento.mobilizacao || TEXTO_OPERACIONAL_PADRAO.mobilizacao);
@@ -424,7 +427,7 @@ export const OrcamentosView: React.FC = () => {
       ],
       ...(metodologiaEmEtapas ? {
         tituloMetodologia: TITULO_METODOLOGIA_PADRAO,
-        metodologiaFases: FASES_METODOLOGIA_PADRAO.map(fase => ({ ...fase })),
+        metodologiaFases: fasesMetodologia.map(fase => ({ ...fase })),
       } : {}),
       ...(orcamentoEditando?.ativoId ? { ativoId: orcamentoEditando.ativoId } : {}),
       ...(orcamentoEditando?.ativoIdentificacao ? { ativoIdentificacao: orcamentoEditando.ativoIdentificacao } : {}),
@@ -1244,10 +1247,34 @@ export const OrcamentosView: React.FC = () => {
                   <span>
                     Metodologia de engenharia em etapas
                     <span className="block font-normal text-[var(--muted)]">
-                      Selecionada por padrão · 5 fases com inspeção, checklists normativos, ensaios, análise de risco e laudo com ART.
+                      Marque as etapas que entram nesta proposta. A numeração no PDF segue só as marcadas.
                     </span>
                   </span>
                 </label>
+                {metodologiaEmEtapas && (
+                  <div className="pl-6 space-y-1.5" role="group" aria-label="Etapas da metodologia">
+                    {fasesMetodologia.map((fase, idx) => (
+                      <label key={fase.id || idx} className="flex items-start gap-2 text-xs text-[var(--ink)] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={fase.ativa !== false}
+                          onChange={(e) => {
+                            const marcado = e.target.checked;
+                            setFasesMetodologia(prev => {
+                              const novo = prev.map((f, i) => i === idx ? { ...f, ativa: marcado } : f);
+                              return novo.some(f => f.ativa !== false) ? novo : prev;
+                            });
+                          }}
+                          className="mt-0.5 h-4 w-4 accent-[#1565D8]"
+                        />
+                        <span>
+                          <span className="font-semibold">{fase.titulo}</span>
+                          {fase.subtituloBadge && <span className="text-[var(--muted)]"> · {fase.subtituloBadge}</span>}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <label className="block text-xs font-bold text-[var(--ink)]">
