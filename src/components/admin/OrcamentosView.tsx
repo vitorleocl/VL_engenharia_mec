@@ -1436,7 +1436,7 @@ export const OrcamentosView: React.FC = () => {
           }}
           onEditarProposta={(orc) => {
             setPropostaModalOrcamento(null);
-            navigate(`/admin/orcamentos/${orc.id}`);
+            abrirGeradorExistente(orcamentos.find(o => o.id === orc.id) || orc);
           }}
         />
       )}
