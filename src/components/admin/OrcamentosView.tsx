@@ -111,6 +111,7 @@ export const OrcamentosView: React.FC = () => {
   const [prazoDias, setPrazoDias] = useState<number>(7);
   const [validadeDias, setValidadeDias] = useState<number>(15);
   const [valorTotal, setValorTotal] = useState('3500');
+  const [descricaoItemProposta, setDescricaoItemProposta] = useState('');
   const [condicoesPagamento, setCondicoesPagamento] = useState<string>(obterFormaPagamento('50_50').condicoes);
 
   // Campos do Gerador de Proposta (padronizados em textosPadraoVL)
@@ -151,6 +152,13 @@ export const OrcamentosView: React.FC = () => {
       description: 'Título, normas e escopo digitados manualmente',
     },
   ], [servicosCatalogo]);
+
+  // Texto automático da coluna "Descrição" da tabela de investimento no PDF:
+  // usa o subtipo do serviço (parte depois de "•").
+  const descricaoItemAutomatica = (() => {
+    const partes = servicoTitulo.split(/\s+[•|–]\s+/);
+    return partes.length > 1 ? partes.slice(1).join(' · ') : servicoTitulo;
+  })();
 
   const animarCardOrcamento = (id: string) => {
     const timeoutAnterior = animacoesTimeoutRef.current.get(id);
@@ -334,6 +342,7 @@ export const OrcamentosView: React.FC = () => {
     setPrazoDias(7);
     setValidadeDias(15);
     setValorTotal('3500');
+    setDescricaoItemProposta('');
     aplicarFormaPagamento('50_50');
     setMetodologiaEmEtapas(true);
     setTituloMetodologiaGerador(TITULO_METODOLOGIA_PADRAO);
@@ -363,6 +372,10 @@ export const OrcamentosView: React.FC = () => {
     setPrazoDias(orcamento.prazoDias || 7);
     setValidadeDias(orcamento.validadeDias || 15);
     setValorTotal(String(orcamento.valor || 2500));
+    const itemBase = orcamento.itensCalculo?.[0];
+    const descricaoSalva = (itemBase?.descricao || '').trim();
+    const descricaoAutomatica = !descricaoSalva || descricaoSalva === (orcamento.servico || '').trim();
+    setDescricaoItemProposta(descricaoAutomatica ? '' : descricaoSalva);
     const forma: FormaPagamentoId = orcamento.formaPagamento === '100_apos_laudo_art'
       ? '100_apos_laudo_art'
       : '50_50';
@@ -478,11 +491,16 @@ export const OrcamentosView: React.FC = () => {
       itensCalculo: modoPrecificacao === 'opcoes'
         ? (orcamentoEditando?.itensCalculo || [])
         : ((orcamentoEditando?.itensCalculo && orcamentoEditando.itensCalculo.length > 0)
-          ? orcamentoEditando.itensCalculo
+          ? orcamentoEditando.itensCalculo.map((item, idx) => idx === 0
+            ? {
+                ...item,
+                descricao: descricaoItemProposta.trim() || servicoTitulo.trim() || item.descricao,
+              }
+            : item)
           : [
               {
                 id: 'item-1',
-                descricao: servicoTitulo.trim() || 'Serviços Especializados de Engenharia Mecânica',
+                descricao: descricaoItemProposta.trim() || servicoTitulo.trim() || 'Serviços Especializados de Engenharia Mecânica',
                 quantidade: 1,
                 valorUnitario: valorNum,
                 valorTotal: valorNum,
@@ -1194,21 +1212,36 @@ export const OrcamentosView: React.FC = () => {
                   </div>
 
                   {modoPrecificacao === 'simples' ? (
-                    <label className="block text-xs font-bold text-[var(--ink)]">
-                      <span className="mb-1 block">Investimento Total (R$)</span>
-                      <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--muted)]">R$</span>
+                    <div className="space-y-3">
+                      <label className="block text-xs font-bold text-[var(--ink)]">
+                        <span className="mb-1 block">Investimento Total (R$)</span>
+                        <div className="relative">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[var(--muted)]">R$</span>
+                          <input
+                            type="number"
+                            step="50"
+                            value={valorTotal}
+                            onChange={(e) => setValorTotal(e.target.value)}
+                            required
+                            placeholder="3500"
+                            className="w-full pl-9 pr-3 py-2.5 text-sm font-bold border border-[var(--line)] rounded-xl bg-[var(--card)] text-[var(--ink)]"
+                          />
+                        </div>
+                      </label>
+                      <label className="block text-xs font-bold text-[var(--ink)]">
+                        <span className="mb-1 block">Descrição do item no PDF (coluna Descrição)</span>
                         <input
-                          type="number"
-                          step="50"
-                          value={valorTotal}
-                          onChange={(e) => setValorTotal(e.target.value)}
-                          required
-                          placeholder="3500"
-                          className="w-full pl-9 pr-3 py-2.5 text-sm font-bold border border-[var(--line)] rounded-xl bg-[var(--card)] text-[var(--ink)]"
+                          type="text"
+                          value={descricaoItemProposta}
+                          onChange={(e) => setDescricaoItemProposta(e.target.value)}
+                          placeholder={descricaoItemAutomatica || 'Descrição que aparece ao lado do valor na proposta'}
+                          className="w-full p-2.5 text-xs border border-[var(--line)] rounded-xl bg-[var(--card)] text-[var(--ink)]"
                         />
-                      </div>
-                    </label>
+                        <span className="mt-1 block text-[10px] font-normal text-[var(--muted)]">
+                          Em branco, usa o subtipo do serviço: “{descricaoItemAutomatica || 'serviço selecionado'}”.
+                        </span>
+                      </label>
+                    </div>
                   ) : (
                     <div className="space-y-2.5">
                       <p className="text-[11px] text-[var(--muted)] leading-relaxed">
