@@ -570,7 +570,10 @@ export const PropostaViewerModal: React.FC<PropostaViewerModalProps> = ({
 
     try {
       // Aguarda renderização das folhas off-screen no modo escolhido
-      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 150)));
+      // (dois frames + respiro para o React concluir o commit e o QR Code ficar pronto)
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 250)))
+      );
       const container = exportContainerRef.current;
       if (!container) {
         throw new Error('Área de impressão não inicializada.');
