@@ -20,11 +20,14 @@ import {
   FileText,
   SlidersHorizontal,
   Check,
-  Receipt
+  Receipt,
+  ArrowUp,
+  ArrowDown,
+  RotateCcw
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
-import { Orcamento, OrcamentoOpcaoValor, OrcamentoOpcaoValorItem } from '../../types';
+import { Orcamento, OrcamentoMetodologiaFase, OrcamentoOpcaoValor, OrcamentoOpcaoValorItem } from '../../types';
 import { PropostaViewerModal } from './PropostaViewerModal';
 import { FaturarOrcamentoModal } from './FaturarOrcamentoModal';
 import { parseDataLocalSegura, obterYmLocal, formatarDataBrSegura } from '../../lib/dateUtils';
@@ -46,6 +49,17 @@ import {
   type FormaPagamentoId,
 } from '../../lib/textosPadraoVL';
 import { ComboboxSelect, type ComboboxOption } from './ComboboxSelect';
+
+/** Abas do gerador de proposta — cada uma agrupa um tema do formulário. */
+type AbaGeradorId = 'cliente' | 'servico' | 'investimento' | 'metodologia' | 'operacional';
+
+const ABAS_GERADOR: { id: AbaGeradorId; label: string; icone: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'cliente', label: 'Contratante', icone: Building },
+  { id: 'servico', label: 'Serviço & Escopo', icone: FileText },
+  { id: 'investimento', label: 'Investimento', icone: DollarSign },
+  { id: 'metodologia', label: 'Metodologia', icone: Layers },
+  { id: 'operacional', label: 'Operacional & NFS-e', icone: SlidersHorizontal },
+];
 
 export const OrcamentosView: React.FC = () => {
   const { 
@@ -101,6 +115,11 @@ export const OrcamentosView: React.FC = () => {
   const [orcamentoEditando, setOrcamentoEditando] = useState<Orcamento | null>(null);
   const [formaPagamento, setFormaPagamento] = useState<FormaPagamentoId>('50_50');
   const [metodologiaEmEtapas, setMetodologiaEmEtapas] = useState(true);
+  const [tituloMetodologiaGerador, setTituloMetodologiaGerador] = useState<string>(TITULO_METODOLOGIA_PADRAO);
+  const [fasesMetodologiaGerador, setFasesMetodologiaGerador] = useState<OrcamentoMetodologiaFase[]>(
+    () => FASES_METODOLOGIA_PADRAO.map(fase => ({ ...fase }))
+  );
+  const [abaAtivaGerador, setAbaAtivaGerador] = useState<AbaGeradorId>('cliente');
   const [ativosInspecionados, setAtivosInspecionados] = useState<string>(TEXTO_OPERACIONAL_PADRAO.ativosInspecionados);
   const [horasTecnicas, setHorasTecnicas] = useState<string>(TEXTO_OPERACIONAL_PADRAO.horasTecnicas);
   const [mobilizacao, setMobilizacao] = useState<string>(TEXTO_OPERACIONAL_PADRAO.mobilizacao);
@@ -217,6 +236,53 @@ export const OrcamentosView: React.FC = () => {
     setCondicoesPagamento(obterFormaPagamento(id).condicoes);
   };
 
+  // ---- Edição da metodologia em etapas (textos que vão para o PDF) ----
+  const atualizarFaseGerador = (
+    faseId: string,
+    campo: keyof OrcamentoMetodologiaFase,
+    valor: string | boolean
+  ) => {
+    setFasesMetodologiaGerador(prev =>
+      prev.map(fase => (fase.id === faseId ? { ...fase, [campo]: valor } : fase))
+    );
+  };
+
+  const adicionarFaseGerador = () => {
+    setFasesMetodologiaGerador(prev => [
+      ...prev,
+      {
+        id: `fase-${Date.now()}`,
+        faseNumero: prev.length + 1,
+        tag: 'Fase',
+        titulo: 'Nova etapa técnica de engenharia',
+        subtituloBadge: '',
+        descricao: '',
+        entregavel: '',
+        ativa: true,
+      },
+    ]);
+  };
+
+  const removerFaseGerador = (faseId: string) => {
+    setFasesMetodologiaGerador(prev => prev.filter(fase => fase.id !== faseId));
+  };
+
+  const moverFaseGerador = (index: number, direcao: 'up' | 'down') => {
+    setFasesMetodologiaGerador(prev => {
+      const alvo = direcao === 'up' ? index - 1 : index + 1;
+      if (alvo < 0 || alvo >= prev.length) return prev;
+      const novas = [...prev];
+      const [item] = novas.splice(index, 1);
+      novas.splice(alvo, 0, item);
+      return novas;
+    });
+  };
+
+  const restaurarMetodologiaGerador = () => {
+    setTituloMetodologiaGerador(TITULO_METODOLOGIA_PADRAO);
+    setFasesMetodologiaGerador(FASES_METODOLOGIA_PADRAO.map(fase => ({ ...fase })));
+  };
+
   const criarOpcaoValorPadrao = (idx: number): OrcamentoOpcaoValor => ({
     id: `opcao-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
     nome: `Opção ${idx + 1}`,
@@ -268,6 +334,9 @@ export const OrcamentosView: React.FC = () => {
     setValorTotal('3500');
     aplicarFormaPagamento('50_50');
     setMetodologiaEmEtapas(true);
+    setTituloMetodologiaGerador(TITULO_METODOLOGIA_PADRAO);
+    setFasesMetodologiaGerador(FASES_METODOLOGIA_PADRAO.map(fase => ({ ...fase })));
+    setAbaAtivaGerador('cliente');
     setAtivosInspecionados(TEXTO_OPERACIONAL_PADRAO.ativosInspecionados);
     setHorasTecnicas(TEXTO_OPERACIONAL_PADRAO.horasTecnicas);
     setMobilizacao(TEXTO_OPERACIONAL_PADRAO.mobilizacao);
@@ -298,6 +367,13 @@ export const OrcamentosView: React.FC = () => {
     setFormaPagamento(forma);
     setCondicoesPagamento(orcamento.condicoesPagamento || obterFormaPagamento(forma).condicoes);
     setMetodologiaEmEtapas(orcamento.metodologiaEmEtapas !== false);
+    setTituloMetodologiaGerador(orcamento.tituloMetodologia || TITULO_METODOLOGIA_PADRAO);
+    setFasesMetodologiaGerador(
+      orcamento.metodologiaFases && orcamento.metodologiaFases.length > 0
+        ? orcamento.metodologiaFases.map(fase => ({ ...fase }))
+        : FASES_METODOLOGIA_PADRAO.map(fase => ({ ...fase }))
+    );
+    setAbaAtivaGerador('cliente');
     setAtivosInspecionados(orcamento.qtdEquipamentos || TEXTO_OPERACIONAL_PADRAO.ativosInspecionados);
     setHorasTecnicas(orcamento.horasEngenharia || TEXTO_OPERACIONAL_PADRAO.horasTecnicas);
     setMobilizacao(orcamento.mobilizacao || TEXTO_OPERACIONAL_PADRAO.mobilizacao);
@@ -420,10 +496,12 @@ export const OrcamentosView: React.FC = () => {
         { marco: 'Emissão de Laudo Preliminar para Validação', prazo: 'D+6', responsavel: 'Engenheiro Mecânico' },
         { marco: 'Protocolo da ART CREA-PE & Entrega Oficial do Laudo', prazo: `D+${prazoDias}`, responsavel: 'VL Engenharia' }
       ],
-      ...(metodologiaEmEtapas ? {
-        tituloMetodologia: TITULO_METODOLOGIA_PADRAO,
-        metodologiaFases: FASES_METODOLOGIA_PADRAO.map(fase => ({ ...fase })),
-      } : {}),
+      tituloMetodologia: metodologiaEmEtapas
+        ? (tituloMetodologiaGerador.trim() || TITULO_METODOLOGIA_PADRAO)
+        : undefined,
+      metodologiaFases: metodologiaEmEtapas
+        ? fasesMetodologiaGerador.map(fase => ({ ...fase }))
+        : undefined,
       ...(orcamentoEditando?.ativoId ? { ativoId: orcamentoEditando.ativoId } : {}),
       ...(orcamentoEditando?.ativoIdentificacao ? { ativoIdentificacao: orcamentoEditando.ativoIdentificacao } : {}),
     };
@@ -452,7 +530,10 @@ export const OrcamentosView: React.FC = () => {
 
   const handleCriarEVisualizarPdf = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!servicoTitulo.trim()) return;
+    if (!servicoTitulo.trim()) {
+      setAbaAtivaGerador('servico');
+      return;
+    }
     const salvo = salvarProposta();
     setModalNovoAberto(false);
     setPropostaModalOrcamento(salvo);
@@ -460,7 +541,10 @@ export const OrcamentosView: React.FC = () => {
 
   const handleCriarEAbrirEditor = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!servicoTitulo.trim()) return;
+    if (!servicoTitulo.trim()) {
+      setAbaAtivaGerador('servico');
+      return;
+    }
     const salvo = salvarProposta();
     setModalNovoAberto(false);
     navigate(`/admin/orcamentos/${salvo.id}`);
@@ -468,7 +552,10 @@ export const OrcamentosView: React.FC = () => {
 
   const handleCriarPropostaApenas = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!servicoTitulo.trim()) return;
+    if (!servicoTitulo.trim()) {
+      setAbaAtivaGerador('servico');
+      return;
+    }
     salvarProposta();
     setModalNovoAberto(false);
   };
@@ -949,7 +1036,7 @@ export const OrcamentosView: React.FC = () => {
           role="dialog"
           aria-modal="true"
         >
-          <div className="bg-[var(--card)] text-[var(--ink)] border-[1.5px] border-[var(--line)] rounded-2xl w-full max-w-2xl p-6 space-y-5 shadow-2xl my-auto">
+          <div className="bg-[var(--card)] text-[var(--ink)] border-[1.5px] border-[var(--line)] rounded-2xl w-full max-w-4xl p-5 sm:p-6 flex flex-col max-h-[92vh] shadow-2xl my-auto">
             
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3.5 border-b border-[var(--line)]">
@@ -967,7 +1054,7 @@ export const OrcamentosView: React.FC = () => {
                     )}
                   </h2>
                   <p className="text-xs text-[var(--muted)]">
-                    Preencha forma de pagamento, metodologia, informações operacionais e NFS-e. A proposta é gerada a partir de um texto único padronizado.
+                    Navegue pelos temas no menu de seções. Os textos digitados em Metodologia são exatamente os que saem no PDF da proposta.
                   </p>
                 </div>
               </div>
@@ -980,36 +1067,53 @@ export const OrcamentosView: React.FC = () => {
               </button>
             </div>
 
-            <form onSubmit={handleCriarEVisualizarPdf} className="space-y-4">
+            <form onSubmit={handleCriarEVisualizarPdf} className="flex flex-col min-h-0 flex-1 gap-3">
               
-              {/* Row 1: Cliente & Categoria de Serviço */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <label className="block text-xs font-bold text-[var(--ink)]">
-                  <span className="mb-1 block">Cliente Contratante</span>
-                  <ComboboxSelect
-                    value={clienteId}
-                    options={opcoesClientes}
-                    onChange={setClienteId}
-                    placeholder="Digite para buscar o cliente..."
-                    emptyMessage="Nenhum cliente encontrado."
-                    ariaLabel="Cliente Contratante"
-                  />
-                </label>
+              {/* Menu horizontal por tema */}
+              <nav
+                aria-label="Seções do gerador de proposta"
+                className="border-b border-[var(--line)] pb-1 -mx-1 px-1 overflow-x-auto"
+              >
+                <div className="flex items-center gap-1 min-w-max">
+                  {ABAS_GERADOR.map(aba => {
+                    const IconeAba = aba.icone;
+                    const ativa = abaAtivaGerador === aba.id;
+                    return (
+                      <button
+                        key={aba.id}
+                        type="button"
+                        onClick={() => setAbaAtivaGerador(aba.id)}
+                        aria-current={ativa ? 'page' : undefined}
+                        className={`px-3 py-2 rounded-lg text-[11px] font-bold flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap ${
+                          ativa
+                            ? 'bg-[#0B1E3D] text-white border-[#0B1E3D] shadow-sm'
+                            : 'text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--line)]/40 border-transparent'
+                        }`}
+                      >
+                        <IconeAba className="w-3.5 h-3.5" />
+                        <span>{aba.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </nav>
 
-                <label className="block text-xs font-bold text-[var(--ink)]">
-                  <span className="mb-1 block">Catálogo Oficial de Serviços</span>
-                  <ComboboxSelect
-                    value={servicoCategoriaId}
-                    options={opcoesServicos}
-                    onChange={handleSelectCategoria}
-                    placeholder="Digite para buscar o serviço..."
-                    emptyMessage="Nenhum serviço encontrado."
-                    ariaLabel="Catálogo Oficial de Serviços"
-                  />
-                </label>
-              </div>
+              <div className="flex-1 min-h-0 overflow-y-auto py-1 pr-0.5 space-y-4">
+                {abaAtivaGerador === 'cliente' && (
+                  <div className="space-y-4">
+                    <label className="block text-xs font-bold text-[var(--ink)]">
+                      <span className="mb-1 block">Cliente Contratante</span>
+                      <ComboboxSelect
+                        value={clienteId}
+                        options={opcoesClientes}
+                        onChange={setClienteId}
+                        placeholder="Digite para buscar o cliente..."
+                        emptyMessage="Nenhum cliente encontrado."
+                        ariaLabel="Cliente Contratante"
+                      />
+                    </label>
 
-              {/* Bloco Automático: CNPJ/CPF e Principal Contato vinculados ao Cliente */}
+                    {/* Bloco Automático: CNPJ/CPF e Principal Contato vinculados ao Cliente */}
               <div className="p-3 rounded-xl bg-[var(--paper)] border border-[var(--line)] space-y-2.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold uppercase tracking-wider text-[var(--blue)] flex items-center gap-1.5">
@@ -1043,6 +1147,22 @@ export const OrcamentosView: React.FC = () => {
                   </label>
                 </div>
               </div>
+                  </div>
+                )}
+
+                {abaAtivaGerador === 'servico' && (
+                  <div className="space-y-4">
+                    <label className="block text-xs font-bold text-[var(--ink)]">
+                      <span className="mb-1 block">Catálogo Oficial de Serviços</span>
+                      <ComboboxSelect
+                        value={servicoCategoriaId}
+                        options={opcoesServicos}
+                        onChange={handleSelectCategoria}
+                        placeholder="Digite para buscar o serviço..."
+                        emptyMessage="Nenhum serviço encontrado."
+                        ariaLabel="Catálogo Oficial de Serviços"
+                      />
+                    </label>
 
               {/* Subtipo do Serviço Selecionado (se houver) */}
               {servicoCategoriaId !== 'personalizado' && (() => {
@@ -1141,6 +1261,11 @@ export const OrcamentosView: React.FC = () => {
                   placeholder="Detalhamento das fases técnicas da vistoria..."
                 />
               </label>
+                  </div>
+                )}
+
+                {abaAtivaGerador === 'investimento' && (
+                  <div className="space-y-4">
 
               {/* Valor & Condições de Pagamento */}
               <div className="space-y-3.5">
@@ -1314,93 +1439,282 @@ export const OrcamentosView: React.FC = () => {
                   </label>
                 </div>
               </div>
+                  </div>
+                )}
 
-              {/* Metodologia, Informações Operacionais e NFS-e */}
-              <div className="p-3 rounded-xl bg-[var(--paper)] border border-[var(--line)] space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold uppercase tracking-wider text-[var(--blue)] text-xs">
-                    Metodologia & Informações Técnicas Operacionais
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setAtivosInspecionados(A_COMBINAR_COM_CLIENTE);
-                      setHorasTecnicas(A_COMBINAR_COM_CLIENTE);
-                      setMobilizacao(A_COMBINAR_COM_CLIENTE);
-                    }}
-                    className="text-[11px] font-semibold text-[#1565D8] hover:underline cursor-pointer"
-                  >
-                    Usar “{A_COMBINAR_COM_CLIENTE}” nos três campos
-                  </button>
-                </div>
+                {abaAtivaGerador === 'metodologia' && (
+                  <div className="p-3 rounded-xl bg-[var(--paper)] border border-[var(--line)] space-y-3">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <label className="flex items-start gap-2.5 text-xs font-semibold text-[var(--ink)] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={metodologiaEmEtapas}
+                          onChange={(e) => setMetodologiaEmEtapas(e.target.checked)}
+                          className="mt-0.5 h-4 w-4 accent-[#1565D8]"
+                        />
+                        <span>
+                          Metodologia de engenharia em etapas
+                          <span className="block font-normal text-[var(--muted)]">
+                            Cada etapa abaixo vira um card no PDF. Edite título, badge, descrição e entregável.
+                          </span>
+                        </span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={restaurarMetodologiaGerador}
+                        className="px-2.5 py-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] hover:bg-[var(--line)]/40 text-[11px] font-bold text-[var(--ink)] flex items-center gap-1.5 cursor-pointer transition-colors"
+                        title="Restaura o título e as 5 etapas técnicas padrão da VL Engenharia"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5 text-amber-500" />
+                        <span>Restaurar padrão</span>
+                      </button>
+                    </div>
 
-                <label className="flex items-start gap-2.5 text-xs font-semibold text-[var(--ink)] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={metodologiaEmEtapas}
-                    onChange={(e) => setMetodologiaEmEtapas(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-[#1565D8]"
-                  />
-                  <span>
-                    Metodologia de engenharia em etapas
-                    <span className="block font-normal text-[var(--muted)]">
-                      Selecionada por padrão · 5 fases com inspeção, checklists normativos, ensaios, análise de risco e laudo com ART.
-                    </span>
-                  </span>
-                </label>
+                    <label className="block text-xs font-bold text-[var(--ink)]">
+                      <span className="mb-1 block">Título da seção no PDF</span>
+                      <input
+                        type="text"
+                        value={tituloMetodologiaGerador}
+                        onChange={(e) => setTituloMetodologiaGerador(e.target.value)}
+                        placeholder={TITULO_METODOLOGIA_PADRAO}
+                        className="w-full p-2.5 text-xs font-bold border border-[var(--line)] rounded-xl bg-[var(--card)] text-[var(--ink)]"
+                      />
+                    </label>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <label className="block text-xs font-bold text-[var(--ink)]">
-                    <span className="mb-1 block">Ativos inspecionados</span>
-                    <input
-                      type="text"
-                      list="opcoes-texto-operacional"
-                      value={ativosInspecionados}
-                      onChange={(e) => setAtivosInspecionados(e.target.value)}
-                      placeholder={TEXTO_OPERACIONAL_PADRAO.ativosInspecionados}
-                      className="w-full p-2 text-xs border border-[var(--line)] rounded-lg bg-[var(--card)] text-[var(--ink)]"
-                    />
-                  </label>
-                  <label className="block text-xs font-bold text-[var(--ink)]">
-                    <span className="mb-1 block">Horas técnicas</span>
-                    <input
-                      type="text"
-                      list="opcoes-texto-operacional"
-                      value={horasTecnicas}
-                      onChange={(e) => setHorasTecnicas(e.target.value)}
-                      placeholder={TEXTO_OPERACIONAL_PADRAO.horasTecnicas}
-                      className="w-full p-2 text-xs border border-[var(--line)] rounded-lg bg-[var(--card)] text-[var(--ink)]"
-                    />
-                  </label>
-                  <label className="block text-xs font-bold text-[var(--ink)]">
-                    <span className="mb-1 block">Mobilização</span>
-                    <input
-                      type="text"
-                      list="opcoes-texto-operacional"
-                      value={mobilizacao}
-                      onChange={(e) => setMobilizacao(e.target.value)}
-                      placeholder={TEXTO_OPERACIONAL_PADRAO.mobilizacao}
-                      className="w-full p-2 text-xs border border-[var(--line)] rounded-lg bg-[var(--card)] text-[var(--ink)]"
-                    />
-                  </label>
-                </div>
-                <datalist id="opcoes-texto-operacional">
-                  {OPCOES_TEXTO_OPERACIONAL.map(opcao => (
-                    <option key={opcao} value={opcao} />
-                  ))}
-                </datalist>
+                    <div className="flex items-center gap-1.5 flex-wrap text-[10px]">
+                      <span className="text-[var(--muted)] font-bold uppercase">Sugestões:</span>
+                      {[
+                        'Metodologia de engenharia em etapas',
+                        'Metodologia de ensaios físicos e afins',
+                        'Metodologia de conformidade técnica e ensaios',
+                        'Metodologia diagnóstica pericial',
+                      ].map((sugestao) => (
+                        <button
+                          key={sugestao}
+                          type="button"
+                          onClick={() => setTituloMetodologiaGerador(sugestao)}
+                          className={`px-2 py-0.5 rounded-md border font-semibold cursor-pointer transition-colors ${
+                            tituloMetodologiaGerador === sugestao
+                              ? 'bg-[#1565D8] text-white border-[#1565D8]'
+                              : 'bg-[var(--card)] hover:bg-[#1565D8]/10 text-[var(--muted)] hover:text-[#1565D8] border-[var(--line)]'
+                          }`}
+                        >
+                          {sugestao}
+                        </button>
+                      ))}
+                    </div>
 
-                <label className="block text-xs font-bold text-[var(--ink)]">
-                  <span className="mb-1 block">Nota Fiscal (NFS-e)</span>
-                  <select
-                    value={incluiNotaFiscal ? 'com' : 'sem'}
-                    onChange={(e) => setIncluiNotaFiscal(e.target.value === 'com')}
-                    className="w-full p-2.5 text-xs border border-[var(--line)] rounded-lg bg-[var(--card)] text-[var(--ink)]"
-                  >
-                    <option value="com">Com Nota Fiscal (NFS-e)</option>
-                    <option value="sem">Sem Nota Fiscal (NFS-e)</option>
-                  </select>
-                </label>
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <span className="text-xs font-bold text-[var(--ink)]">
+                        Etapas da metodologia ({fasesMetodologiaGerador.length})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={adicionarFaseGerador}
+                        className="px-3 py-1.5 rounded-lg bg-[#1565D8] hover:bg-blue-700 text-white text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Nova etapa</span>
+                      </button>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {fasesMetodologiaGerador.map((fase, idx) => {
+                        const isAtiva = fase.ativa !== false;
+                        const numeroSeq = fasesMetodologiaGerador
+                          .slice(0, idx + 1)
+                          .filter(f => f.ativa !== false)
+                          .length;
+
+                        return (
+                          <div
+                            key={fase.id}
+                            className={`rounded-xl border transition-all ${
+                              isAtiva
+                                ? 'bg-[var(--card)] border-[var(--line)] shadow-xs'
+                                : 'bg-[var(--line)]/20 border-[var(--line)] opacity-70'
+                            }`}
+                          >
+                            <div className="p-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)]">
+                              <div className="flex items-center gap-2">
+                                <label className="flex items-center gap-2 cursor-pointer select-none">
+                                  <input
+                                    type="checkbox"
+                                    checked={isAtiva}
+                                    onChange={(e) => atualizarFaseGerador(fase.id, 'ativa', e.target.checked)}
+                                    className="w-4 h-4 accent-[#1565D8] cursor-pointer"
+                                  />
+                                  <span className={`text-[11px] font-bold ${isAtiva ? 'text-[var(--ink)]' : 'text-[var(--muted)]'}`}>
+                                    {isAtiva ? 'Incluída no PDF' : 'Oculta'}
+                                  </span>
+                                </label>
+                                <span className="px-2 py-0.5 rounded-md font-mono text-[10px] font-black bg-[#0B1E3D] text-[#D4AF37]">
+                                  FASE {isAtiva ? String(numeroSeq).padStart(2, '0') : '--'}
+                                </span>
+                              </div>
+
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => moverFaseGerador(idx, 'up')}
+                                  disabled={idx === 0}
+                                  className="p-1 rounded text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--line)]/50 disabled:opacity-30 cursor-pointer"
+                                  title="Mover para cima"
+                                >
+                                  <ArrowUp className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => moverFaseGerador(idx, 'down')}
+                                  disabled={idx === fasesMetodologiaGerador.length - 1}
+                                  className="p-1 rounded text-[var(--muted)] hover:text-[var(--ink)] hover:bg-[var(--line)]/50 disabled:opacity-30 cursor-pointer"
+                                  title="Mover para baixo"
+                                >
+                                  <ArrowDown className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => removerFaseGerador(fase.id)}
+                                  className="p-1 rounded text-rose-500 hover:bg-rose-500/10 cursor-pointer"
+                                  title="Excluir etapa"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            <div className="p-2.5 space-y-2.5">
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                                <label className="block text-[11px] font-bold text-[var(--ink)] sm:col-span-2">
+                                  <span className="mb-1 block">Título da etapa</span>
+                                  <input
+                                    type="text"
+                                    value={fase.titulo}
+                                    onChange={(e) => atualizarFaseGerador(fase.id, 'titulo', e.target.value)}
+                                    placeholder="Título descritivo da etapa..."
+                                    className="w-full p-2 text-xs font-bold border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)]"
+                                  />
+                                </label>
+                                <label className="block text-[11px] font-bold text-[var(--ink)]">
+                                  <span className="mb-1 block">Badge / categoria</span>
+                                  <input
+                                    type="text"
+                                    value={fase.subtituloBadge || ''}
+                                    onChange={(e) => atualizarFaseGerador(fase.id, 'subtituloBadge', e.target.value)}
+                                    placeholder="Ex: Vistoria de campo"
+                                    className="w-full p-2 text-xs border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)]"
+                                  />
+                                </label>
+                              </div>
+
+                              <label className="block text-[11px] font-bold text-[var(--ink)]">
+                                <span className="mb-1 block">Descrição técnica (texto do PDF)</span>
+                                <textarea
+                                  rows={2}
+                                  value={fase.descricao}
+                                  onChange={(e) => atualizarFaseGerador(fase.id, 'descricao', e.target.value)}
+                                  placeholder="Procedimento técnico, normas aplicadas e ensaios realizados..."
+                                  className="w-full p-2 text-xs border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] resize-y"
+                                />
+                              </label>
+
+                              <label className="block text-[11px] font-bold text-[var(--ink)]">
+                                <span className="mb-1 block">Entregável específico</span>
+                                <input
+                                  type="text"
+                                  value={fase.entregavel}
+                                  onChange={(e) => atualizarFaseGerador(fase.id, 'entregavel', e.target.value)}
+                                  placeholder="Ex: Relatório de conformidade item a item."
+                                  className="w-full p-2 text-xs border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)]"
+                                />
+                              </label>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {fasesMetodologiaGerador.length === 0 && (
+                      <p className="text-[11px] text-[var(--muted)] italic">
+                        Nenhuma etapa cadastrada. Clique em “Nova etapa” para montar a metodologia do PDF.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {abaAtivaGerador === 'operacional' && (
+                  <div className="p-3 rounded-xl bg-[var(--paper)] border border-[var(--line)] space-y-3">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="font-bold uppercase tracking-wider text-[var(--blue)] text-xs">
+                        Informações Técnicas Operacionais & NFS-e
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAtivosInspecionados(A_COMBINAR_COM_CLIENTE);
+                          setHorasTecnicas(A_COMBINAR_COM_CLIENTE);
+                          setMobilizacao(A_COMBINAR_COM_CLIENTE);
+                        }}
+                        className="text-[11px] font-semibold text-[#1565D8] hover:underline cursor-pointer"
+                      >
+                        Usar “{A_COMBINAR_COM_CLIENTE}” nos três campos
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <label className="block text-xs font-bold text-[var(--ink)]">
+                        <span className="mb-1 block">Ativos inspecionados</span>
+                        <input
+                          type="text"
+                          list="opcoes-texto-operacional"
+                          value={ativosInspecionados}
+                          onChange={(e) => setAtivosInspecionados(e.target.value)}
+                          placeholder={TEXTO_OPERACIONAL_PADRAO.ativosInspecionados}
+                          className="w-full p-2 text-xs border border-[var(--line)] rounded-lg bg-[var(--card)] text-[var(--ink)]"
+                        />
+                      </label>
+                      <label className="block text-xs font-bold text-[var(--ink)]">
+                        <span className="mb-1 block">Horas técnicas</span>
+                        <input
+                          type="text"
+                          list="opcoes-texto-operacional"
+                          value={horasTecnicas}
+                          onChange={(e) => setHorasTecnicas(e.target.value)}
+                          placeholder={TEXTO_OPERACIONAL_PADRAO.horasTecnicas}
+                          className="w-full p-2 text-xs border border-[var(--line)] rounded-lg bg-[var(--card)] text-[var(--ink)]"
+                        />
+                      </label>
+                      <label className="block text-xs font-bold text-[var(--ink)]">
+                        <span className="mb-1 block">Mobilização</span>
+                        <input
+                          type="text"
+                          list="opcoes-texto-operacional"
+                          value={mobilizacao}
+                          onChange={(e) => setMobilizacao(e.target.value)}
+                          placeholder={TEXTO_OPERACIONAL_PADRAO.mobilizacao}
+                          className="w-full p-2 text-xs border border-[var(--line)] rounded-lg bg-[var(--card)] text-[var(--ink)]"
+                        />
+                      </label>
+                    </div>
+                    <datalist id="opcoes-texto-operacional">
+                      {OPCOES_TEXTO_OPERACIONAL.map(opcao => (
+                        <option key={opcao} value={opcao} />
+                      ))}
+                    </datalist>
+
+                    <label className="block text-xs font-bold text-[var(--ink)]">
+                      <span className="mb-1 block">Nota Fiscal (NFS-e)</span>
+                      <select
+                        value={incluiNotaFiscal ? 'com' : 'sem'}
+                        onChange={(e) => setIncluiNotaFiscal(e.target.value === 'com')}
+                        className="w-full p-2.5 text-xs border border-[var(--line)] rounded-lg bg-[var(--card)] text-[var(--ink)]"
+                      >
+                        <option value="com">Com Nota Fiscal (NFS-e)</option>
+                        <option value="sem">Sem Nota Fiscal (NFS-e)</option>
+                      </select>
+                    </label>
+                  </div>
+                )}
               </div>
 
               {/* Action Buttons */}

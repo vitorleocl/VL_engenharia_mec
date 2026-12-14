@@ -315,7 +315,11 @@ export const PropostaViewerModal: React.FC<PropostaViewerModalProps> = ({
       // Etapa 2: Escopo Técnico das Atividades (Metodologia)
       const isEtapa2 = s.id === 'etapa2' || s.numero === 10 || (s.titulo && (s.titulo.toLowerCase().includes('etapa 2') || s.titulo.toLowerCase().includes('metodologia')));
       if (isEtapa2 && (!conteudo || !conteudo.includes('FASE 01'))) {
-        conteudo = gerarHtmlEtapa2Metodologia(orcamento.normasTecnicas || 'ABNT NBR, NR-11, NR-12, NR-13');
+        conteudo = gerarHtmlEtapa2Metodologia(
+          orcamento.normasTecnicas || 'ABNT NBR, NR-11, NR-12, NR-13',
+          orcamento.metodologiaFases,
+          orcamento.tituloMetodologia
+        );
       }
 
       // Etapa 3: Prazo, Pagamento & Investimento com Memorial de Cálculo

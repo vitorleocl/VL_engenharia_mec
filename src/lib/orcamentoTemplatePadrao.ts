@@ -1232,7 +1232,7 @@ export function gerarSecoesPadraoOrcamentoLegado(
       numero: 10,
       titulo: 'Etapa 2 - Escopo Técnico das Atividades (Metodologia)',
       subtitulo: 'FASES, CHECKLISTS E ENSAIOS EM 4 ETAPAS',
-      conteudoHtml: gerarHtmlEtapa2Metodologia(normas)
+      conteudoHtml: gerarHtmlEtapa2Metodologia(normas, orcamento.metodologiaFases, orcamento.tituloMetodologia)
     },
     {
       id: 'operacional',
@@ -1334,10 +1334,10 @@ export function converterPaginasParaSecoes(
       conteudo = HTML_CARDS_CATALOGO_SERVICOS;
       titulo = 'Resumo de Nossos Serviços de Engenharia';
       subtitulo = 'CATÁLOGO DE LAUDOS E ADEQUAÇÕES INDUSTRIAIS';
-    } else if (isEtapa2 && (!conteudo.includes('FASE 01') || !conteudo.includes('Metodologia de Engenharia em 5 Fases'))) {
-      conteudo = gerarHtmlEtapa2Metodologia(normas);
+    } else if (isEtapa2 && !conteudo.includes('FASE 01')) {
+      conteudo = gerarHtmlEtapa2Metodologia(normas, orcamento?.metodologiaFases, orcamento?.tituloMetodologia);
       titulo = 'Etapa 2 - Escopo Técnico das Atividades (Metodologia)';
-      subtitulo = 'FASES, CHECKLISTS E ENSAIOS EM 5 ETAPAS';
+      subtitulo = 'FASES, CHECKLISTS E ENSAIOS EM ETAPAS';
     } else if (isEtapa3 && !conteudo.includes('INVESTIMENTO COMERCIAL LÍQUIDO') && !conteudo.includes('INVESTIMENTO CONFORME CENÁRIO SELECIONADO')) {
       conteudo = gerarHtmlEtapa3Investimento({
         valor,

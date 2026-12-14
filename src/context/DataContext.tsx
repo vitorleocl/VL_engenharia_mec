@@ -805,7 +805,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 ...p,
                 titulo: 'Etapa 2 - Escopo Técnico das Atividades (Metodologia)',
                 subtitulo: 'FASES, CHECKLISTS E ENSAIOS EM 4 ETAPAS',
-                conteudoHtml: gerarHtmlEtapa2Metodologia(normas),
+                conteudoHtml: gerarHtmlEtapa2Metodologia(normas, orcAtualizado.metodologiaFases, orcAtualizado.tituloMetodologia),
               };
             }
           }
