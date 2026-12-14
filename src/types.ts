@@ -249,6 +249,7 @@ export interface Orcamento {
   propostaGeradaEm?: string;
   imagemCapaUrl?: string;
   imagemCapaLegenda?: string;
+  capaApresentacao?: boolean; // capa de apresentação da empresa no PDF (padrão: ligada)
   // Novos campos estruturados para o Modelo Base A4 Vetorial (6 folhas)
   layoutVersao?: 'legado' | 'v2';
   emitidaEm?: string;
@@ -656,6 +657,10 @@ export interface Laudo {
   trechosIaPendentes?: { secaoId: string; revisado: boolean }[] | number;
   publicadoNoSite?: boolean;
   publicadoNoSiteEm?: string;
+  /** Card público do site (sem empresa, placa ou ativo), lido por /api/trabalhos-publicados. */
+  publicacaoSite?: TrabalhoPublicadoSite;
+  /** Vídeos mostrados na página pública de verificação (QR code do laudo). */
+  videosVerificacao?: VideoVerificacao[];
   laudoAssinadoPdfUrl?: string;
   laudoAssinadoPdfNome?: string;
   laudoAssinadoEm?: string;
@@ -664,9 +669,23 @@ export interface Laudo {
   atualizadoEm: string;
 }
 
+/** Vídeo anexado ao laudo para a página /verificar (Firebase Storage em laudos/{id}/videos). */
+export interface VideoVerificacao {
+  id: string;
+  url: string;
+  caminho: string;
+  nome: string;
+  legenda: string;
+  tamanho: number;
+  tipo: string;
+  enviadoEm: string;
+}
+
 export interface TrabalhoPublicadoSite {
   id: string;
   laudoId?: string;
+  /** Texto já sem empresa, placa e ativo (publicações a partir de dez/2026). */
+  anonimo?: boolean;
   titulo: string;
   badge: string;
   norma: string;

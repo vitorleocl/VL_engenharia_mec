@@ -13,7 +13,9 @@ import {
   Share2,
   Trash2,
   FileUp,
-  Globe
+  Globe,
+  Send,
+  Film
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
@@ -21,8 +23,12 @@ import { LaudoPdfExportModal } from './LaudoPdfExportModal';
 import { AnexarLaudoAssinadoModal } from './AnexarLaudoAssinadoModal';
 import { PublicarNoSiteModal } from './PublicarNoSiteModal';
 import { RenomearLaudoModal } from './RenomearLaudoModal';
+import { EnviarLaudoClienteModal } from './EnviarLaudoClienteModal';
+import { VideosVerificacaoModal } from './VideosVerificacaoModal';
 import { Laudo, TrabalhoPublicadoSite } from '../../types';
 import { resolverUrlPdfVisualizacao } from '../../lib/pdfStorage';
+import { ref as storageRef, uploadString, getDownloadURL } from 'firebase/storage';
+import { storage } from '../../lib/firebase';
 
 export const LaudosCentralView: React.FC = () => {
   const { 
@@ -51,6 +57,8 @@ export const LaudosCentralView: React.FC = () => {
   const [modalPdfAssinadoAberto, setModalPdfAssinadoAberto] = useState(false);
   const [laudoParaAnexarPdf, setLaudoParaAnexarPdf] = useState<Laudo | null>(null);
   const [laudoVisualizandoPdfAssinado, setLaudoVisualizandoPdfAssinado] = useState<Laudo | null>(null);
+  const [laudoParaEnviar, setLaudoParaEnviar] = useState<Laudo | null>(null);
+  const [laudoVideosId, setLaudoVideosId] = useState<string | null>(null);
   const [pdfPreviewSrc, setPdfPreviewSrc] = useState<string | null>(null);
   const [pdfPreviewErro, setPdfPreviewErro] = useState<string | null>(null);
   const [laudoParaPublicar, setLaudoParaPublicar] = useState<Laudo | null>(null);
@@ -223,9 +231,25 @@ export const LaudosCentralView: React.FC = () => {
   }, [laudos, clientes, busca, statusFiltro]);
 
   // Publish to site handler (called after confirming modal with chosen photo & title)
-  const handleConfirmarPublicarNoSite = async (novoTrabalho: TrabalhoPublicadoSite) => {
-    const laudoId = novoTrabalho.laudoId || novoTrabalho.id;
-    const agora = novoTrabalho.publicadoEm || new Date().toISOString();
+  const handleConfirmarPublicarNoSite = async (trabalhoModal: TrabalhoPublicadoSite) => {
+    const laudoId = trabalhoModal.laudoId || trabalhoModal.id;
+    const agora = trabalhoModal.publicadoEm || new Date().toISOString();
+    let novoTrabalho: TrabalhoPublicadoSite = trabalhoModal;
+
+    // Foto enviada do aparelho chega como data URL: vai para o Storage, para o card
+    // não pesar no documento do laudo e abrir para qualquer visitante.
+    if (novoTrabalho.foto && novoTrabalho.foto.startsWith('data:')) {
+      try {
+        const destino = storageRef(storage, `laudos/${laudoId}/site/capa-${Date.now()}.jpg`);
+        await uploadString(destino, novoTrabalho.foto, 'data_url');
+        novoTrabalho = { ...novoTrabalho, foto: await getDownloadURL(destino) };
+      } catch (erro) {
+        console.error('[Publicar no site] Falha ao enviar a foto:', erro);
+        const { foto: _semFoto, ...semFoto } = novoTrabalho;
+        novoTrabalho = semFoto as TrabalhoPublicadoSite;
+        showToast('A foto não foi enviada; o card usa a imagem padrão da categoria.');
+      }
+    }
 
     try {
       const existingRaw = localStorage.getItem('vl-publicados');
@@ -242,7 +266,8 @@ export const LaudosCentralView: React.FC = () => {
 
     setPublicadosIds(prev => new Set(prev).add(laudoId));
     setPublicacoesMap(prev => ({ ...prev, [laudoId]: novoTrabalho }));
-    atualizarLaudo(laudoId, { publicadoNoSite: true, publicadoNoSiteEm: agora });
+    // Fica no próprio laudo (Firestore): a página inicial lê pela rota /api/trabalhos-publicados.
+    atualizarLaudo(laudoId, { publicadoNoSite: true, publicadoNoSiteEm: agora, publicacaoSite: novoTrabalho });
 
     try {
       await fetch('/api/trabalhos-publicados', {
@@ -280,7 +305,7 @@ export const LaudosCentralView: React.FC = () => {
       delete copy[laudo.id];
       return copy;
     });
-    atualizarLaudo(laudo.id, { publicadoNoSite: false, publicadoNoSiteEm: null });
+    atualizarLaudo(laudo.id, { publicadoNoSite: false, publicadoNoSiteEm: null, publicacaoSite: null });
 
     try {
       await fetch('/api/trabalhos-publicados', {
@@ -530,6 +555,28 @@ export const LaudosCentralView: React.FC = () => {
                         >
                           <FileCheck2 className="w-3 h-3" />
                           <span>PDF Assinado</span>
+                        </button>
+                      )}
+                      {temPdfAssinado && !isCliente && (
+                        <button
+                          type="button"
+                          onClick={() => setLaudoParaEnviar(laudo)}
+                          className="mt-1.5 ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[#25D366]/10 text-[#128C4B] border border-[#25D366]/40 hover:bg-[#25D366]/20 transition-colors cursor-pointer"
+                          title="Enviar o laudo assinado ao cliente por WhatsApp ou e-mail"
+                        >
+                          <Send className="w-3 h-3" />
+                          <span>Enviar</span>
+                        </button>
+                      )}
+                      {!isCliente && (
+                        <button
+                          type="button"
+                          onClick={() => setLaudoVideosId(laudo.id)}
+                          className="mt-1.5 ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[var(--blue)]/10 text-[var(--blue)] border border-[var(--blue)]/30 hover:bg-[var(--blue)]/20 transition-colors cursor-pointer"
+                          title="Vídeos que aparecem na página de verificação (QR code)"
+                        >
+                          <Film className="w-3 h-3" />
+                          <span>Vídeos{laudo.videosVerificacao?.length ? ` (${laudo.videosVerificacao.length})` : ''}</span>
                         </button>
                       )}
                     </td>
@@ -1044,6 +1091,13 @@ export const LaudosCentralView: React.FC = () => {
       />
 
       {/* Modal: Visualizador In-App do PDF Assinado */}
+      {laudoParaEnviar && (
+        <EnviarLaudoClienteModal laudo={laudoParaEnviar} onClose={() => setLaudoParaEnviar(null)} />
+      )}
+      {laudoVideosId && !isCliente && (
+        <VideosVerificacaoModal laudo={laudos.find((l) => l.id === laudoVideosId) || null} onClose={() => setLaudoVideosId(null)} />
+      )}
+
       {laudoVisualizandoPdfAssinado && laudoVisualizandoPdfAssinado.laudoAssinadoPdfUrl && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(5,14,28,0.78)] backdrop-blur-xs"

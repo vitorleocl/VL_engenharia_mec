@@ -430,22 +430,24 @@ const SERVICOS_LISTA_BASE: ServicoItem[] = [
       },
       {
         id: 'veic-causa-raiz',
-        nome: 'Laudo Pericial de Análise de Falha Mecânica (Root Cause Analysis)',
+        nome: 'Laudo de Avaliação de Sinistro Veicular e de Frota com Análise de Causa Raiz e Nexo Causal',
         normaRef: 'Engenharia Forense · CREA-PE',
-        detalhe: 'Investigação pericial de quebra de componentes mecânicos (fadiga, falha de freio, eixos ou direção) para processos judiciais e seguradoras.',
+        detalhe: 'Avaliação técnica de sinistros em veículos leves, pesados e frotas: levantamento de danos, compatibilidade com a dinâmica relatada, causa raiz e nexo causal, para seguradoras, frotistas e processos judiciais.',
         checklistSugerido: [
-          'Histórico de manutenção, ordens de serviço e intervenções prévias',
-          'Análise metalográfica/fratográfica de componentes fraturados',
-          'Investigação de sobrecarga mecânica, fadiga ou defeito de montagem',
-          'Nexo causal entre intervenção prévia e sinistro ocorrido',
-          'Enquadramento jurídico perante o Código de Defesa do Consumidor'
+          'Documentos do sinistro, apólice, BO e CRLV conferidos',
+          'Levantamento e classificação dos danos',
+          'Compatibilidade dos danos com a dinâmica relatada',
+          'Histórico de manutenção, condutor e gestão da frota',
+          'Causa raiz (Ishikawa, 5 Porquês) e nexo causal'
         ],
         secoesSugeridas: [
-          '1. Histórico dos Fatos e Sintomas Apresentados',
-          '2. Exame Físico Pericial das Peças Danificadas',
-          '3. Análise da Causa Raiz da Ruptura Mecânica',
-          '4. Avaliação do Nexo de Causalidade e Responsabilidade',
-          '5. Respostas aos Quesitos Técnicos Periciais'
+          '1. Objeto, Quesitos e Documentos do Sinistro',
+          '2. Identificação do Veículo e da Frota',
+          '3. Vistoria e Levantamento de Danos',
+          '4. Dinâmica do Evento, Condutor e Operação',
+          '5. Manutenção e Gestão da Frota',
+          '6. Análise de Causa Raiz e Nexo Causal',
+          '7. Conclusão, Recomendações e Respostas aos Quesitos'
         ]
       }
     ]
@@ -1335,10 +1337,25 @@ const SERVICOS_LISTA_BASE: ServicoItem[] = [
   }
 ];
 
+/**
+ * Subtipos cujo nome e escopo foram redefinidos no código. Catálogos já salvos
+ * (Firestore/navegador) recebem o nome e a descrição novos, mantendo o mesmo id.
+ */
+const SUBTIPOS_REDEFINIDOS = new Set(['veic-causa-raiz']);
+
 function aplicarChecklistsMarkdown(servicos: ServicoItem[]): ServicoItem[] {
+  const padroesRedefinidos = new Map(
+    SERVICOS_LISTA_BASE.flatMap((servico) => servico.subtipos)
+      .filter((subtipo) => subtipo.id && SUBTIPOS_REDEFINIDOS.has(subtipo.id))
+      .map((subtipo) => [subtipo.id as string, subtipo]),
+  );
   return servicos.map((servico) => ({
     ...servico,
-    subtipos: servico.subtipos.map((subtipo) => {
+    subtipos: servico.subtipos.map((subtipoOriginal) => {
+      const padrao = subtipoOriginal.id ? padroesRedefinidos.get(subtipoOriginal.id) : undefined;
+      const subtipo = padrao
+        ? { ...subtipoOriginal, nome: padrao.nome, normaRef: padrao.normaRef, detalhe: padrao.detalhe }
+        : subtipoOriginal;
       const roteiro = subtipo.id ? CHECKLISTS_CATALOGO_MARKDOWN[subtipo.id] : undefined;
       if (!roteiro) return subtipo;
       const checklistDetalhado = roteiro.items.map(({ number, item, criterion }) => ({

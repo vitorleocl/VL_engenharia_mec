@@ -871,52 +871,112 @@ export const CHECKLISTS_CATALOGO_MARKDOWN: Record<string, ChecklistCatalogoSecao
   },
   "veic-causa-raiz": {
     "number": "7.3",
-    "title": "Laudo Pericial de Análise de Falha Mecânica (Root Cause Analysis)",
+    "title": "Laudo de Avaliação de Sinistro Veicular e de Frota com Análise de Causa Raiz e Nexo Causal",
     "items": [
       {
         "number": "7.3.1",
-        "item": "Preservação das evidências",
-        "criterion": "Componente falhado guardado, identificado e com cadeia de custódia registrada"
+        "item": "Escopo, objetivo e quesitos",
+        "criterion": "Contratante (seguradora, frotista ou juízo), objeto da avaliação e quesitos registrados antes da vistoria"
       },
       {
         "number": "7.3.2",
-        "item": "Histórico do veículo",
-        "criterion": "Manutenções, quilometragem e condições de uso levantadas"
+        "item": "Documentos do sinistro",
+        "criterion": "Apólice, aviso de sinistro, boletim de ocorrência e comunicações das partes reunidos, quando houver"
       },
       {
         "number": "7.3.3",
-        "item": "Descrição do evento",
-        "criterion": "Relato das circunstâncias da falha, com fontes e data"
+        "item": "Documentação do veículo (CRLV)",
+        "criterion": "CRLV conferido e fotografado: placa, RENAVAM, proprietário, ano/modelo, espécie/tipo e licenciamento"
       },
       {
         "number": "7.3.4",
-        "item": "Inspeção do componente",
-        "criterion": "Fratura, desgaste, deformação e corrosão fotografados e descritos"
+        "item": "Chassi (VIN), motor e implemento",
+        "criterion": "Gravações conferidas com o CRLV, sem sinais de adulteração; implemento, carroceria e modificações registrados"
       },
       {
         "number": "7.3.5",
-        "item": "Análise do modo de falha",
-        "criterion": "Fadiga, sobrecarga, desgaste, defeito de material ou montagem diferenciados"
+        "item": "Hodômetro, horímetro e identificação na frota",
+        "criterion": "Leitura fotografada; número de frota, prefixo ou centro de custo registrados quando houver"
       },
       {
         "number": "7.3.6",
-        "item": "Componentes associados",
-        "criterion": "Freio, eixos, direção ou transmissão relacionados analisados"
+        "item": "Segurança e liberação do local",
+        "criterion": "Veículo imobilizado, calçado, motor desligado e área sinalizada antes da vistoria"
       },
       {
         "number": "7.3.7",
-        "item": "Ensaios complementares",
-        "criterion": "Ensaios de materiais indicados quando necessários, com laboratório credenciado"
+        "item": "Registro fotográfico e preservação das evidências",
+        "criterion": "Vistas gerais com placa visível e detalhes com escala; peças e vestígios preservados sem limpeza ou reparo"
       },
       {
         "number": "7.3.8",
-        "item": "Causa raiz e nexo causal",
-        "criterion": "Causa apontada com evidência, descartando as hipóteses alternativas"
+        "item": "Levantamento de danos",
+        "criterion": "Danos localizados por região e peça, descritos e classificados, incluindo estrutura, cabine e chassi"
       },
       {
         "number": "7.3.9",
-        "item": "Conclusão e limitações",
-        "criterion": "Parecer claro, com o que não foi possível apurar"
+        "item": "Sistemas de segurança",
+        "criterion": "Freios, direção, suspensão, pneus, rodas, iluminação e sistema elétrico verificados quanto a dano ou falha"
+      },
+      {
+        "number": "7.3.10",
+        "item": "Danos pré-existentes e desgaste",
+        "criterion": "Danos anteriores, reparos antigos, oxidação e desgaste distinguidos dos danos do evento"
+      },
+      {
+        "number": "7.3.11",
+        "item": "Descrição do evento e dinâmica relatada",
+        "criterion": "Data, hora, trajeto, sequência dos fatos e relatos registrados com fonte; tacógrafo ou telemetria lidos quando houver"
+      },
+      {
+        "number": "7.3.12",
+        "item": "Local do sinistro",
+        "criterion": "Endereço, via, pavimento, clima e iluminação descritos; vestígios registrados quando possível"
+      },
+      {
+        "number": "7.3.13",
+        "item": "Condutor e operação",
+        "criterion": "Condutor identificado, CNH e jornada verificadas; tipo de operação e carga no momento registrados quando relevantes"
+      },
+      {
+        "number": "7.3.14",
+        "item": "Histórico de manutenção e notas fiscais",
+        "criterion": "Ordens de serviço, reparos recentes, oficinas e notas de peças e serviços levantados"
+      },
+      {
+        "number": "7.3.15",
+        "item": "Gestão da frota",
+        "criterion": "Checklist pré-uso, inspeções periódicas, sinistros anteriores e procedimentos operacionais verificados"
+      },
+      {
+        "number": "7.3.16",
+        "item": "Compatibilidade dos danos com a dinâmica",
+        "criterion": "Localização, sentido e intensidade dos danos comparados com a versão apresentada do evento"
+      },
+      {
+        "number": "7.3.17",
+        "item": "Modo de falha",
+        "criterion": "Falha classificada (mecânica, elétrica, térmica ou de operação), com ensaios complementares indicados quando necessários"
+      },
+      {
+        "number": "7.3.18",
+        "item": "Levantamento e teste de hipóteses",
+        "criterion": "Causas plausíveis listadas e cada uma confirmada ou descartada com evidência"
+      },
+      {
+        "number": "7.3.19",
+        "item": "Causa raiz e fatores contribuintes",
+        "criterion": "Causa física, humana e de gestão distinguidas e concausas hierarquizadas"
+      },
+      {
+        "number": "7.3.20",
+        "item": "Nexo causal e responsabilidade técnica",
+        "criterion": "Relação entre evento e danos demonstrada e origem técnica apontada (manutenção, operação, fabricante ou terceiro), sem juízo jurídico"
+      },
+      {
+        "number": "7.3.21",
+        "item": "Recomendações à frota",
+        "criterion": "Ações corretivas e preventivas para evitar recorrência, com prioridade"
       }
     ]
   },

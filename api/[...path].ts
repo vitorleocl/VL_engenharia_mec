@@ -340,8 +340,61 @@ function mcpFotosItem(i: any): { url: string; legenda?: string }[] {
     return true;
   });
 }
-function mcpFotosChecklist(x: any) {
-  return [...(x.itens || []), ...(x.itensExtras || [])].flatMap((i: any) => mcpFotosItem(i).map((f) => ({
+/**
+ * Impressão digital do conteúdo da foto. O site grava a mesma imagem em vários campos
+ * (fotos, fotosUrls, fotoUrl), e cada campo pode ter sido enviado ao Storage como um
+ * arquivo separado: caminhos diferentes, bytes iguais. O md5 do Storage (só metadados,
+ * sem baixar a foto) ou o hash da data URL identifica essas cópias.
+ */
+const mcpImpressoes = new Map<string, string>();
+async function mcpImpressaoFoto(url: string): Promise<string> {
+  const chave = mcpChaveFoto(url);
+  const salva = mcpImpressoes.get(chave);
+  if (salva) return salva;
+  let impressao = chave;
+  if (url.startsWith('data:')) {
+    // Mesmo formato do md5Hash do Storage (base64 do md5 dos bytes), para casar a cópia
+    // embutida com a cópia enviada ao Storage.
+    const bytes = Buffer.from(url.slice(url.indexOf(',') + 1), 'base64');
+    impressao = 'md5:' + crypto.createHash('md5').update(bytes).digest('base64');
+  } else {
+    try {
+      const u = new URL(url);
+      if (u.protocol === 'https:' && MCP_HOSTS_FOTO.test(u.hostname) && /\/o\/[^/]+$/.test(u.pathname)) {
+        const r = await fetch(u.origin + u.pathname, { headers: { Authorization: `Bearer ${await mcpAcesso()}` } });
+        if (r.ok) {
+          const meta: any = await r.json().catch(() => ({}));
+          if (meta?.md5Hash) impressao = 'md5:' + meta.md5Hash;
+        }
+      }
+    } catch { /* tenta baixar abaixo */ }
+    if (!impressao.startsWith('md5:')) {
+      // Sem metadados: baixa a foto e calcula o md5 dos bytes.
+      const baixada = await mcpFotoDataUrl(url).catch(() => ({} as { dataUrl?: string }));
+      if (baixada.dataUrl) {
+        const bytes = Buffer.from(baixada.dataUrl.slice(baixada.dataUrl.indexOf(',') + 1), 'base64');
+        impressao = 'md5:' + crypto.createHash('md5').update(bytes).digest('base64');
+      }
+    }
+  }
+  mcpImpressoes.set(chave, impressao);
+  return impressao;
+}
+/** Fotos do item sem cópias do mesmo conteúdo. */
+async function mcpFotosItemUnicas(i: any): Promise<{ url: string; legenda?: string }[]> {
+  const fotos = mcpFotosItem(i);
+  const impressoes = await Promise.all(fotos.map((f) => mcpImpressaoFoto(f.url)));
+  const vistas = new Set<string>();
+  return fotos.filter((_, k) => {
+    if (vistas.has(impressoes[k])) return false;
+    vistas.add(impressoes[k]);
+    return true;
+  });
+}
+async function mcpFotosChecklist(x: any) {
+  const itens = [...(x.itens || []), ...(x.itensExtras || [])];
+  const porItem = await Promise.all(itens.map((i: any) => mcpFotosItemUnicas(i)));
+  return itens.flatMap((i: any, k: number) => porItem[k].map((f) => ({
     ...f, itemNumero: i.numero || i.codigoItem, item: i.descricao || i.campo,
   })));
 }
@@ -484,18 +537,19 @@ async function mcpExecutar(nome: string, a: Record<string, any>): Promise<unknow
     case 'obter_checklist': {
       const x = (await mcpColecao('checklistsCampo')).find((c) => c.id === a.id);
       if (!x) throw new Error('Checklist não encontrado.');
+      const fotosPorItem = await mcpFotosChecklist(x);
       const itens = [...(x.itens || []), ...(x.itensExtras || [])].map((i: any) => ({
         numero: i.numero || i.codigoItem, item: i.descricao || i.campo, status: i.status, valor: i.valor ?? i.valorResposta, unidade: i.unidade,
         obs: i.observacao, criticidade: i.criticidade, norma: i.referenciaNormativa || i.criterioReferencia, acao: i.acaoRecomendada,
-        fotos: mcpFotosItem(i).length,
+        fotos: fotosPorItem.filter((f) => f.itemNumero === (i.numero || i.codigoItem)).length,
       }));
       return { id: x.id, numero: x.numero, tipo: x.tipoLaudoNome, clienteId: x.clienteId, clienteNome: x.clienteNome, ativoId: x.ativoId, ativoIdentificacao: x.ativoIdentificacao,
-        data: x.dataPreenchimento, responsavel: x.responsavelNome, conclusao: x.conclusaoAutomatica, fotosTotal: mcpFotosChecklist(x).length, itens };
+        data: x.dataPreenchimento, responsavel: x.responsavelNome, conclusao: x.conclusaoAutomatica, fotosTotal: fotosPorItem.length, itens };
     }
     case 'obter_fotos_checklist': {
       const x = (await mcpColecao('checklistsCampo')).find((c) => c.id === a.id);
       if (!x) throw new Error('Checklist não encontrado.');
-      const todas = mcpFotosChecklist(x), inicio = Math.max(0, Number(a.inicio) || 0), lim = Math.min(6, Math.max(1, Number(a.limite) || 3));
+      const todas = await mcpFotosChecklist(x), inicio = Math.max(0, Number(a.inicio) || 0), lim = Math.min(6, Math.max(1, Number(a.limite) || 3));
       const fotos = [];
       for (const [k, f] of todas.slice(inicio, inicio + lim).entries()) {
         const r = await mcpFotoDataUrl(f.url).catch(() => ({ erro: 'falha ao baixar' } as { dataUrl?: string; erro?: string }));
@@ -596,7 +650,61 @@ async function verificarLaudoPublico(res: ServerResponse, url: URL): Promise<voi
   const laudo: Record<string, unknown> = {};
   for (const c of campos) if (l[c] != null && l[c] !== '') laudo[c] = l[c];
   if (l.artArquivoUrl) laudo.artArquivoUrl = 'anexada';
+  // Vídeos que a equipe escolheu mostrar na verificação: só o link do Storage e a legenda.
+  if (Array.isArray(l.videosVerificacao)) {
+    const videos = l.videosVerificacao
+      .filter((v: any) => v && typeof v.url === 'string' && /^https:\/\/firebasestorage\.googleapis\.com\//.test(v.url))
+      .slice(0, 10)
+      .map((v: any) => ({ url: v.url, legenda: String(v.legenda || '').slice(0, 140), tipo: String(v.tipo || 'video/mp4') }));
+    if (videos.length) laudo.videos = videos;
+  }
   responder(res, 200, { encontrado: true, laudo });
+}
+
+/* Trabalhos publicados no site (página inicial). Os dados ficam no próprio laudo
+   (publicadoNoSite + publicacaoSite), que só a equipe grava; esta rota lê no servidor e
+   devolve só o card público, sem empresa, placa, CNPJ ou ativo. */
+const PUB_PLACA = /\b[A-Z]{3}-?\d[A-Z0-9]\d{2}\b/gi;
+const PUB_DOC = /\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b|\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g;
+const PUB_COD = /\b(?:LAR|VL|LAU|CHK|PROP|NR\d+|VEIC(?:-[A-Z]+)?)-[A-Z0-9-]*\d{3,}\b/gi;
+function pubLimpar(texto: any, termos: any[] = []): string {
+  let r = String(texto || '');
+  for (const t of termos.map((x) => String(x || '').trim()).filter((x) => x.length >= 3).sort((a, b) => b.length - a.length)) {
+    r = r.split(t).join('').replace(new RegExp(t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '');
+  }
+  return r.replace(/\bART\s*(?:n[ºo°.]?\s*)?\d{5,}\b/gi, 'ART').replace(PUB_COD, '').replace(PUB_DOC, '').replace(PUB_PLACA, '')
+    .replace(/\(\s*[,/·-]?\s*\)/g, '').replace(/(?:\s*[·•|,-]\s*){2,}/g, ' · ').replace(/\s+([,.;:)])/g, '$1')
+    .replace(/^\s*[·•|,;:-]\s*|\s*[·•|,;:-]\s*$/g, '').replace(/\s{2,}/g, ' ').trim();
+}
+async function trabalhosPublicados(res: ServerResponse): Promise<void> {
+  const laudos = await mcpColecao('laudos');
+  const trabalhos = laudos
+    .filter((l) => l.publicadoNoSite === true)
+    .map((l) => {
+      const p = (l.publicacaoSite && typeof l.publicacaoSite === 'object') ? l.publicacaoSite : {};
+      const termos = [l.clienteNome, l.clienteCnpj, l.ativoIdentificacao];
+      const titulo = pubLimpar(p.titulo || l.tipo || 'Laudo técnico', termos) || 'Laudo técnico';
+      const local = typeof p.local === 'string' ? pubLimpar(p.local, termos) : '';
+      const anonimo = p.anonimo === true;
+      return {
+        id: String(l.id),
+        laudoId: String(l.id),
+        anonimo: true,
+        titulo,
+        badge: pubLimpar(p.badge || 'Laudo emitido', termos),
+        norma: pubLimpar(p.norma || l.normasReferencia || 'CREA-PE', termos),
+        escopo: anonimo && p.escopo ? pubLimpar(p.escopo, termos) : (local ? `Atendimento técnico em ${local.replace(/\s*·\s*/, '/')}` : 'Laudo técnico com ART registrada no CREA-PE'),
+        prazo: 'ART registrada no CREA-PE',
+        resumo: anonimo && p.resumo ? pubLimpar(p.resumo, termos) : `${titulo}, com vistoria em campo, registro fotográfico e ART registrada no CREA-PE.`,
+        local,
+        ...(typeof p.foto === 'string' && /^https:\/\//.test(p.foto) ? { foto: p.foto } : {}),
+        ...(p.categoriaFoto ? { categoriaFoto: String(p.categoriaFoto) } : {}),
+        publicadoEm: String(p.publicadoEm || l.publicadoNoSiteEm || l.atualizadoEm || ''),
+      };
+    })
+    .sort((a, b) => b.publicadoEm.localeCompare(a.publicadoEm));
+  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  responder(res, 200, { trabalhos });
 }
 
 export default async function handler(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -627,6 +735,10 @@ export default async function handler(request: IncomingMessage, response: Server
     }
     if (caminho === '/api/verificar' && metodo === 'GET') {
       await verificarLaudoPublico(response, url);
+      return;
+    }
+    if (caminho === '/api/trabalhos-publicados' && metodo === 'GET') {
+      await trabalhosPublicados(response);
       return;
     }
     if (caminho === '/api/proxy-image' && metodo === 'GET') {

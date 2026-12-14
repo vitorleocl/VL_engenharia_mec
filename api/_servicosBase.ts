@@ -413,22 +413,34 @@ export const SERVICOS_BASE = [
    },
    {
     "id": "veic-causa-raiz",
-    "nome": "Laudo Pericial de Análise de Falha Mecânica (Root Cause Analysis)",
+    "nome": "Laudo de Avaliação de Sinistro Veicular e de Frota com Análise de Causa Raiz e Nexo Causal",
     "normaRef": "Engenharia Forense · CREA-PE",
-    "detalhe": "Investigação pericial de quebra de componentes mecânicos (fadiga, falha de freio, eixos ou direção) para processos judiciais e seguradoras.",
+    "detalhe": "Avaliação técnica de sinistros em veículos leves, pesados e frotas: levantamento de danos, compatibilidade com a dinâmica relatada, causa raiz e nexo causal, para seguradoras, frotistas e processos judiciais.",
     "checklistSugerido": [
-     "[7.3.1] Preservação das evidências",
-     "[7.3.2] Histórico do veículo",
-     "[7.3.3] Descrição do evento",
-     "[7.3.4] Inspeção do componente",
-     "[7.3.5] Análise do modo de falha",
-     "[7.3.6] Componentes associados",
-     "[7.3.7] Ensaios complementares",
-     "[7.3.8] Causa raiz e nexo causal",
-     "[7.3.9] Conclusão e limitações"
+     "[7.3.1] Escopo, objetivo e quesitos",
+     "[7.3.2] Documentos do sinistro",
+     "[7.3.3] Documentação do veículo (CRLV)",
+     "[7.3.4] Chassi (VIN), motor e implemento",
+     "[7.3.5] Hodômetro, horímetro e identificação na frota",
+     "[7.3.6] Segurança e liberação do local",
+     "[7.3.7] Registro fotográfico e preservação das evidências",
+     "[7.3.8] Levantamento de danos",
+     "[7.3.9] Sistemas de segurança",
+     "[7.3.10] Danos pré-existentes e desgaste",
+     "[7.3.11] Descrição do evento e dinâmica relatada",
+     "[7.3.12] Local do sinistro",
+     "[7.3.13] Condutor e operação",
+     "[7.3.14] Histórico de manutenção e notas fiscais",
+     "[7.3.15] Gestão da frota",
+     "[7.3.16] Compatibilidade dos danos com a dinâmica",
+     "[7.3.17] Modo de falha",
+     "[7.3.18] Levantamento e teste de hipóteses",
+     "[7.3.19] Causa raiz e fatores contribuintes",
+     "[7.3.20] Nexo causal e responsabilidade técnica",
+     "[7.3.21] Recomendações à frota"
     ],
     "secoesSugeridas": [
-     "Laudo Pericial de Análise de Falha Mecânica (Root Cause Analysis)"
+     "Laudo de Avaliação de Sinistro Veicular e de Frota com Análise de Causa Raiz e Nexo Causal"
     ]
    }
   ]
