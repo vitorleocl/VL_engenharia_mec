@@ -14,7 +14,7 @@ const SITE = 'www.vlengenhariamecanica.com.br';
 const PARECER_TXT: Record<string, string> = {
   liberado: 'liberado para operação',
   liberado_restricoes: 'liberado com restrições',
-  nao_liberado: 'não liberado',
+  nao_liberado: 'inapto para operação',
 };
 
 /* Primeiro nome para a saudação ("Luis Vinicius Andrade" → "Luis"). */

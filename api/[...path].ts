@@ -649,7 +649,28 @@ async function verificarLaudoPublico(res: ServerResponse, url: URL): Promise<voi
     'justificativaParecer', 'codigoVerificacao', 'hashPdf'];
   const laudo: Record<string, unknown> = {};
   for (const c of campos) if (l[c] != null && l[c] !== '') laudo[c] = l[c];
+  // Complementa com dados do ativo cadastrado quando faltarem no laudo (ex.: chassi).
+  if (l.ativoId) {
+    const ativos = await mcpColecao('ativos');
+    const ativo = ativos.find((a: any) => a.id === l.ativoId);
+    if (ativo) {
+      if (!laudo.ativoIdentificacao && ativo.identificacao) laudo.ativoIdentificacao = ativo.identificacao;
+      if (!laudo.ativoFabricante && (ativo.fabricante || ativo.marca)) laudo.ativoFabricante = ativo.fabricante || ativo.marca;
+      if (!laudo.ativoModelo && ativo.modelo) laudo.ativoModelo = ativo.modelo;
+      const serieAtivo = ativo.numeroSerie || ativo.chassi;
+      if (!laudo.ativoNumeroSerie && serieAtivo) laudo.ativoNumeroSerie = serieAtivo;
+      if (ativo.chassi) laudo.ativoChassi = ativo.chassi;
+    }
+  }
   if (l.artArquivoUrl) laudo.artArquivoUrl = 'anexada';
+  // PDF do laudo (assinado) para visualização pública na página de verificação.
+  const pdfUrl = [l.laudoAssinadoPdfUrl, l.pdfUrl].find((u: any) =>
+    typeof u === 'string' && (/^https:\/\/firebasestorage\.googleapis\.com\//.test(u) || /^https:\/\//.test(u) || u.startsWith('/api/'))
+  );
+  if (pdfUrl) {
+    laudo.pdfUrl = pdfUrl;
+    if (typeof l.laudoAssinadoPdfNome === 'string' && l.laudoAssinadoPdfNome) laudo.pdfNome = l.laudoAssinadoPdfNome;
+  }
   // Vídeos que a equipe escolheu mostrar na verificação: só o link do Storage e a legenda.
   if (Array.isArray(l.videosVerificacao)) {
     const videos = l.videosVerificacao

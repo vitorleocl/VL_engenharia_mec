@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { Search, Copy, Check } from 'lucide-react';
+import { Search, Copy, Check, FileText, ExternalLink } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { VlLogoVector } from '../admin/PropostaViewerModal';
 
@@ -22,7 +22,7 @@ const formatarData = (v?: string) => {
 const PARECERES: Record<string, { label: string; cor: string }> = {
   liberado: { label: 'Liberado para operação', cor: '#15803D' },
   liberado_restricoes: { label: 'Liberado com restrições', cor: '#B45309' },
-  nao_liberado: { label: 'Não liberado', cor: '#B91C1C' },
+  nao_liberado: { label: 'Inapto para operação', cor: '#B91C1C' },
 };
 
 const Linha: React.FC<{ rotulo: string; valor?: React.ReactNode; mono?: boolean }> = ({ rotulo, valor, mono }) =>
@@ -113,6 +113,7 @@ export const VerificacaoPublicaView: React.FC = () => {
   const cnpjCliente = laudo?.clienteCnpj || cliente?.cpfCnpj || cliente?.cnpj || '';
   const ativoTag = laudo?.ativoIdentificacao || ativo?.identificacao || '';
   const fabricanteModelo = [laudo?.ativoFabricante || ativo?.fabricante, laudo?.ativoModelo || ativo?.modelo].filter(Boolean).join(' · ');
+  const numeroSerieExibido = laudo?.ativoChassi || ativo?.chassi || laudo?.ativoNumeroSerie || ativo?.numeroSerie || '';
 
   const isEmitido = laudo?.status === 'finalizado';
   // ART válida = número informado. O arquivo da ART não é exigido: o laudo assinado é anexado à parte.
@@ -123,6 +124,8 @@ export const VerificacaoPublicaView: React.FC = () => {
   const videos: { url: string; legenda: string; tipo: string }[] = (laudoRemoto?.videos
     || (laudoLocal?.videosVerificacao || []).map((v: any) => ({ url: v.url, legenda: v.legenda || '', tipo: v.tipo || 'video/mp4' })))
     .filter((v: any) => v && typeof v.url === 'string');
+  const pdfUrl: string = laudoRemoto?.pdfUrl || (laudoLocal as any)?.laudoAssinadoPdfUrl || (laudoLocal as any)?.pdfUrl || '';
+  const pdfNome: string = laudoRemoto?.pdfNome || (laudoLocal as any)?.laudoAssinadoPdfNome || 'Laudo técnico (PDF)';
 
   const [copiado, setCopiado] = useState(false);
   const copiarCodigo = async () => {
@@ -169,7 +172,7 @@ export const VerificacaoPublicaView: React.FC = () => {
 
             {parecer && (
               <div className="mt-6 rounded-[14px] border-[1.5px] border-[var(--line)] bg-[var(--card)] p-4">
-                <span className="block text-[12.5px] text-[var(--muted)]">Parecer técnico</span>
+                <span className="block text-[12.5px] text-[var(--muted)]">Conclusão técnica</span>
                 <span className="block font-[family-name:var(--d)] text-[19px] font-bold mt-0.5" style={{ color: parecer.cor }}>
                   {parecer.label}
                 </span>
@@ -192,7 +195,7 @@ export const VerificacaoPublicaView: React.FC = () => {
               <Linha rotulo="Local" valor={laudo.localVistoria} />
               <Linha rotulo="Equipamento" valor={ativoTag} />
               <Linha rotulo="Fabricante e modelo" valor={fabricanteModelo} />
-              <Linha rotulo="Nº de série" valor={laudo.ativoNumeroSerie} mono />
+              <Linha rotulo={laudo?.ativoChassi || ativo?.chassi ? 'Chassi / Nº de série' : 'Nº de série'} valor={numeroSerieExibido} mono />
             </Bloco>
 
             {videos.length > 0 && (
@@ -214,6 +217,35 @@ export const VerificacaoPublicaView: React.FC = () => {
                     </li>
                   ))}
                 </ul>
+              </section>
+            )}
+
+            {pdfUrl && (
+              <section className="pt-6">
+                <h2 className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mb-3">Documento</h2>
+                <div className="rounded-[14px] border-[1.5px] border-[var(--line)] bg-[var(--card)] overflow-hidden">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--line)]">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <FileText className="w-4 h-4 text-[var(--blue)] shrink-0" />
+                      <span className="text-[13.5px] font-semibold text-[var(--ink)] truncate">{pdfNome}</span>
+                    </div>
+                    <a
+                      href={pdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--blue)] hover:underline shrink-0"
+                    >
+                      Abrir PDF
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  </div>
+                  <iframe
+                    src={pdfUrl}
+                    title={`Laudo ${laudo.numero} em PDF`}
+                    className="w-full bg-white"
+                    style={{ height: 'min(70vh, 720px)' }}
+                  />
+                </div>
               </section>
             )}
 
