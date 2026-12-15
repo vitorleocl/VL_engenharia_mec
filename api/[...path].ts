@@ -679,6 +679,14 @@ async function verificarLaudoPublico(res: ServerResponse, url: URL): Promise<voi
       .map((v: any) => ({ url: v.url, legenda: String(v.legenda || '').slice(0, 140), tipo: String(v.tipo || 'video/mp4') }));
     if (videos.length) laudo.videos = videos;
   }
+  // Anexos extras (PDFs/vídeos) para verificação pública
+  if (Array.isArray(l.anexosVerificacao)) {
+    const anexos = l.anexosVerificacao
+      .filter((a: any) => a && typeof a.url === 'string' && /^https:\/\/firebasestorage\.googleapis\.com\//.test(a.url))
+      .slice(0, 15)
+      .map((a: any) => ({ url: a.url, legenda: String(a.legenda || '').slice(0, 140), tipo: String(a.tipo || 'pdf'), nome: String(a.nome || 'Anexo').slice(0, 120), mimeType: String(a.mimeType || '') }));
+    if (anexos.length) laudo.anexos = anexos;
+  }
   responder(res, 200, { encontrado: true, laudo });
 }
 

@@ -15,7 +15,8 @@ import {
   FileUp,
   Globe,
   Send,
-  Film
+  Film,
+  Paperclip
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
@@ -25,6 +26,7 @@ import { PublicarNoSiteModal } from './PublicarNoSiteModal';
 import { RenomearLaudoModal } from './RenomearLaudoModal';
 import { EnviarLaudoClienteModal } from './EnviarLaudoClienteModal';
 import { VideosVerificacaoModal } from './VideosVerificacaoModal';
+import { AnexosVerificacaoModal } from './AnexosVerificacaoModal';
 import { Laudo, TrabalhoPublicadoSite } from '../../types';
 import { resolverUrlPdfVisualizacao } from '../../lib/pdfStorage';
 import { ref as storageRef, uploadString, getDownloadURL } from 'firebase/storage';
@@ -59,6 +61,7 @@ export const LaudosCentralView: React.FC = () => {
   const [laudoVisualizandoPdfAssinado, setLaudoVisualizandoPdfAssinado] = useState<Laudo | null>(null);
   const [laudoParaEnviar, setLaudoParaEnviar] = useState<Laudo | null>(null);
   const [laudoVideosId, setLaudoVideosId] = useState<string | null>(null);
+  const [laudoAnexosId, setLaudoAnexosId] = useState<string | null>(null);
   const [pdfPreviewSrc, setPdfPreviewSrc] = useState<string | null>(null);
   const [pdfPreviewErro, setPdfPreviewErro] = useState<string | null>(null);
   const [laudoParaPublicar, setLaudoParaPublicar] = useState<Laudo | null>(null);
@@ -569,15 +572,26 @@ export const LaudosCentralView: React.FC = () => {
                         </button>
                       )}
                       {!isCliente && (
-                        <button
-                          type="button"
-                          onClick={() => setLaudoVideosId(laudo.id)}
-                          className="mt-1.5 ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[var(--blue)]/10 text-[var(--blue)] border border-[var(--blue)]/30 hover:bg-[var(--blue)]/20 transition-colors cursor-pointer"
-                          title="Vídeos que aparecem na página de verificação (QR code)"
-                        >
-                          <Film className="w-3 h-3" />
-                          <span>Vídeos{laudo.videosVerificacao?.length ? ` (${laudo.videosVerificacao.length})` : ''}</span>
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setLaudoVideosId(laudo.id)}
+                            className="mt-1.5 ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[var(--blue)]/10 text-[var(--blue)] border border-[var(--blue)]/30 hover:bg-[var(--blue)]/20 transition-colors cursor-pointer"
+                            title="Vídeos que aparecem na página de verificação (QR code)"
+                          >
+                            <Film className="w-3 h-3" />
+                            <span>Vídeos{laudo.videosVerificacao?.length ? ` (${laudo.videosVerificacao.length})` : ''}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setLaudoAnexosId(laudo.id)}
+                            className="mt-1.5 ml-1.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-[var(--blue)]/10 text-[var(--blue)] border border-[var(--blue)]/30 hover:bg-[var(--blue)]/20 transition-colors cursor-pointer"
+                            title="Anexos (PDFs/vídeos) na página de verificação"
+                          >
+                            <Paperclip className="w-3 h-3" />
+                            <span>Anexos{laudo.anexosVerificacao?.length ? ` (${laudo.anexosVerificacao.length})` : ''}</span>
+                          </button>
+                        </>
                       )}
                     </td>
 
@@ -1096,6 +1110,9 @@ export const LaudosCentralView: React.FC = () => {
       )}
       {laudoVideosId && !isCliente && (
         <VideosVerificacaoModal laudo={laudos.find((l) => l.id === laudoVideosId) || null} onClose={() => setLaudoVideosId(null)} />
+      )}
+      {laudoAnexosId && !isCliente && (
+        <AnexosVerificacaoModal laudo={laudos.find((l) => l.id === laudoAnexosId) || null} onClose={() => setLaudoAnexosId(null)} />
       )}
 
       {laudoVisualizandoPdfAssinado && laudoVisualizandoPdfAssinado.laudoAssinadoPdfUrl && (

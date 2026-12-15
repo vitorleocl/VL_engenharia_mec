@@ -661,6 +661,8 @@ export interface Laudo {
   publicacaoSite?: TrabalhoPublicadoSite;
   /** Vídeos mostrados na página pública de verificação (QR code do laudo). */
   videosVerificacao?: VideoVerificacao[];
+  /** Anexos (PDFs/vídeos extras) mostrados na página pública de verificação. */
+  anexosVerificacao?: AnexoVerificacao[];
   laudoAssinadoPdfUrl?: string;
   laudoAssinadoPdfNome?: string;
   laudoAssinadoEm?: string;
@@ -678,6 +680,19 @@ export interface VideoVerificacao {
   legenda: string;
   tamanho: number;
   tipo: string;
+  enviadoEm: string;
+}
+
+/** Anexo (PDF ou vídeo) exibido na página pública de verificação do laudo. */
+export interface AnexoVerificacao {
+  id: string;
+  tipo: 'pdf' | 'video';
+  url: string;
+  caminho?: string;
+  nome: string;
+  legenda: string;
+  tamanho: number;
+  mimeType?: string;
   enviadoEm: string;
 }
 

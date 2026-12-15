@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { Search, Copy, Check, FileText, ExternalLink } from 'lucide-react';
+import { Search, Copy, Check, FileText, ExternalLink, Film } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { VlLogoVector } from '../admin/PropostaViewerModal';
 
@@ -124,6 +124,9 @@ export const VerificacaoPublicaView: React.FC = () => {
   const videos: { url: string; legenda: string; tipo: string }[] = (laudoRemoto?.videos
     || (laudoLocal?.videosVerificacao || []).map((v: any) => ({ url: v.url, legenda: v.legenda || '', tipo: v.tipo || 'video/mp4' })))
     .filter((v: any) => v && typeof v.url === 'string');
+  const anexos: { url: string; legenda: string; tipo: string; nome?: string }[] = (laudoRemoto?.anexos
+    || (laudoLocal?.anexosVerificacao || []).map((a: any) => ({ url: a.url, legenda: a.legenda || '', tipo: a.tipo || 'pdf', nome: a.nome || '' })))
+    .filter((a: any) => a && typeof a.url === 'string');
   const pdfUrl: string = laudoRemoto?.pdfUrl || (laudoLocal as any)?.laudoAssinadoPdfUrl || (laudoLocal as any)?.pdfUrl || '';
   const pdfNome: string = laudoRemoto?.pdfNome || (laudoLocal as any)?.laudoAssinadoPdfNome || 'Laudo técnico (PDF)';
 
@@ -141,12 +144,12 @@ export const VerificacaoPublicaView: React.FC = () => {
 
   return (
     <div className="min-h-[100dvh] bg-[var(--paper)] text-[var(--ink)] flex flex-col font-[family-name:var(--b)]">
-      <header className="border-b border-[var(--line)]">
-        <div className="max-w-[560px] mx-auto px-5 h-14 flex items-center justify-between">
-          <a href="/" aria-label="VL Engenharia Mecânica, página inicial">
+      <header className="border-b border-[var(--line)] bg-[var(--card)]/50 backdrop-blur-sm sticky top-0 z-10">
+        <div className="max-w-[560px] mx-auto px-4 sm:px-5 h-14 flex items-center justify-between">
+          <a href="/" aria-label="VL Engenharia Mecânica, página inicial" className="shrink-0">
             <VlLogoVector className="h-7 w-auto" style={{ width: '128px', height: '25px' }} />
           </a>
-          <span className="text-[12.5px] text-[var(--muted)]">Verificação de laudo</span>
+          <span className="text-[11px] sm:text-[12.5px] text-[var(--muted)] font-medium tracking-wide">Verificação de laudo</span>
         </div>
       </header>
 
@@ -214,6 +217,37 @@ export const VerificacaoPublicaView: React.FC = () => {
                       <p className="text-[13.5px] text-[var(--ink)] mt-1.5 leading-snug">
                         <span className="text-[var(--muted)]">Vídeo {i + 1}{v.legenda ? ' · ' : ''}</span>{v.legenda}
                       </p>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {anexos.length > 0 && (
+              <section className="pt-6">
+                <h2 className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mb-3">Anexos</h2>
+                <ul className="space-y-2.5">
+                  {anexos.map((a, i) => (
+                    <li key={a.url + i}>
+                      <a
+                        href={a.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--card)] px-4 py-3.5 text-left active:scale-[0.99] hover:border-[var(--blue)] hover:shadow-sm transition-all touch-manipulation"
+                      >
+                        <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-[var(--blue)]/10 shrink-0">
+                          {a.tipo === 'video' ? (
+                            <Film className="w-5 h-5 text-[var(--blue)]" />
+                          ) : (
+                            <FileText className="w-5 h-5 text-[var(--blue)]" />
+                          )}
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[14px] font-semibold text-[var(--ink)] truncate">{a.legenda || a.nome || (a.tipo === 'video' ? `Vídeo ${i + 1}` : `Documento ${i + 1}`)}</span>
+                          <span className="block text-[12px] text-[var(--muted)] mt-0.5">{a.tipo === 'video' ? 'Toque para abrir o vídeo' : 'Toque para abrir o PDF'}</span>
+                        </span>
+                        <ExternalLink className="w-4 h-4 text-[var(--muted)] shrink-0" />
+                      </a>
                     </li>
                   ))}
                 </ul>
