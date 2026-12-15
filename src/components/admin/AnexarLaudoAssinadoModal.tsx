@@ -74,6 +74,7 @@ export const AnexarLaudoAssinadoModal: React.FC<AnexarLaudoAssinadoModalProps> =
   const [tipo, setTipo] = useState(SERVICOS_LISTA[0]?.subtipos[0]?.nome || 'Laudo Técnico Mecânico');
   const [artNumero, setArtNumero] = useState('');
   const [dataInspecao, setDataInspecao] = useState(new Date().toISOString().split('T')[0]);
+  const [emitidoEm, setEmitidoEm] = useState(new Date().toISOString().split('T')[0]);
   const [marcarFinalizado, setMarcarFinalizado] = useState(true);
 
   const [arquivoSelecionado, setArquivoSelecionado] = useState<File | null>(null);
@@ -95,6 +96,7 @@ export const AnexarLaudoAssinadoModal: React.FC<AnexarLaudoAssinadoModalProps> =
       setTipo(laudoExistente.tipo || '');
       setArtNumero(laudoExistente.artNumero || '');
       setDataInspecao(laudoExistente.dataInspecao || new Date().toISOString().split('T')[0]);
+      setEmitidoEm(laudoExistente.emitidoEm ? laudoExistente.emitidoEm.slice(0, 10) : new Date().toISOString().split('T')[0]);
       setMarcarFinalizado(true);
     } else {
       const primCliente = clientes[0]?.id || '';
@@ -105,6 +107,7 @@ export const AnexarLaudoAssinadoModal: React.FC<AnexarLaudoAssinadoModalProps> =
       setTipo(SERVICOS_LISTA[0]?.subtipos[0]?.nome || 'Laudo Técnico Mecânico');
       setArtNumero('');
       setDataInspecao(new Date().toISOString().split('T')[0]);
+      setEmitidoEm(new Date().toISOString().split('T')[0]);
       setMarcarFinalizado(true);
     }
   }, [isOpen, laudoExistente, clientes, ativos, gerarNumeroLaudo]);
@@ -309,10 +312,10 @@ export const AnexarLaudoAssinadoModal: React.FC<AnexarLaudoAssinadoModalProps> =
         const patch: Partial<Record<keyof Laudo, any>> = {
           ...pdfMeta,
           artNumero: artNumero.trim() || laudoExistente.artNumero || '',
+          emitidoEm: emitidoEm ? new Date(emitidoEm + 'T12:00:00').toISOString() : (laudoExistente.emitidoEm || new Date().toISOString()),
         };
         if (marcarFinalizado && laudoExistente.status !== 'finalizado') {
           patch.status = 'finalizado';
-          patch.emitidoEm = laudoExistente.emitidoEm || new Date().toISOString();
         }
         onAtualizarLaudoPdf(laudoExistente.id, patch);
         onSuccessToast(
@@ -352,7 +355,7 @@ export const AnexarLaudoAssinadoModal: React.FC<AnexarLaudoAssinadoModalProps> =
           ativoNumeroSerie: ativoSel?.numeroSerie || ativoSel?.chassi,
           ativoCapacidade: ativoSel?.capacidade,
           status: 'finalizado',
-          emitidoEm: agora,
+          emitidoEm: emitidoEm ? new Date(emitidoEm + 'T12:00:00').toISOString() : agora,
           artNumero: artNumero.trim(),
           dataInspecao: dataInspecao || agora.slice(0, 10),
           resumoExecutivo: `Laudo técnico finalizado e assinado (${tipo.trim()}) importado em PDF para ${
@@ -531,11 +534,22 @@ export const AnexarLaudoAssinadoModal: React.FC<AnexarLaudoAssinadoModalProps> =
                 </label>
 
                 <label className="block text-sm font-semibold">
-                  <span className="mb-1 block">Data da Vistoria / Emissão</span>
+                  <span className="mb-1 block">Data da vistoria</span>
                   <input
                     type="date"
                     value={dataInspecao}
                     onChange={(e) => setDataInspecao(e.target.value)}
+                    className="w-full p-2.5 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)]"
+                  />
+                </label>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <label className="block text-sm font-semibold">
+                  <span className="mb-1 block">Data de emissão</span>
+                  <input
+                    type="date"
+                    value={emitidoEm}
+                    onChange={(e) => setEmitidoEm(e.target.value)}
                     className="w-full p-2.5 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)]"
                   />
                 </label>
@@ -574,19 +588,27 @@ export const AnexarLaudoAssinadoModal: React.FC<AnexarLaudoAssinadoModalProps> =
                 className="w-full p-2.5 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] font-mono"
               />
             </label>
-
-            {isEditingExisting && laudoExistente && laudoExistente.status !== 'finalizado' && (
-              <label className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[var(--line)] bg-[var(--paper)] cursor-pointer text-sm font-medium">
-                <input
-                  type="checkbox"
-                  checked={marcarFinalizado}
-                  onChange={(e) => setMarcarFinalizado(e.target.checked)}
-                  className="w-4 h-4 accent-[var(--blue)]"
-                />
-                <span>Marcar laudo como finalizado (ART emitida)</span>
-              </label>
-            )}
+            <label className="block text-sm font-semibold">
+              <span className="mb-1 block">Data de emissão</span>
+              <input
+                type="date"
+                value={emitidoEm}
+                onChange={(e) => setEmitidoEm(e.target.value)}
+                className="w-full p-2.5 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)]"
+              />
+            </label>
           </div>
+          {isEditingExisting && laudoExistente && laudoExistente.status !== 'finalizado' && (
+            <label className="flex items-center gap-2.5 p-2.5 rounded-lg border border-[var(--line)] bg-[var(--paper)] cursor-pointer text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={marcarFinalizado}
+                onChange={(e) => setMarcarFinalizado(e.target.checked)}
+                className="w-4 h-4 accent-[var(--blue)]"
+              />
+              <span>Marcar laudo como finalizado (ART emitida)</span>
+            </label>
+          )}
 
           {isEditingExisting && laudoExistente?.laudoAssinadoPdfUrl && !arquivoSelecionado && (
             <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/5 flex flex-wrap items-center justify-between gap-3">

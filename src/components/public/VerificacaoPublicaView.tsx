@@ -124,9 +124,14 @@ export const VerificacaoPublicaView: React.FC = () => {
   const videos: { url: string; legenda: string; tipo: string }[] = (laudoRemoto?.videos
     || (laudoLocal?.videosVerificacao || []).map((v: any) => ({ url: v.url, legenda: v.legenda || '', tipo: v.tipo || 'video/mp4' })))
     .filter((v: any) => v && typeof v.url === 'string');
-  const anexos: { url: string; legenda: string; tipo: string; nome?: string }[] = (laudoRemoto?.anexos
+  const anexosFromApi: { url: string; legenda: string; tipo: string; nome?: string }[] = (laudoRemoto?.anexos
     || (laudoLocal?.anexosVerificacao || []).map((a: any) => ({ url: a.url, legenda: a.legenda || '', tipo: a.tipo || 'pdf', nome: a.nome || '' })))
     .filter((a: any) => a && typeof a.url === 'string');
+  // merge legacy videos into anexos display
+  const anexos: { url: string; legenda: string; tipo: string; nome?: string }[] = [
+    ...anexosFromApi,
+    ...videos.map((v) => ({ url: v.url, legenda: v.legenda, tipo: 'video', nome: '' }))
+  ];
   const pdfUrl: string = laudoRemoto?.pdfUrl || (laudoLocal as any)?.laudoAssinadoPdfUrl || (laudoLocal as any)?.pdfUrl || '';
   const pdfNome: string = laudoRemoto?.pdfNome || (laudoLocal as any)?.laudoAssinadoPdfNome || 'Laudo técnico (PDF)';
 
@@ -143,8 +148,8 @@ export const VerificacaoPublicaView: React.FC = () => {
   const mostrarBusca = buscaAberta || !codigoNormalizado || (!laudo && !consultando);
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--paper)] text-[var(--ink)] flex flex-col font-[family-name:var(--b)]">
-      <header className="border-b border-[var(--line)] bg-[var(--card)]/50 backdrop-blur-sm sticky top-0 z-10">
+    <div className="min-h-[100dvh] flex flex-col font-[family-name:var(--b)]" style={{ backgroundColor: '#F6F8FB', color: '#15264B', ['--paper' as any]: '#F6F8FB', ['--ink' as any]: '#15264B', ['--muted' as any]: '#4A607A', ['--line' as any]: '#E2E8F0', ['--card' as any]: '#FFFFFF', ['--blue' as any]: '#2F5EA8', ['--onblue' as any]: '#FFFFFF' }}>
+      <header className="border-b border-[var(--line)] bg-[var(--card)]/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-[560px] mx-auto px-4 sm:px-5 h-14 flex items-center justify-between">
           <a href="/" aria-label="VL Engenharia Mecânica, página inicial" className="shrink-0">
             <VlLogoVector className="h-7 w-auto" style={{ width: '128px', height: '25px' }} />
@@ -200,28 +205,6 @@ export const VerificacaoPublicaView: React.FC = () => {
               <Linha rotulo="Fabricante e modelo" valor={fabricanteModelo} />
               <Linha rotulo={laudo?.ativoChassi || ativo?.chassi ? 'Chassi / Nº de série' : 'Nº de série'} valor={numeroSerieExibido} mono />
             </Bloco>
-
-            {videos.length > 0 && (
-              <section className="pt-6">
-                <h2 className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[var(--muted)] mb-3">
-                  {videos.length === 1 ? 'Vídeo do registro' : 'Vídeos do registro'}
-                </h2>
-                <ul className="space-y-4">
-                  {videos.map((v, i) => (
-                    <li key={v.url}>
-                      <video controls playsInline preload="metadata" className="w-full rounded-[12px] bg-black aspect-video"
-                        aria-label={v.legenda || `Vídeo ${i + 1} do laudo`}>
-                        <source src={v.url} type={v.tipo === 'video/quicktime' ? 'video/mp4' : v.tipo} />
-                        <a href={v.url}>Abrir o vídeo {i + 1}</a>
-                      </video>
-                      <p className="text-[13.5px] text-[var(--ink)] mt-1.5 leading-snug">
-                        <span className="text-[var(--muted)]">Vídeo {i + 1}{v.legenda ? ' · ' : ''}</span>{v.legenda}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
 
             {anexos.length > 0 && (
               <section className="pt-6">

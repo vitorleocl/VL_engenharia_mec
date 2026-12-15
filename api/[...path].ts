@@ -679,14 +679,23 @@ async function verificarLaudoPublico(res: ServerResponse, url: URL): Promise<voi
       .map((v: any) => ({ url: v.url, legenda: String(v.legenda || '').slice(0, 140), tipo: String(v.tipo || 'video/mp4') }));
     if (videos.length) laudo.videos = videos;
   }
-  // Anexos extras (PDFs/vídeos) para verificação pública
+  // Anexos extras (PDFs/vídeos) para verificação pública (inclui legacy videos)
+  const anexosOut: any[] = [];
   if (Array.isArray(l.anexosVerificacao)) {
-    const anexos = l.anexosVerificacao
-      .filter((a: any) => a && typeof a.url === 'string' && /^https:\/\/firebasestorage\.googleapis\.com\//.test(a.url))
-      .slice(0, 15)
-      .map((a: any) => ({ url: a.url, legenda: String(a.legenda || '').slice(0, 140), tipo: String(a.tipo || 'pdf'), nome: String(a.nome || 'Anexo').slice(0, 120), mimeType: String(a.mimeType || '') }));
-    if (anexos.length) laudo.anexos = anexos;
+    for (const a of l.anexosVerificacao) {
+      if (a && typeof a.url === 'string' && /^https:\/\/firebasestorage\.googleapis\.com\//.test(a.url)) {
+        anexosOut.push({ url: a.url, legenda: String(a.legenda || '').slice(0, 140), tipo: String(a.tipo || 'pdf'), nome: String(a.nome || 'Anexo').slice(0, 120), mimeType: String(a.mimeType || '') });
+      }
+    }
   }
+  if (Array.isArray(l.videosVerificacao)) {
+    for (const v of l.videosVerificacao) {
+      if (v && typeof v.url === 'string' && /^https:\/\/firebasestorage\.googleapis\.com\//.test(v.url)) {
+        anexosOut.push({ url: v.url, legenda: String(v.legenda || '').slice(0, 140), tipo: 'video', nome: String(v.nome || 'Vídeo').slice(0, 120), mimeType: String(v.tipo || 'video/mp4') });
+      }
+    }
+  }
+  if (anexosOut.length) laudo.anexos = anexosOut.slice(0, 20);
   responder(res, 200, { encontrado: true, laudo });
 }
 
