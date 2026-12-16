@@ -108,14 +108,14 @@ export async function tentarUploadFirebaseStorage(
       };
 
       const timeoutId = setTimeout(() => {
-        console.warn('Timeout ao tentar enviar PDF para Firebase Storage; usando fallback local.');
+        console.warn('Timeout ao tentar enviar PDF para Firebase Storage.');
         try {
           uploadTask.cancel();
         } catch {
           // ignore
         }
         concluir(null);
-      }, 4000);
+      }, 8000);
 
       uploadTask.on(
         'state_changed',
