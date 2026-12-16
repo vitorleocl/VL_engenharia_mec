@@ -127,15 +127,15 @@ export const VerificacaoPublicaView: React.FC = () => {
   const mostrarBusca = buscaAberta || !codigoNormalizado || (!laudo && !consultando);
 
   return (
-    <div className="min-h-[100dvh] flex flex-col" style={{ backgroundColor: '#FAFAF9', color: '#1C1917', fontFamily: "var(--b), system-ui, sans-serif" }}>
+    <div className="min-h-[100dvh] flex flex-col" style={{ backgroundColor: '#F8F7F4', color: '#1c1c1a', fontFamily: "var(--b), system-ui, sans-serif" }}>
       {/* Header */}
-      <header className="sticky top-0 z-20 border-b" style={{ borderColor: '#E7E5E4', backgroundColor: 'rgba(250,250,249,0.95)', backdropFilter: 'blur(10px)' }}>
-        <div className="max-w-[680px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <header className="sticky top-0 z-20 border-b" style={{ borderColor: '#e8e6e1', backgroundColor: 'rgba(248,247,244,0.9)', backdropFilter: 'blur(12px)' }}>
+        <div className="max-w-[720px] mx-auto px-5 sm:px-8 h-[60px] flex items-center justify-between">
           <a href="/" aria-label="VL Engenharia Mecânica, página inicial" className="shrink-0">
             <VlLogoVector className="h-6 sm:h-7 w-auto" style={{ width: '120px', height: '24px' }} />
           </a>
-          <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.16em] uppercase px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E7E5E4', color: '#57534E' }}>
-            Verificação oficial
+          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase" style={{ color: '#8a8680' }}>
+            Verificação
           </span>
         </div>
       </header>
@@ -143,7 +143,7 @@ export const VerificacaoPublicaView: React.FC = () => {
       <main className="flex-1 w-full max-w-[680px] mx-auto px-4 sm:px-6 pt-8 pb-16">
         {codigoNormalizado && consultando && !laudo && (
           <div className="flex flex-col items-center gap-4 py-20" role="status" aria-live="polite">
-            <div className="w-8 h-8 border-2 border-[#0D9488] border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-2 border-[#0F5B4F] border-t-transparent rounded-full animate-spin" />
             <p className="text-[15px]" style={{ color: '#78716C' }}>Consultando registro…</p>
           </div>
         )}
@@ -194,7 +194,7 @@ export const VerificacaoPublicaView: React.FC = () => {
                   onClick={() => setTab(t.key)}
                   className="px-4 sm:px-5 py-3 text-[13px] sm:text-[14px] font-semibold border-b-2 -mb-px transition-colors"
                   style={tab === t.key
-                    ? { borderColor: '#0D9488', color: '#0F766E' }
+                    ? { borderColor: '#0F5B4F', color: '#0F5B4F' }
                     : { borderColor: 'transparent', color: '#78716C' }}
                 >
                   {t.label}
@@ -264,8 +264,8 @@ export const VerificacaoPublicaView: React.FC = () => {
                     <div className="p-5 sm:p-6">
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div className="flex items-start gap-4 min-w-0">
-                          <span className="flex items-center justify-center w-12 h-12 rounded-xl shrink-0" style={{ backgroundColor: '#F0FDFA' }}>
-                            <FileText className="w-6 h-6" style={{ color: '#0D9488' }} />
+                          <span className="flex items-center justify-center w-12 h-12 rounded-xl shrink-0" style={{ backgroundColor: '#eef5f3' }}>
+                            <FileText className="w-6 h-6" style={{ color: '#0F5B4F' }} />
                           </span>
                           <div className="min-w-0">
                             <p className="text-[16px] font-semibold" style={{ color: '#1C1917' }}>{pdfNome}</p>
@@ -278,15 +278,16 @@ export const VerificacaoPublicaView: React.FC = () => {
                             target="_blank"
                             rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-[13px] font-semibold"
-                            style={{ backgroundColor: '#0D9488', color: '#FFFFFF' }}
+                            style={{ backgroundColor: '#0F5B4F', color: '#FFFFFF' }}
                           >
                             Abrir <ExternalLink className="w-4 h-4" />
                           </a>
                           <a
                             href={pdfUrl}
-                            download={pdfNome}
+                            target="_blank"
+                            rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-[13px] font-semibold border"
-                            style={{ borderColor: '#D6D3D1', color: '#44403C', backgroundColor: '#FFFFFF' }}
+                            style={{ borderColor: '#d6d3d1', color: '#44403c', backgroundColor: '#FFFFFF' }}
                           >
                             Baixar <Download className="w-4 h-4" />
                           </a>
@@ -313,8 +314,8 @@ export const VerificacaoPublicaView: React.FC = () => {
                     {pdfDocs.map((a, i) => (
                       <div key={a.url + i} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border p-4 sm:p-5" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
                         <div className="flex items-center gap-3 min-w-0">
-                          <span className="flex items-center justify-center w-10 h-10 rounded-lg shrink-0" style={{ backgroundColor: '#F0FDFA' }}>
-                            <FileText className="w-5 h-5" style={{ color: '#0D9488' }} />
+                          <span className="flex items-center justify-center w-10 h-10 rounded-lg shrink-0" style={{ backgroundColor: '#eef5f3' }}>
+                            <FileText className="w-5 h-5" style={{ color: '#0F5B4F' }} />
                           </span>
                           <div className="min-w-0">
                             <p className="text-[14px] font-semibold truncate" style={{ color: '#1C1917' }}>{a.legenda || a.nome || `Documento ${i + 1}`}</p>
@@ -322,10 +323,10 @@ export const VerificacaoPublicaView: React.FC = () => {
                           </div>
                         </div>
                         <div className="flex gap-2 shrink-0">
-                          <a href={a.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-semibold" style={{ backgroundColor: '#0D9488', color: '#FFFFFF' }}>
+                          <a href={a.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-semibold" style={{ backgroundColor: '#0F5B4F', color: '#FFFFFF' }}>
                             Abrir <ExternalLink className="w-3.5 h-3.5" />
                           </a>
-                          <a href={a.url} download={a.nome || a.legenda || 'documento.pdf'} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-semibold border" style={{ borderColor: '#D6D3D1', color: '#44403C' }}>
+                          <a href={a.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-semibold border" style={{ borderColor: '#d6d3d1', color: '#44403c', backgroundColor: '#FFFFFF' }}>
                             Baixar <Download className="w-3.5 h-3.5" />
                           </a>
                         </div>
@@ -348,7 +349,7 @@ export const VerificacaoPublicaView: React.FC = () => {
                       </video>
                       <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{v.legenda || `Vídeo ${i + 1}`}</p>
-                        <a href={v.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[13px] font-semibold w-fit" style={{ color: '#0D9488' }}>
+                        <a href={v.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[13px] font-semibold w-fit" style={{ color: '#0F5B4F' }}>
                           Abrir em nova aba <ExternalLink className="w-4 h-4" />
                         </a>
                       </div>
@@ -404,8 +405,8 @@ export const VerificacaoPublicaView: React.FC = () => {
                 value={codigoInput}
                 onChange={(e) => setCodigoInput(e.target.value)}
                 placeholder="Ex.: VL-LTP-2026-0004"
-                className="w-full h-14 pl-12 pr-4 rounded-xl border text-[16px] font-mono uppercase outline-none transition-colors focus:ring-2 focus:ring-[#0D9488]/30"
-                style={{ borderColor: '#D6D3D1', backgroundColor: '#FFFFFF', color: '#1C1917' }}
+                className="w-full h-14 pl-12 pr-4 rounded-xl border text-[16px] font-mono uppercase outline-none transition-colors focus:ring-2 focus:ring-[#0F5B4F]/20"
+                style={{ borderColor: '#d6d3d1', backgroundColor: '#FFFFFF', color: '#1c1c1a' }}
               />
             </div>
           </form>
@@ -415,7 +416,7 @@ export const VerificacaoPublicaView: React.FC = () => {
             type="button"
             onClick={() => setBuscaAberta(true)}
             className="mt-8 text-[14px] font-semibold underline-offset-4 hover:underline"
-            style={{ color: '#0D9488' }}
+            style={{ color: '#0F5B4F' }}
           >
             Verificar outro código
           </button>
