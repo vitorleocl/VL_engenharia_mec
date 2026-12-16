@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { Search, Copy, Check, FileText, ExternalLink, Film, ShieldCheck, AlertTriangle } from 'lucide-react';
+import { Search, Copy, Check, FileText, ExternalLink, Film, ShieldCheck, AlertTriangle, Download } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { VlLogoVector } from '../admin/PropostaViewerModal';
 
@@ -126,82 +126,65 @@ export const VerificacaoPublicaView: React.FC = () => {
   const [buscaAberta, setBuscaAberta] = useState(!codigo && !searchParams.get('c'));
   const mostrarBusca = buscaAberta || !codigoNormalizado || (!laudo && !consultando);
 
-  const toneColors = {
-    ok: { bg: '#ECFDF5', border: '#A7F3D0', text: '#065F46', dot: '#059669' },
-    warn: { bg: '#FFFBEB', border: '#FDE68A', text: '#92400E', dot: '#D97706' },
-    bad: { bg: '#FEF2F2', border: '#FECACA', text: '#991B1B', dot: '#DC2626' },
-  };
-
   return (
-    <div className="min-h-[100dvh] flex flex-col" style={{ backgroundColor: '#F7F6F2', color: '#111827', fontFamily: "var(--b), system-ui, sans-serif" }}>
+    <div className="min-h-[100dvh] flex flex-col" style={{ backgroundColor: '#FAFAF9', color: '#1C1917', fontFamily: "var(--b), system-ui, sans-serif" }}>
       {/* Header */}
-      <header className="sticky top-0 z-20 border-b" style={{ borderColor: '#E7E5E4', backgroundColor: 'rgba(247,246,242,0.92)', backdropFilter: 'blur(8px)' }}>
-        <div className="max-w-[640px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+      <header className="sticky top-0 z-20 border-b" style={{ borderColor: '#E7E5E4', backgroundColor: 'rgba(250,250,249,0.95)', backdropFilter: 'blur(10px)' }}>
+        <div className="max-w-[680px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <a href="/" aria-label="VL Engenharia Mecânica, página inicial" className="shrink-0">
             <VlLogoVector className="h-6 sm:h-7 w-auto" style={{ width: '120px', height: '24px' }} />
           </a>
-          <span className="text-[11px] sm:text-[12px] font-semibold tracking-[0.08em] uppercase" style={{ color: '#6B7280' }}>Verificação</span>
+          <span className="text-[10px] sm:text-[11px] font-bold tracking-[0.16em] uppercase px-2.5 py-1 rounded-full" style={{ backgroundColor: '#E7E5E4', color: '#57534E' }}>
+            Verificação oficial
+          </span>
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-[640px] mx-auto px-4 sm:px-6 pt-6 pb-12">
+      <main className="flex-1 w-full max-w-[680px] mx-auto px-4 sm:px-6 pt-8 pb-16">
         {codigoNormalizado && consultando && !laudo && (
-          <div className="flex items-center gap-3 py-12 justify-center" role="status" aria-live="polite">
-            <div className="w-5 h-5 border-2 border-[#0F766E] border-t-transparent rounded-full animate-spin" />
-            <p className="text-[15px]" style={{ color: '#6B7280' }}>Consultando registro…</p>
+          <div className="flex flex-col items-center gap-4 py-20" role="status" aria-live="polite">
+            <div className="w-8 h-8 border-2 border-[#0D9488] border-t-transparent rounded-full animate-spin" />
+            <p className="text-[15px]" style={{ color: '#78716C' }}>Consultando registro…</p>
           </div>
         )}
 
         {codigoNormalizado && laudo && (
           <>
-            {/* Hero status card */}
-            <div className="rounded-2xl overflow-hidden border" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
-              <div className="p-5 sm:p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[11px] font-bold tracking-[0.14em] uppercase" style={{ color: '#6B7280' }}>Laudo técnico</p>
-                    <h1 className="mt-1 text-[26px] sm:text-[32px] leading-[1.1] font-extrabold tracking-tight" style={{ fontFamily: "var(--d), system-ui, sans-serif", color: '#111827' }}>
-                      {laudo.numero}
-                    </h1>
-                    <p className="mt-2 text-[14px] sm:text-[15px] leading-relaxed" style={{ color: '#4B5563' }}>{laudo.tipo}</p>
-                  </div>
-                  <div className="shrink-0">
-                    {isAutentico ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-bold" style={{ backgroundColor: '#ECFDF5', color: '#065F46', border: '1px solid #A7F3D0' }}>
-                        <ShieldCheck className="w-4 h-4" /> Autêntico
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-bold" style={{ backgroundColor: '#FFFBEB', color: '#92400E', border: '1px solid #FDE68A' }}>
-                        <AlertTriangle className="w-4 h-4" /> Em emissão
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <p className="mt-4 text-[13.5px] leading-relaxed" style={{ color: '#6B7280' }}>
-                  {isAutentico
-                    ? 'Emitido pela VL Engenharia Mecânica, com ART registrada no CREA-PE.'
-                    : 'Cadastrado pela VL Engenharia Mecânica, ainda sem emissão final com ART.'}
-                </p>
+            {/* Hero */}
+            <div className="mb-8">
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                {isAutentico ? (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold" style={{ backgroundColor: '#ECFDF5', color: '#065F46', border: '1px solid #A7F3D0' }}>
+                    <ShieldCheck className="w-4 h-4" /> Laudo autêntico
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold" style={{ backgroundColor: '#FFFBEB', color: '#92400E', border: '1px solid #FDE68A' }}>
+                    <AlertTriangle className="w-4 h-4" /> Em emissão
+                  </span>
+                )}
+                {parecer && (
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-[12px] font-semibold"
+                    style={parecer.tone === 'ok' ? { backgroundColor: '#ECFDF5', color: '#065F46' } : parecer.tone === 'warn' ? { backgroundColor: '#FFFBEB', color: '#92400E' } : { backgroundColor: '#FEF2F2', color: '#991B1B' }}>
+                    {parecer.label}
+                  </span>
+                )}
               </div>
-
-              {parecer && (
-                <div className="px-5 sm:px-6 py-4 border-t" style={{ borderColor: '#E7E5E4', backgroundColor: toneColors[parecer.tone].bg }}>
-                  <p className="text-[11px] font-bold tracking-[0.12em] uppercase" style={{ color: toneColors[parecer.tone].text }}>Conclusão técnica</p>
-                  <p className="mt-1 text-[17px] sm:text-[18px] font-bold" style={{ color: toneColors[parecer.tone].text }}>{parecer.label}</p>
-                  {laudo.justificativaParecer && (
-                    <p className="mt-2 text-[14px] leading-relaxed" style={{ color: '#374151' }}>{laudo.justificativaParecer}</p>
-                  )}
-                </div>
-              )}
+              <p className="text-[12px] font-semibold tracking-[0.12em] uppercase mb-2" style={{ color: '#A8A29E' }}>Laudo técnico</p>
+              <h1 className="text-[32px] sm:text-[44px] leading-[1.05] font-extrabold tracking-tight" style={{ fontFamily: "var(--d), system-ui, sans-serif", color: '#1C1917' }}>
+                {laudo.numero}
+              </h1>
+              <p className="mt-3 text-[16px] sm:text-[17px] leading-relaxed max-w-xl" style={{ color: '#44403C' }}>{laudo.tipo}</p>
+              <p className="mt-4 text-[14px] leading-relaxed" style={{ color: '#78716C' }}>
+                {isAutentico ? 'Emitido pela VL Engenharia Mecânica com ART registrada no CREA-PE.' : 'Cadastrado pela VL Engenharia Mecânica, aguardando emissão final com ART.'}
+              </p>
             </div>
 
             {/* Tabs */}
-            <div className="mt-6 flex gap-1 p-1 rounded-xl" style={{ backgroundColor: '#EDEDE9' }} role="tablist" aria-label="Seções do laudo">
+            <div className="flex border-b mb-8" style={{ borderColor: '#E7E5E4' }} role="tablist">
               {([
                 { key: 'resumo' as TabKey, label: 'Visão geral' },
-                { key: 'documentos' as TabKey, label: `Documentos${pdfUrl || pdfDocs.length ? ` (${1 + pdfDocs.length})` : ''}` },
-                { key: 'videos' as TabKey, label: `Vídeos${videoDocs.length ? ` (${videoDocs.length})` : ''}` },
+                { key: 'documentos' as TabKey, label: 'Documentos' },
+                { key: 'videos' as TabKey, label: 'Vídeos' },
               ]).map(t => (
                 <button
                   key={t.key}
@@ -209,62 +192,63 @@ export const VerificacaoPublicaView: React.FC = () => {
                   role="tab"
                   aria-selected={tab === t.key}
                   onClick={() => setTab(t.key)}
-                  className="flex-1 px-3 py-2.5 rounded-lg text-[13px] sm:text-[14px] font-semibold transition-all"
+                  className="px-4 sm:px-5 py-3 text-[13px] sm:text-[14px] font-semibold border-b-2 -mb-px transition-colors"
                   style={tab === t.key
-                    ? { backgroundColor: '#FFFFFF', color: '#111827', boxShadow: '0 1px 2px rgba(0,0,0,0.06)' }
-                    : { color: '#6B7280' }}
+                    ? { borderColor: '#0D9488', color: '#0F766E' }
+                    : { borderColor: 'transparent', color: '#78716C' }}
                 >
                   {t.label}
+                  {t.key === 'documentos' && (pdfUrl || pdfDocs.length > 0) && <span className="ml-1.5 text-[11px] opacity-70">({(pdfUrl ? 1 : 0) + pdfDocs.length})</span>}
+                  {t.key === 'videos' && videoDocs.length > 0 && <span className="ml-1.5 text-[11px] opacity-70">({videoDocs.length})</span>}
                 </button>
               ))}
             </div>
 
             {/* Tab: Resumo */}
             {tab === 'resumo' && (
-              <div className="mt-6 space-y-6">
-                <section className="rounded-xl border p-5" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
-                  <h2 className="text-[11px] font-bold tracking-[0.14em] uppercase mb-4" style={{ color: '#6B7280' }}>Dados do laudo</h2>
-                  <dl className="space-y-4">
-                    <div><dt className="text-[12px]" style={{ color: '#6B7280' }}>Tipo</dt><dd className="text-[15px] font-semibold mt-0.5" style={{ color: '#111827' }}>{laudo.tipo || '—'}</dd></div>
-                    <div><dt className="text-[12px]" style={{ color: '#6B7280' }}>Revisão</dt><dd className="text-[15px] font-semibold mt-0.5" style={{ color: '#111827' }}>{laudo.revisao || '00'}</dd></div>
-                    <div><dt className="text-[12px]" style={{ color: '#6B7280' }}>Data da vistoria</dt><dd className="text-[15px] font-semibold mt-0.5" style={{ color: '#111827' }}>{formatarData(laudo.dataInspecao) || '—'}</dd></div>
-                    <div><dt className="text-[12px]" style={{ color: '#6B7280' }}>Emissão</dt><dd className="text-[15px] font-semibold mt-0.5" style={{ color: '#111827' }}>{formatarData(laudo.emitidoEm) || (isEmitido ? '—' : 'Pendente')}</dd></div>
-                  </dl>
-                </section>
+              <div className="grid gap-6">
+                <div className="rounded-2xl border p-5 sm:p-6" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+                  <h2 className="text-[11px] font-bold tracking-[0.14em] uppercase mb-5" style={{ color: '#A8A29E' }}>Dados do laudo</h2>
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Tipo</p><p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{laudo.tipo || '—'}</p></div>
+                    <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Revisão</p><p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{laudo.revisao || '00'}</p></div>
+                    <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Data da vistoria</p><p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{formatarData(laudo.dataInspecao) || '—'}</p></div>
+                    <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Data de emissão</p><p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{formatarData(laudo.emitidoEm) || (isEmitido ? '—' : 'Pendente')}</p></div>
+                  </div>
+                </div>
 
-                <section className="rounded-xl border p-5" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
-                  <h2 className="text-[11px] font-bold tracking-[0.14em] uppercase mb-4" style={{ color: '#6B7280' }}>Contratante e equipamento</h2>
-                  <dl className="space-y-4">
-                    <div><dt className="text-[12px]" style={{ color: '#6B7280' }}>Empresa</dt><dd className="text-[15px] font-semibold mt-0.5" style={{ color: '#111827' }}>{clienteNome || '—'}</dd></div>
-                    {cnpjCliente && <div><dt className="text-[12px]" style={{ color: '#6B7280' }}>CNPJ/CPF</dt><dd className="text-[14px] font-mono mt-0.5" style={{ color: '#111827' }}>{cnpjCliente}</dd></div>}
-                    {laudo.localVistoria && <div><dt className="text-[12px]" style={{ color: '#6B7280' }}>Local</dt><dd className="text-[15px] font-semibold mt-0.5" style={{ color: '#111827' }}>{laudo.localVistoria}</dd></div>}
-                    {ativoTag && <div><dt className="text-[12px]" style={{ color: '#6B7280' }}>Equipamento</dt><dd className="text-[15px] font-semibold mt-0.5" style={{ color: '#111827' }}>{ativoTag}</dd></div>}
-                    {fabricanteModelo && <div><dt className="text-[12px]" style={{ color: '#6B7280' }}>Fabricante / Modelo</dt><dd className="text-[15px] font-semibold mt-0.5" style={{ color: '#111827' }}>{fabricanteModelo}</dd></div>}
-                    {numeroSerieExibido && <div><dt className="text-[12px]" style={{ color: '#6B7280' }}>Nº de série / Chassi</dt><dd className="text-[14px] font-mono mt-0.5" style={{ color: '#111827' }}>{numeroSerieExibido}</dd></div>}
-                  </dl>
-                </section>
+                <div className="rounded-2xl border p-5 sm:p-6" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+                  <h2 className="text-[11px] font-bold tracking-[0.14em] uppercase mb-5" style={{ color: '#A8A29E' }}>Contratante e equipamento</h2>
+                  <div className="space-y-4">
+                    <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Empresa</p><p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{clienteNome || '—'}</p></div>
+                    {cnpjCliente && <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>CNPJ/CPF</p><p className="text-[14px] font-mono" style={{ color: '#1C1917' }}>{cnpjCliente}</p></div>}
+                    {laudo.localVistoria && <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Local</p><p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{laudo.localVistoria}</p></div>}
+                    {ativoTag && <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Equipamento</p><p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{ativoTag}</p></div>}
+                    {fabricanteModelo && <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Fabricante / Modelo</p><p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{fabricanteModelo}</p></div>}
+                    {numeroSerieExibido && <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Nº de série / Chassi</p><p className="text-[14px] font-mono" style={{ color: '#1C1917' }}>{numeroSerieExibido}</p></div>}
+                  </div>
+                </div>
 
-                <section className="rounded-xl border p-5" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
-                  <h2 className="text-[11px] font-bold tracking-[0.14em] uppercase mb-4" style={{ color: '#6B7280' }}>Responsável técnico</h2>
-                  <dl className="space-y-4">
-                    <div><dt className="text-[12px]" style={{ color: '#6B7280' }}>Engenheiro</dt><dd className="text-[15px] font-semibold mt-0.5" style={{ color: '#111827' }}>{RT.nome}</dd></div>
-                    <div><dt className="text-[12px]" style={{ color: '#6B7280' }}>Registro</dt><dd className="text-[15px] font-semibold mt-0.5" style={{ color: '#111827' }}>{RT.crea}</dd></div>
-                    <div><dt className="text-[12px]" style={{ color: '#6B7280' }}>ART</dt><dd className="text-[14px] font-mono mt-0.5" style={{ color: '#111827' }}>{temArt ? laudo.artNumero : 'Ainda não registrada'}</dd></div>
-                  </dl>
-                </section>
+                <div className="rounded-2xl border p-5 sm:p-6" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+                  <h2 className="text-[11px] font-bold tracking-[0.14em] uppercase mb-5" style={{ color: '#A8A29E' }}>Responsável técnico</h2>
+                  <div className="grid sm:grid-cols-3 gap-5">
+                    <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Engenheiro</p><p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{RT.nome}</p></div>
+                    <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Registro</p><p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{RT.crea}</p></div>
+                    <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>ART</p><p className="text-[14px] font-mono font-semibold" style={{ color: '#1C1917' }}>{temArt ? laudo.artNumero : 'Pendente'}</p></div>
+                  </div>
+                </div>
 
                 <button
                   type="button"
                   onClick={copiarCodigo}
-                  className="w-full flex items-center justify-between gap-3 rounded-xl border-2 border-dashed px-4 py-4 text-left transition-colors"
-                  style={{ borderColor: '#D1D5DB' }}
-                  aria-label="Copiar código do laudo"
+                  className="w-full flex items-center justify-between gap-4 rounded-2xl border-2 border-dashed px-5 py-5 text-left transition-colors hover:border-[#0D9488]"
+                  style={{ borderColor: '#D6D3D1', backgroundColor: '#FFFFFF' }}
                 >
-                  <span className="min-w-0">
-                    <span className="block text-[11px] font-bold tracking-[0.1em] uppercase" style={{ color: '#6B7280' }}>Código de verificação</span>
-                    <span className="block font-mono font-semibold text-[15px] mt-1 truncate" style={{ color: '#111827' }}>{codigoExibido}</span>
-                  </span>
-                  <span className="flex items-center gap-1.5 text-[13px] font-semibold shrink-0" style={{ color: '#0F766E' }}>
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold tracking-[0.12em] uppercase" style={{ color: '#A8A29E' }}>Código de verificação</p>
+                    <p className="mt-1 font-mono text-[16px] sm:text-[18px] font-semibold truncate" style={{ color: '#1C1917' }}>{codigoExibido}</p>
+                  </div>
+                  <span className="flex items-center gap-2 text-[13px] font-semibold shrink-0 px-3 py-2 rounded-lg" style={{ color: '#0F766E', backgroundColor: '#F0FDFA' }}>
                     {copiado ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                     {copiado ? 'Copiado' : 'Copiar'}
                   </span>
@@ -274,70 +258,78 @@ export const VerificacaoPublicaView: React.FC = () => {
 
             {/* Tab: Documentos */}
             {tab === 'documentos' && (
-              <div className="mt-6 space-y-4">
+              <div className="space-y-4">
                 {pdfUrl ? (
-                  <div className="rounded-xl border overflow-hidden" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
-                    <div className="flex items-center justify-between gap-3 px-4 py-4 border-b" style={{ borderColor: '#E7E5E4' }}>
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span className="flex items-center justify-center w-10 h-10 rounded-lg" style={{ backgroundColor: '#F0FDFA' }}>
-                          <FileText className="w-5 h-5" style={{ color: '#0F766E' }} />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-[14px] font-semibold truncate" style={{ color: '#111827' }}>{pdfNome}</p>
-                          <p className="text-[12px]" style={{ color: '#6B7280' }}>Laudo assinado (PDF)</p>
+                  <div className="rounded-2xl border overflow-hidden" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+                    <div className="p-5 sm:p-6">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                        <div className="flex items-start gap-4 min-w-0">
+                          <span className="flex items-center justify-center w-12 h-12 rounded-xl shrink-0" style={{ backgroundColor: '#F0FDFA' }}>
+                            <FileText className="w-6 h-6" style={{ color: '#0D9488' }} />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[16px] font-semibold" style={{ color: '#1C1917' }}>{pdfNome}</p>
+                            <p className="text-[13px] mt-1" style={{ color: '#78716C' }}>Laudo assinado em PDF</p>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-2 shrink-0">
+                          <a
+                            href={pdfUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-[13px] font-semibold"
+                            style={{ backgroundColor: '#0D9488', color: '#FFFFFF' }}
+                          >
+                            Abrir <ExternalLink className="w-4 h-4" />
+                          </a>
+                          <a
+                            href={pdfUrl}
+                            download={pdfNome}
+                            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-[13px] font-semibold border"
+                            style={{ borderColor: '#D6D3D1', color: '#44403C', backgroundColor: '#FFFFFF' }}
+                          >
+                            Baixar <Download className="w-4 h-4" />
+                          </a>
                         </div>
                       </div>
-                      <a
-                        href={pdfUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-[13px] font-semibold shrink-0"
-                        style={{ backgroundColor: '#0F766E', color: '#FFFFFF' }}
-                      >
-                        Abrir <ExternalLink className="w-4 h-4" />
-                      </a>
                     </div>
-                    {/* Hide iframe on very small screens, show link only — better mobile UX */}
-                    <div className="hidden sm:block">
-                      <iframe
-                        src={pdfUrl}
-                        title={`Laudo ${laudo.numero} em PDF`}
-                        className="w-full bg-white"
-                        style={{ height: 'min(70vh, 720px)' }}
-                      />
+                    <div className="hidden sm:block border-t" style={{ borderColor: '#E7E5E4' }}>
+                      <iframe src={pdfUrl} title={`Laudo ${laudo.numero} em PDF`} className="w-full bg-white" style={{ height: 'min(70vh, 720px)' }} />
                     </div>
-                    <div className="sm:hidden px-4 py-4" style={{ backgroundColor: '#F9FAFB' }}>
-                      <p className="text-[13px]" style={{ color: '#6B7280' }}>Toque em “Abrir” para visualizar o PDF no seu dispositivo.</p>
+                    <div className="sm:hidden px-5 pb-5">
+                      <p className="text-[13px] rounded-lg p-3" style={{ backgroundColor: '#F5F5F4', color: '#57534E' }}>No celular, use <strong>Abrir</strong> ou <strong>Baixar</strong> para visualizar o documento.</p>
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-xl border p-6 text-center" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
-                    <FileText className="w-10 h-10 mx-auto mb-3" style={{ color: '#9CA3AF' }} />
-                    <p className="text-[14px]" style={{ color: '#6B7280' }}>Nenhum PDF do laudo anexado.</p>
+                  <div className="rounded-2xl border p-10 text-center" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+                    <FileText className="w-12 h-12 mx-auto mb-4" style={{ color: '#D6D3D1' }} />
+                    <p className="text-[15px]" style={{ color: '#78716C' }}>Nenhum PDF do laudo anexado.</p>
                   </div>
                 )}
 
                 {pdfDocs.length > 0 && (
-                  <div className="space-y-2">
-                    <p className="text-[11px] font-bold tracking-[0.14em] uppercase px-1" style={{ color: '#6B7280' }}>Outros documentos</p>
+                  <div className="space-y-3">
+                    <p className="text-[11px] font-bold tracking-[0.14em] uppercase px-1" style={{ color: '#A8A29E' }}>Outros documentos</p>
                     {pdfDocs.map((a, i) => (
-                      <a
-                        key={a.url + i}
-                        href={a.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-3 rounded-xl border p-4 transition-colors"
-                        style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}
-                      >
-                        <span className="flex items-center justify-center w-10 h-10 rounded-lg" style={{ backgroundColor: '#F0FDFA' }}>
-                          <FileText className="w-5 h-5" style={{ color: '#0F766E' }} />
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-[14px] font-semibold truncate" style={{ color: '#111827' }}>{a.legenda || a.nome || `Documento ${i + 1}`}</span>
-                          <span className="block text-[12px]" style={{ color: '#6B7280' }}>PDF · Abrir</span>
-                        </span>
-                        <ExternalLink className="w-4 h-4 shrink-0" style={{ color: '#9CA3AF' }} />
-                      </a>
+                      <div key={a.url + i} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border p-4 sm:p-5" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="flex items-center justify-center w-10 h-10 rounded-lg shrink-0" style={{ backgroundColor: '#F0FDFA' }}>
+                            <FileText className="w-5 h-5" style={{ color: '#0D9488' }} />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-[14px] font-semibold truncate" style={{ color: '#1C1917' }}>{a.legenda || a.nome || `Documento ${i + 1}`}</p>
+                            <p className="text-[12px]" style={{ color: '#78716C' }}>PDF</p>
+                          </div>
+                        </div>
+                        <div className="flex gap-2 shrink-0">
+                          <a href={a.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-semibold" style={{ backgroundColor: '#0D9488', color: '#FFFFFF' }}>
+                            Abrir <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                          <a href={a.url} download={a.nome || a.legenda || 'documento.pdf'} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-[13px] font-semibold border" style={{ borderColor: '#D6D3D1', color: '#44403C' }}>
+                            Baixar <Download className="w-3.5 h-3.5" />
+                          </a>
+                        </div>
+                      </div>
                     ))}
                   </div>
                 )}
@@ -346,26 +338,26 @@ export const VerificacaoPublicaView: React.FC = () => {
 
             {/* Tab: Videos */}
             {tab === 'videos' && (
-              <div className="mt-6 space-y-4">
+              <div className="space-y-4">
                 {videoDocs.length > 0 ? (
                   videoDocs.map((v, i) => (
-                    <div key={v.url + i} className="rounded-xl border overflow-hidden" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+                    <div key={v.url + i} className="rounded-2xl border overflow-hidden" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
                       <video controls playsInline preload="metadata" className="w-full bg-black aspect-video" aria-label={v.legenda || `Vídeo ${i + 1}`}>
                         <source src={v.url} />
                         <a href={v.url}>Abrir vídeo</a>
                       </video>
-                      <div className="p-4">
-                        <p className="text-[14px] font-semibold" style={{ color: '#111827' }}>{v.legenda || `Vídeo ${i + 1}`}</p>
-                        <a href={v.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 mt-2 text-[13px] font-semibold" style={{ color: '#0F766E' }}>
-                          Abrir em nova aba <ExternalLink className="w-3.5 h-3.5" />
+                      <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{v.legenda || `Vídeo ${i + 1}`}</p>
+                        <a href={v.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-[13px] font-semibold w-fit" style={{ color: '#0D9488' }}>
+                          Abrir em nova aba <ExternalLink className="w-4 h-4" />
                         </a>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="rounded-xl border p-6 text-center" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
-                    <Film className="w-10 h-10 mx-auto mb-3" style={{ color: '#9CA3AF' }} />
-                    <p className="text-[14px]" style={{ color: '#6B7280' }}>Nenhum vídeo anexado.</p>
+                  <div className="rounded-2xl border p-10 text-center" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+                    <Film className="w-12 h-12 mx-auto mb-4" style={{ color: '#D6D3D1' }} />
+                    <p className="text-[15px]" style={{ color: '#78716C' }}>Nenhum vídeo anexado.</p>
                   </div>
                 )}
               </div>
@@ -373,37 +365,36 @@ export const VerificacaoPublicaView: React.FC = () => {
           </>
         )}
 
-        {/* Not found / empty state */}
+        {/* Not found */}
         {codigoNormalizado && !laudo && !consultando && (
-          <div className="rounded-2xl border p-6 sm:p-8 text-center" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
-            <div className="w-12 h-12 rounded-full mx-auto flex items-center justify-center mb-4" style={{ backgroundColor: '#FEF2F2' }}>
-              <AlertTriangle className="w-6 h-6" style={{ color: '#DC2626' }} />
+          <div className="rounded-2xl border p-8 sm:p-12 text-center" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+            <div className="w-14 h-14 rounded-full mx-auto flex items-center justify-center mb-5" style={{ backgroundColor: '#FEF2F2' }}>
+              <AlertTriangle className="w-7 h-7" style={{ color: '#DC2626' }} />
             </div>
-            <h2 className="text-[20px] font-bold" style={{ fontFamily: "var(--d), system-ui, sans-serif", color: '#111827' }}>Laudo não encontrado</h2>
-            <p className="mt-2 text-[14px] leading-relaxed" style={{ color: '#6B7280' }}>
-              Confira o código <span className="font-mono font-semibold" style={{ color: '#111827' }}>{codigoNormalizado}</span> ou entre em contato com a VL Engenharia.
+            <h2 className="text-[22px] sm:text-[26px] font-bold" style={{ fontFamily: "var(--d), system-ui, sans-serif", color: '#1C1917' }}>Laudo não encontrado</h2>
+            <p className="mt-3 text-[15px] leading-relaxed max-w-md mx-auto" style={{ color: '#78716C' }}>
+              Confira o código <span className="font-mono font-semibold" style={{ color: '#1C1917' }}>{codigoNormalizado}</span> ou entre em contato com a VL Engenharia.
             </p>
           </div>
         )}
 
         {!codigoNormalizado && (
-          <div className="pt-4">
-            <p className="text-[11px] font-bold tracking-[0.14em] uppercase mb-2" style={{ color: '#6B7280' }}>Verificação pública</p>
-            <h1 className="text-[28px] sm:text-[36px] leading-[1.1] font-extrabold tracking-tight" style={{ fontFamily: "var(--d), system-ui, sans-serif", color: '#111827' }}>
-              Verifique um laudo
+          <div className="pt-8 sm:pt-12">
+            <p className="text-[11px] font-bold tracking-[0.16em] uppercase mb-3" style={{ color: '#A8A29E' }}>Verificação pública</p>
+            <h1 className="text-[36px] sm:text-[48px] leading-[1.05] font-extrabold tracking-tight" style={{ fontFamily: "var(--d), system-ui, sans-serif", color: '#1C1917' }}>
+              Verifique<br className="hidden sm:block" /> um laudo
             </h1>
-            <p className="mt-3 text-[15px] leading-relaxed max-w-md" style={{ color: '#4B5563' }}>
-              Leia o QR code do documento ou digite o código impresso ao lado da assinatura.
+            <p className="mt-5 text-[16px] sm:text-[17px] leading-relaxed max-w-lg" style={{ color: '#57534E' }}>
+              Leia o QR code do documento ou digite o código impresso ao lado da assinatura para confirmar a autenticidade.
             </p>
           </div>
         )}
 
-        {/* Search */}
         {mostrarBusca && (
-          <form onSubmit={(e) => e.preventDefault()} className="mt-8" role="search">
-            <label htmlFor="codigo-laudo" className="sr-only">Código do laudo</label>
+          <form onSubmit={(e) => e.preventDefault()} className="mt-10" role="search">
+            <label htmlFor="codigo-laudo" className="block text-[12px] font-semibold tracking-wide uppercase mb-2" style={{ color: '#78716C' }}>Código do laudo</label>
             <div className="relative">
-              <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2" style={{ color: '#9CA3AF' }} />
+              <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2" style={{ color: '#A8A29E' }} />
               <input
                 id="codigo-laudo"
                 type="text"
@@ -412,9 +403,9 @@ export const VerificacaoPublicaView: React.FC = () => {
                 spellCheck={false}
                 value={codigoInput}
                 onChange={(e) => setCodigoInput(e.target.value)}
-                placeholder="Código, ex.: VL-LTP-2026-0004"
-                className="w-full h-14 pl-12 pr-4 rounded-xl border text-[16px] font-mono uppercase outline-none transition-colors"
-                style={{ borderColor: '#D1D5DB', backgroundColor: '#FFFFFF', color: '#111827' }}
+                placeholder="Ex.: VL-LTP-2026-0004"
+                className="w-full h-14 pl-12 pr-4 rounded-xl border text-[16px] font-mono uppercase outline-none transition-colors focus:ring-2 focus:ring-[#0D9488]/30"
+                style={{ borderColor: '#D6D3D1', backgroundColor: '#FFFFFF', color: '#1C1917' }}
               />
             </div>
           </form>
@@ -423,19 +414,21 @@ export const VerificacaoPublicaView: React.FC = () => {
           <button
             type="button"
             onClick={() => setBuscaAberta(true)}
-            className="mt-6 text-[14px] font-semibold underline-offset-4 hover:underline"
-            style={{ color: '#0F766E' }}
+            className="mt-8 text-[14px] font-semibold underline-offset-4 hover:underline"
+            style={{ color: '#0D9488' }}
           >
             Verificar outro código
           </button>
         )}
       </main>
 
-      <footer className="border-t py-6 px-4 text-center" style={{ borderColor: '#E7E5E4' }}>
-        <a href="/" className="text-[14px] font-semibold" style={{ color: '#111827' }}>www.vlengenhariamecanica.com.br</a>
-        <p className="mt-1.5 text-[13px]" style={{ color: '#6B7280' }}>
-          <a href={RT.telefoneLink} style={{ color: '#6B7280' }}>{RT.telefone}</a> · Recife / Paulista, PE
-        </p>
+      <footer className="border-t py-8 px-4" style={{ borderColor: '#E7E5E4' }}>
+        <div className="max-w-[680px] mx-auto text-center">
+          <a href="/" className="text-[14px] font-semibold" style={{ color: '#1C1917' }}>www.vlengenhariamecanica.com.br</a>
+          <p className="mt-2 text-[13px]" style={{ color: '#78716C' }}>
+            <a href={RT.telefoneLink} style={{ color: '#78716C' }}>{RT.telefone}</a> · Recife / Paulista, PE
+          </p>
+        </div>
       </footer>
     </div>
   );
