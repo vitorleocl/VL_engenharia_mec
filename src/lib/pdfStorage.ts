@@ -90,10 +90,6 @@ export async function tentarUploadFirebaseStorage(
   try {
     if (!storage || !auth?.currentUser) return null;
 
-    // Evita o retry padrão de 10 minutos do SDK do Firebase Storage caso o bucket/CORS não esteja ativo
-    storage.maxUploadRetryTime = 3500;
-    storage.maxOperationRetryTime = 3500;
-
     const safeName = file.name.replace(/[^\w.\-() ]+/g, '_').slice(0, 120);
     const storageRef = ref(storage, `laudos/${laudoId}/${Date.now()}-${safeName}`);
     const uploadTask = uploadBytesResumable(storageRef, file, { contentType: 'application/pdf' });
@@ -108,14 +104,10 @@ export async function tentarUploadFirebaseStorage(
       };
 
       const timeoutId = setTimeout(() => {
-        console.warn('Timeout ao tentar enviar PDF para Firebase Storage.');
-        try {
-          uploadTask.cancel();
-        } catch {
-          // ignore
-        }
+        console.warn('Timeout ao tentar enviar PDF para Firebase Storage (tempo excedido).');
+        // Não cancela o upload: deixa continuar em background; só desistimos desta tentativa.
         concluir(null);
-      }, 8000);
+      }, 60000);
 
       uploadTask.on(
         'state_changed',
