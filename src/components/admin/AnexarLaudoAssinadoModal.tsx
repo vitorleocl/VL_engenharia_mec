@@ -240,8 +240,8 @@ export const AnexarLaudoAssinadoModal: React.FC<AnexarLaudoAssinadoModalProps> =
       }
     }
 
-    // Se todas as rotas /api/* não responderam (ex.: hospedagem estática), tenta Firebase Storage (com timeout curto de 4s)
-    setProgressoEnvio('Salvando PDF na nuvem...');
+    // Tenta Firebase Storage (necessário para o PDF aparecer na verificação pública)
+    setProgressoEnvio('Enviando PDF para a nuvem...');
     const firebaseUrl = await tentarUploadFirebaseStorage(targetId, file);
     if (firebaseUrl) {
       return {
@@ -251,18 +251,9 @@ export const AnexarLaudoAssinadoModal: React.FC<AnexarLaudoAssinadoModalProps> =
       };
     }
 
-    // Último recurso garantido: armazenamento local em IndexedDB no navegador
-    setProgressoEnvio('Salvando PDF localmente...');
-    const idbUrl = await salvarPdfIndexedDb(targetId, file);
-    if (idbUrl) {
-      return {
-        url: idbUrl,
-        nomeArquivo: file.name,
-        tamanhoBytes: file.size,
-      };
-    }
-
-    throw ultimoErro || new Error('Não foi possível salvar o PDF.');
+    throw new Error(
+      'Não foi possível enviar o PDF para a nuvem (Firebase Storage). Verifique se você está logado, sua conexão e tente novamente. O PDF não foi salvo localmente para evitar que ele não apareça na verificação pública.'
+    );
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

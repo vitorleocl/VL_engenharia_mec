@@ -127,14 +127,14 @@ export const VerificacaoPublicaView: React.FC = () => {
   const mostrarBusca = buscaAberta || !codigoNormalizado || (!laudo && !consultando);
 
   return (
-    <div className="min-h-[100dvh] flex flex-col" style={{ backgroundColor: '#F8F7F4', color: '#1c1c1a', fontFamily: "var(--b), system-ui, sans-serif" }}>
+    <div className="min-h-[100dvh] flex flex-col" style={{ background: 'linear-gradient(180deg, #F3F4F6 0%, #F8F7F4 40%, #F8F7F4 100%)', color: '#1c1c1a', fontFamily: "var(--b), system-ui, sans-serif" }}>
       {/* Header */}
-      <header className="sticky top-0 z-20 border-b" style={{ borderColor: '#e8e6e1', backgroundColor: 'rgba(248,247,244,0.9)', backdropFilter: 'blur(12px)' }}>
+      <header className="sticky top-0 z-20 border-b" style={{ borderColor: 'rgba(0,0,0,0.06)', backgroundColor: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(12px)', boxShadow: '0 1px 0 rgba(0,0,0,0.04)' }}>
         <div className="max-w-[720px] mx-auto px-5 sm:px-8 h-[60px] flex items-center justify-between">
           <a href="/" aria-label="VL Engenharia Mecânica, página inicial" className="shrink-0">
             <VlLogoVector className="h-6 sm:h-7 w-auto" style={{ width: '120px', height: '24px' }} />
           </a>
-          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase" style={{ color: '#8a8680' }}>
+          <span className="text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase" style={{ color: '#6b7280' }}>
             Verificação
           </span>
         </div>
@@ -207,7 +207,7 @@ export const VerificacaoPublicaView: React.FC = () => {
             {/* Tab: Resumo */}
             {tab === 'resumo' && (
               <div className="grid gap-6">
-                <div className="rounded-2xl border p-5 sm:p-6" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+                <div className="rounded-2xl border p-5 sm:p-6" style={{ borderColor: 'rgba(0,0,0,0.06)', backgroundColor: '#FFFFFF', boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03)' }}>
                   <h2 className="text-[11px] font-bold tracking-[0.14em] uppercase mb-5" style={{ color: '#A8A29E' }}>Dados do laudo</h2>
                   <div className="grid sm:grid-cols-2 gap-5">
                     <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Tipo</p><p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{laudo.tipo || '—'}</p></div>
@@ -217,7 +217,7 @@ export const VerificacaoPublicaView: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border p-5 sm:p-6" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+                <div className="rounded-2xl border p-5 sm:p-6" style={{ borderColor: 'rgba(0,0,0,0.06)', backgroundColor: '#FFFFFF', boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03)' }}>
                   <h2 className="text-[11px] font-bold tracking-[0.14em] uppercase mb-5" style={{ color: '#A8A29E' }}>Contratante e equipamento</h2>
                   <div className="space-y-4">
                     <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Empresa</p><p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{clienteNome || '—'}</p></div>
@@ -229,7 +229,7 @@ export const VerificacaoPublicaView: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border p-5 sm:p-6" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+                <div className="rounded-2xl border p-5 sm:p-6" style={{ borderColor: 'rgba(0,0,0,0.06)', backgroundColor: '#FFFFFF', boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03)' }}>
                   <h2 className="text-[11px] font-bold tracking-[0.14em] uppercase mb-5" style={{ color: '#A8A29E' }}>Responsável técnico</h2>
                   <div className="grid sm:grid-cols-3 gap-5">
                     <div><p className="text-[12px] mb-1" style={{ color: '#78716C' }}>Engenheiro</p><p className="text-[15px] font-semibold" style={{ color: '#1C1917' }}>{RT.nome}</p></div>
@@ -260,7 +260,7 @@ export const VerificacaoPublicaView: React.FC = () => {
             {tab === 'documentos' && (
               <div className="space-y-4">
                 {pdfUrl ? (
-                  <div className="rounded-2xl border overflow-hidden" style={{ borderColor: '#E7E5E4', backgroundColor: '#FFFFFF' }}>
+                  <div className="rounded-2xl border overflow-hidden" style={{ borderColor: 'rgba(0,0,0,0.06)', backgroundColor: '#FFFFFF', boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 4px 12px rgba(0,0,0,0.03)' }}>
                     <div className="p-5 sm:p-6">
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                         <div className="flex items-start gap-4 min-w-0">
