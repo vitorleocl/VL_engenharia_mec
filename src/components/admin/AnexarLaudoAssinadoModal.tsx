@@ -145,6 +145,51 @@ export const AnexarLaudoAssinadoModal: React.FC<AnexarLaudoAssinadoModalProps> =
   };
 
   const tentarEndpointEmPartes = async (endpoint: string, targetId: string, file: File) => {
+    // Envio único: preferível na Vercel (sem dependência de /tmp entre invocações).
+    // Para arquivos maiores, cai no modo em partes.
+    const SINGLE_MAX = 4 * 1024 * 1024;
+    if (file.size <= SINGLE_MAX) {
+      setProgressoEnvio('Enviando PDF...');
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+        reader.onerror = () => reject(new Error('Falha ao ler o arquivo PDF.'));
+        reader.readAsDataURL(file);
+      });
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 60000);
+      let resp: Response;
+      try {
+        resp = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({ laudoId: targetId, dataUrl, nomeArquivo: file.name }),
+        });
+      } catch (fetchErr: any) {
+        clearTimeout(timeoutId);
+        const err: any = new Error(
+          fetchErr?.name === 'AbortError'
+            ? 'Tempo esgotado ao enviar o PDF para o servidor.'
+            : 'Falha de conexão com o servidor ao enviar o PDF.'
+        );
+        err.isNetworkOrTimeout = true;
+        throw err;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+      const rawText = await resp.text();
+      let json: any = {};
+      try { json = rawText ? JSON.parse(rawText) : {}; } catch { json = {}; }
+      if (!resp.ok) {
+        const err: any = new Error(json?.error || `Erro HTTP ${resp.status} ao enviar o PDF assinado para o servidor.`);
+        err.status = resp.status;
+        throw err;
+      }
+      if (!json?.url) throw new Error('O servidor não retornou a URL do PDF salvo.');
+      return json;
+    }
+
     const totalChunks = Math.max(1, Math.ceil(file.size / CHUNK_SIZE_BYTES));
     const uploadId = `up-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     let respostaFinal: any = null;
@@ -161,7 +206,7 @@ export const AnexarLaudoAssinadoModal: React.FC<AnexarLaudoAssinadoModalProps> =
       const chunkData = await blobParaBase64(slice);
 
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      const timeoutId = setTimeout(() => controller.abort(), 30000);
 
       let resp: Response;
       try {

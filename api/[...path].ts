@@ -232,7 +232,7 @@ async function mcpAcesso(): Promise<string> {
   const agora = Math.floor(Date.now() / 1000);
   const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
   const corpo = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({
-    iss: conta.client_email, scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/devstorage.read_only',
+    iss: conta.client_email, scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/devstorage.read_write',
     aud: 'https://oauth2.googleapis.com/token', iat: agora, exp: agora + 3600,
   })}`;
   const assinatura = crypto.createSign('RSA-SHA256').update(corpo).sign(conta.private_key, 'base64url');
@@ -699,6 +699,121 @@ async function verificarLaudoPublico(res: ServerResponse, url: URL): Promise<voi
   responder(res, 200, { encontrado: true, laudo });
 }
 
+// ---------- PDF assinado do laudo (upload server-side para Firebase Storage) ----------
+const LAUDOS_PDF_TMP = process.env.VERCEL ? path.join('/tmp', 'laudos_pdf') : path.join(process.cwd(), 'data', 'uploads', 'laudos');
+function sanitizeSafeId(raw: string): string {
+  return String(raw || '').replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 120);
+}
+
+async function uploadBufferToFirebaseStorage(buffer: Buffer, objectName: string, contentType: string): Promise<string> {
+  const conta = mcpContaServico();
+  const bucket = process.env.FIREBASE_STORAGE_BUCKET || (conta.project_id ? `${conta.project_id}.firebasestorage.app` : `${MCP_PROJETO_PADRAO}.firebasestorage.app`);
+  const token = await mcpAcesso();
+  const uploadUrl = `https://storage.googleapis.com/upload/storage/v1/b/${encodeURIComponent(bucket)}/o?uploadType=media&name=${encodeURIComponent(objectName)}`;
+  const r = await fetch(uploadUrl, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': contentType,
+    },
+    body: new Uint8Array(buffer),
+  });
+  const j: any = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const msg = j?.error?.message || `Falha no upload para Storage (${r.status}).`;
+    throw new Error(msg);
+  }
+  // Torna o objeto legível publicamente (a regra do Storage já permite read; isso garante URL direta).
+  try {
+    await fetch(`https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ metadata: { firebaseStorageDownloadTokens: crypto.randomUUID() } }),
+    });
+  } catch { /* ignore */ }
+  // Retorna URL de download do Firebase Storage (formato público compatível com o app).
+  const tokenDownload = crypto.randomUUID();
+  // Gera token de download via endpoint do Firebase
+  const metaUrl = `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}`;
+  // Tenta obter tokens existentes
+  let downloadToken = tokenDownload;
+  try {
+    const metaResp = await fetch(metaUrl, { headers: { Authorization: `Bearer ${token}` } });
+    const meta: any = await metaResp.json().catch(() => ({}));
+    const existing = String(meta?.downloadTokens || '').split(',')[0].trim();
+    if (existing) downloadToken = existing;
+    else {
+      // define um token
+      await fetch(metaUrl, {
+        method: 'PATCH',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ metadata: { firebaseStorageDownloadTokens: downloadToken } }),
+      });
+    }
+  } catch { /* fallback below */ }
+  return `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}?alt=media&token=${encodeURIComponent(downloadToken)}`;
+}
+
+async function handleUploadPdfAssinadoApi(req: IncomingMessage, res: ServerResponse, rawId: string): Promise<void> {
+  const body = await lerCorpo(req);
+  const safeId = sanitizeSafeId(rawId || String(body?.laudoId || ''));
+  if (!safeId) { responder(res, 400, { error: 'Identificador do laudo inválido.' }); return; }
+  const { dataUrl, nomeArquivo, chunkData, chunkIndex, totalChunks, uploadId } = body || {};
+  const safeFileName = String(nomeArquivo || `${safeId}-assinado.pdf`).replace(/[^\w.\-() ]+/g, '_').slice(0, 140);
+
+  if (!fs.existsSync(LAUDOS_PDF_TMP)) fs.mkdirSync(LAUDOS_PDF_TMP, { recursive: true });
+
+  // Modo em partes (chunked)
+  if (chunkData !== undefined && chunkIndex !== undefined && totalChunks !== undefined) {
+    const idx = Number(chunkIndex);
+    const total = Number(totalChunks);
+    if (!Number.isInteger(idx) || !Number.isInteger(total) || idx < 0 || total <= 0 || idx >= total) {
+      responder(res, 400, { error: 'Parâmetros de envio em partes inválidos.' }); return;
+    }
+    const safeUploadId = sanitizeSafeId(uploadId || 'default') || 'default';
+    const partPath = path.join(LAUDOS_PDF_TMP, `${safeId}.${safeUploadId}.part`);
+    const cleanB64 = String(chunkData).replace(/^data:[^;]+;base64,/, '');
+    const chunkBuf = Buffer.from(cleanB64, 'base64');
+
+    if (idx === 0) {
+      fs.writeFileSync(partPath, chunkBuf);
+    } else {
+      if (!fs.existsSync(partPath)) { responder(res, 400, { error: 'Sessão de upload interrompida. Tente enviar novamente.' }); return; }
+      fs.appendFileSync(partPath, chunkBuf);
+    }
+    const stats = fs.statSync(partPath);
+    if (stats.size > 30 * 1024 * 1024) { try { fs.unlinkSync(partPath); } catch {} responder(res, 413, { error: 'O arquivo PDF excede o limite de 30 MB.' }); return; }
+    if (idx < total - 1) { responder(res, 200, { success: true, partial: true, chunkIndex: idx, bytesRecebidos: stats.size }); return; }
+
+    const finalBuffer = fs.readFileSync(partPath);
+    const headerSample = finalBuffer.subarray(0, 1024).toString('latin1');
+    if (!finalBuffer.length || !headerSample.includes('%PDF')) { try { fs.unlinkSync(partPath); } catch {} responder(res, 400, { error: 'O arquivo enviado não possui cabeçalho PDF válido.' }); return; }
+    try { fs.unlinkSync(partPath); } catch {}
+    const objectName = `laudos/${safeId}/${Date.now()}-${safeFileName}`;
+    const url = await uploadBufferToFirebaseStorage(finalBuffer, objectName, 'application/pdf');
+    responder(res, 200, { success: true, url, nomeArquivo: safeFileName, tamanhoBytes: finalBuffer.length });
+    return;
+  }
+
+  // Modo envio único (compatibilidade)
+  if (!dataUrl || typeof dataUrl !== 'string') { responder(res, 400, { error: 'Arquivo PDF não enviado.' }); return; }
+  const base64Match = dataUrl.match(/^data:[^;]+;base64,(.+)$/);
+  const base64Body = base64Match ? base64Match[1] : dataUrl;
+  const buffer = Buffer.from(base64Body, 'base64');
+  if (!buffer.length) { responder(res, 400, { error: 'Arquivo PDF vazio ou inválido.' }); return; }
+  if (buffer.length > 30 * 1024 * 1024) { responder(res, 413, { error: 'O arquivo PDF excede o limite de 30 MB.' }); return; }
+  if (!buffer.subarray(0, 1024).toString('latin1').includes('%PDF')) { responder(res, 400, { error: 'O arquivo enviado não possui cabeçalho PDF válido.' }); return; }
+  const objectName = `laudos/${safeId}/${Date.now()}-${safeFileName}`;
+  const url = await uploadBufferToFirebaseStorage(buffer, objectName, 'application/pdf');
+  responder(res, 200, { success: true, url, nomeArquivo: safeFileName, tamanhoBytes: buffer.length });
+}
+
+async function handleDeletePdfAssinadoApi(res: ServerResponse, _rawId: string): Promise<void> {
+  // O arquivo fica no Firebase Storage; o cliente remove a referência no Firestore.
+  // Aqui apenas respondemos OK para compatibilidade com o fluxo do modal.
+  responder(res, 200, { success: true });
+}
+
 /* Trabalhos publicados no site (página inicial). Os dados ficam no próprio laudo
    (publicadoNoSite + publicacaoSite), que só a equipe grava; esta rota lê no servidor e
    devolve só o card público, sem empresa, placa, CNPJ ou ativo. */
@@ -781,6 +896,35 @@ export default async function handler(request: IncomingMessage, response: Server
     }
     if (caminho === '/api/proxy-image' && metodo === 'GET') {
       await proxyImagem(request, response, url);
+      return;
+    }
+
+    // Upload do PDF assinado do laudo (server-side -> Firebase Storage). Funciona na Vercel
+    // sem depender de sessão Firebase no navegador.
+    const rotaPdfLaudo = caminho.match(/^\/api\/laudos\/([^/]+)\/pdf-assinado\/?$/);
+    if (caminho === '/api/laudo-pdf-assinado' || rotaPdfLaudo) {
+      const id = rotaPdfLaudo ? decodeURIComponent(rotaPdfLaudo[1]) : String(url.searchParams.get('id') || '');
+      if (metodo === 'POST') {
+        try {
+          // O id pode vir no body; handleUploadPdfAssinadoApi lê o corpo e resolve o id.
+          await handleUploadPdfAssinadoApi(request, response, id);
+        } catch (err: any) {
+          const msg = String(err?.message || 'Falha ao enviar PDF.');
+          const status = /inválido|não enviado|vazio|cabeçalho|interrompida|Parâmetros/.test(msg) ? 400 : 500;
+          responder(response, status, { error: msg });
+        }
+        return;
+      }
+      if (metodo === 'DELETE') {
+        await handleDeletePdfAssinadoApi(response, id);
+        return;
+      }
+      if (metodo === 'GET') {
+        // Em produção o PDF fica no Firebase Storage (URL pública). Mantemos compatibilidade.
+        responder(response, 404, { error: 'PDF não encontrado neste endpoint. Use a URL do Storage.' });
+        return;
+      }
+      responder(response, 405, { error: 'Método não suportado.' });
       return;
     }
     responder(response, 404, { error: 'Rota não encontrada.' });
