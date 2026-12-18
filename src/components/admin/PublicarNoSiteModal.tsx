@@ -308,6 +308,22 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
       ];
       const limpar = (t: string) => removerIdentificadores(t, termosPrivados);
 
+      let fotoPublica = fotoSelecionada;
+      if (!usarImagemPadrao && fotoPublica && fotoPublica.startsWith('data:image/')) {
+        // Garante URL pública (Storage) para a imagem aparecer no site em produção.
+        try {
+          const resp = await fetch('/api/trabalhos-publicados/imagem', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ dataUrl: fotoPublica, nomeArquivo: `trabalho-${laudo.id}.jpg`, trabalhoId: laudo.id }),
+          });
+          const j = await resp.json().catch(() => ({}));
+          if (resp.ok && j?.url && typeof j.url === 'string') fotoPublica = j.url;
+        } catch {
+          // mantém a imagem selecionada (fallback)
+        }
+      }
+
       const trabalho: TrabalhoPublicadoSite = {
         id: laudo.id,
         laudoId: laudo.id,
@@ -319,7 +335,7 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
         prazo: 'ART registrada no CREA-PE',
         resumo: limpar(resumo.trim()) || resumoPublicoPadrao(laudo.tipo || 'Laudo técnico', cidade, estado),
         local: `${cidade} · ${estado}`,
-        ...( !usarImagemPadrao && fotoSelecionada ? { foto: fotoSelecionada } : {}),
+        ...( !usarImagemPadrao && fotoPublica && !fotoPublica.startsWith('idb://') ? { foto: fotoPublica } : {}),
         categoriaFoto: infoCat.categoriaFoto,
         whatsappMsg: `Olá, Eng. Vitor Leonardo! Vi o trabalho "${limpar(titulo.trim())}" no site e gostaria de um orçamento similar.`,
         publicadoEm: agora,

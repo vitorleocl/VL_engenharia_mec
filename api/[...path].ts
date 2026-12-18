@@ -899,6 +899,30 @@ export default async function handler(request: IncomingMessage, response: Server
       return;
     }
 
+    // Upload de imagem para "Trabalhos publicados" (server-side -> Firebase Storage).
+    if (caminho === '/api/trabalhos-publicados/imagem' && metodo === 'POST') {
+      try {
+        const body = await lerCorpo(req);
+        const { dataUrl, nomeArquivo, trabalhoId } = body || {};
+        if (!dataUrl || typeof dataUrl !== 'string') { responder(res, 400, { error: 'Imagem não enviada.' }); return; }
+        const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,(.+)$/i);
+        if (!match) { responder(res, 400, { error: 'Formato de imagem inválido. Utilize JPG, PNG ou WebP.' }); return; }
+        const extRaw = match[1].toLowerCase();
+        const ext = extRaw === 'jpeg' ? 'jpg' : extRaw;
+        const buffer = Buffer.from(match[2], 'base64');
+        if (!buffer.length || buffer.length > 10 * 1024 * 1024) { responder(res, 400, { error: 'A imagem deve ter no máximo 10 MB.' }); return; }
+        const safeId = sanitizeSafeId(String(trabalhoId || `trab-${Date.now()}`)) || `trab-${Date.now()}`;
+        const safeName = String(nomeArquivo || `${safeId}.${ext}`).replace(/[^\w.\-() ]+/g, '_').slice(0, 120);
+        const objectName = `trabalhos-publicados/${safeId}/${Date.now()}-${safeName.endsWith('.' + ext) ? safeName : safeName + '.' + ext}`;
+        const url = await uploadBufferToFirebaseStorage(buffer, objectName, `image/${ext === 'jpg' ? 'jpeg' : ext}`);
+        responder(res, 200, { success: true, url, nomeArquivo: safeName });
+        return;
+      } catch (err: any) {
+        responder(res, 500, { error: err?.message || 'Falha ao enviar imagem.' });
+        return;
+      }
+    }
+
     // Upload do PDF assinado do laudo (server-side -> Firebase Storage). Funciona na Vercel
     // sem depender de sessão Firebase no navegador.
     const rotaPdfLaudo = caminho.match(/^\/api\/laudos\/([^/]+)\/pdf-assinado\/?$/);
