@@ -736,7 +736,7 @@ async function uploadBufferToFirebaseStorage(buffer: Buffer, objectName: string,
   // Gera token de download via endpoint do Firebase
   const metaUrl = `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}`;
   // Tenta obter tokens existentes
-  let downloadToken = tokenDownload;
+  let downloadToken: string = tokenDownload;
   try {
     const metaResp = await fetch(metaUrl, { headers: { Authorization: `Bearer ${token}` } });
     const meta: any = await metaResp.json().catch(() => ({}));
@@ -920,7 +920,22 @@ export default async function handler(request: IncomingMessage, response: Server
         return;
       }
       if (metodo === 'GET') {
-        // Em produção o PDF fica no Firebase Storage (URL pública). Mantemos compatibilidade.
+        // Compatibilidade: se o laudo tiver uma URL pública no Storage, redireciona.
+        try {
+          const safeId = sanitizeSafeId(id);
+          if (safeId) {
+            const laudos = await mcpColecao('laudos');
+            const laudo = laudos.find((l: any) => String(l?.id || '') === safeId);
+            const pdfUrl = [laudo?.laudoAssinadoPdfUrl, laudo?.pdfUrl].find((u: any) => typeof u === 'string' && /^https:\/\//.test(u));
+            if (pdfUrl) {
+              response.statusCode = 302;
+              response.setHeader('Location', pdfUrl);
+              response.setHeader('Cache-Control', 'no-store');
+              response.end();
+              return;
+            }
+          }
+        } catch { /* fallback abaixo */ }
         responder(response, 404, { error: 'PDF não encontrado neste endpoint. Use a URL do Storage.' });
         return;
       }

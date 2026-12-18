@@ -47,11 +47,13 @@ interface TrabalhoRealizado {
   resumo: string;
   foto: string;
   whatsappMsg?: string;
+  origem?: 'real' | 'ilustrativo';
 }
 
 const TRABALHOS_INICIAIS: TrabalhoRealizado[] = [
   {
     id: 'w1',
+    origem: 'ilustrativo',
     titulo: 'Máquinas Pesadas & Terraplanagem',
     badge: 'Linha Amarela',
     norma: 'NR-11 · NR-12 · NR-18',
@@ -63,6 +65,7 @@ const TRABALHOS_INICIAIS: TrabalhoRealizado[] = [
   },
   {
     id: 'w2',
+    origem: 'ilustrativo',
     titulo: 'Caminhões Munck & Guindastes',
     badge: 'Içamento & Carga',
     norma: 'NR-11 · NBR 14768 · NBR 8400',
@@ -74,6 +77,7 @@ const TRABALHOS_INICIAIS: TrabalhoRealizado[] = [
   },
   {
     id: 'w3',
+    origem: 'ilustrativo',
     titulo: 'Projetos Mecânicos 2D/3D & NR-12',
     badge: 'Projetos & NR-12',
     norma: 'NR-12 · NBR ISO 12100 · NBR ISO 13849',
@@ -85,6 +89,7 @@ const TRABALHOS_INICIAIS: TrabalhoRealizado[] = [
   },
   {
     id: 'w4',
+    origem: 'ilustrativo',
     titulo: 'PMOC & Climatização Industrial (HVAC-R)',
     badge: 'Climatização Legal',
     norma: 'Lei Federal 13.589/2018 · NBR 16401 · ANVISA',
@@ -96,6 +101,7 @@ const TRABALHOS_INICIAIS: TrabalhoRealizado[] = [
   },
   {
     id: 'w5',
+    origem: 'ilustrativo',
     titulo: 'Laudos de Playground & Áreas de Lazer',
     badge: 'Segurança Infantil',
     norma: 'NBR 16071 (Partes 1 a 7)',
@@ -107,6 +113,7 @@ const TRABALHOS_INICIAIS: TrabalhoRealizado[] = [
   },
   {
     id: 'w6',
+    origem: 'ilustrativo',
     titulo: 'Perícia Veicular & Reclassificação de Monta',
     badge: 'Perícia Automotiva',
     norma: 'Resoluções CONTRAN · Normas DETRAN',
@@ -118,6 +125,7 @@ const TRABALHOS_INICIAIS: TrabalhoRealizado[] = [
   },
   {
     id: 'w7',
+    origem: 'ilustrativo',
     titulo: 'ART de Manutenção & Gestão PCM',
     badge: 'Gestão PCM',
     norma: 'Lei Federal 6.496 · Resoluções CONFEA',
@@ -247,6 +255,7 @@ function normalizarTrabalhoPublicado(raw: any): TrabalhoRealizado | null {
     resumo,
     foto: resolverFotoTrabalho(raw),
     whatsappMsg: `Olá, Eng. Vitor Leonardo! Gostaria de um orçamento similar ao trabalho: ${tituloLimpo}.`,
+    origem: 'real',
   };
 }
 
@@ -284,6 +293,8 @@ export const LandingPage: React.FC = () => {
     return TRABALHOS_INICIAIS;
   });
   const [modalTrabalho, setModalTrabalho] = useState<{ item: TrabalhoRealizado; index: number } | null>(null);
+  const trabalhosReais = trabalhos.filter((t) => t.origem === 'real');
+  const trabalhosIlustrativos = trabalhos.filter((t) => t.origem !== 'real');
 
   useEffect(() => {
     let ativo = true;
@@ -534,136 +545,93 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. Trabalhos e Especialidades - Continuous Lateral Carousel */}
-      <section id="trabalhos" className="pt-0 pb-12 border-t border-[var(--line)] bg-[var(--paper)] relative z-10">
-        <div className="max-w-[1120px] mx-auto px-6 mb-6 pt-10">
-          <div className="flex items-end justify-between gap-4 flex-wrap">
-            <div>
-              <h2 className="text-[28px] sm:text-[38px] font-extrabold tracking-tight">
-                Trabalhos realizados
-              </h2>
-              <p className="text-[var(--muted)] text-[15.5px] mt-1 max-w-[54ch]">
-                Conheça os serviços técnicos, normas de engenharia aplicáveis e laudos de conformidade.
-              </p>
-            </div>
-            <div className="nv">
-              <button
-                type="button"
-                onClick={() => setPaused(!paused)}
-                aria-pressed={paused}
-                aria-label={paused ? 'Continuar carrossel' : 'Pausar carrossel'}
-                className="btn-tech sm text-[14px]"
-              >
-                {paused ? 'Continuar' : 'Pausar'}
-              </button>
-              <button
-                type="button"
-                onClick={() => manualStep(-1)}
-                className="btn-tech sm w-10 h-10 p-0 text-lg flex items-center justify-center cursor-pointer"
-                aria-label="Trabalhos anteriores"
-              >
-                ‹
-              </button>
-              <button
-                type="button"
-                onClick={() => manualStep(1)}
-                className="btn-tech sm w-10 h-10 p-0 text-lg flex items-center justify-center cursor-pointer"
-                aria-label="Próximos trabalhos"
-              >
-                ›
-              </button>
+            {/* 3. Trabalhos realizados (casos reais) */}
+      {trabalhosReais.length > 0 && (
+        <section id="trabalhos" className="pt-0 pb-12 border-t border-[var(--line)] bg-[var(--paper)] relative z-10">
+          <div className="max-w-[1120px] mx-auto px-6 mb-6 pt-10">
+            <div className="flex items-end justify-between gap-4 flex-wrap">
+              <div>
+                <p className="text-[11px] font-bold tracking-[0.14em] uppercase mb-2" style={{ color: 'var(--green)' }}>Casos reais</p>
+                <h2 className="text-[28px] sm:text-[38px] font-extrabold tracking-tight">Trabalhos realizados</h2>
+                <p className="text-[var(--muted)] text-[15.5px] mt-1 max-w-[54ch]">Serviços executados e publicados pela VL Engenharia, com registro técnico e ART.</p>
+              </div>
+              <div className="nv">
+                <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused} aria-label={paused ? 'Continuar carrossel' : 'Pausar carrossel'} className="btn-tech sm text-[14px]">{paused ? 'Continuar' : 'Pausar'}</button>
+                <button type="button" onClick={() => manualStep(-1)} className="btn-tech sm w-10 h-10 p-0 text-lg flex items-center justify-center cursor-pointer" aria-label="Trabalhos anteriores">‹</button>
+                <button type="button" onClick={() => manualStep(1)} className="btn-tech sm w-10 h-10 p-0 text-lg flex items-center justify-center cursor-pointer" aria-label="Próximos trabalhos">›</button>
+              </div>
             </div>
           </div>
+          <div ref={trackRef} tabIndex={0} aria-label="Trabalhos realizados, role para o lado" onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)} onFocus={() => setIsHovered(true)} onBlur={() => setIsHovered(false)} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} className="track focus:outline-none">
+            {trabalhosReais.map((work, idx) => (
+              <button key={`orig-${work.id || idx}`} type="button" onClick={() => setModalTrabalho({ item: work, index: idx })} className="wk group">
+                <div className="wph relative overflow-hidden">
+                  <img src={work.foto} alt={work.titulo} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                  {work.badge && (<span className="absolute top-2.5 left-2.5 z-10 bg-[rgba(5,14,28,0.85)] text-[#3DD27A] backdrop-blur-xs text-[11.5px] font-bold px-2.5 py-0.5 rounded-full border border-white/10 flex items-center gap-1.5 shadow-sm"><span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] inline-block"></span>{work.badge}</span>)}
+                </div>
+                <div className="tx flex flex-col justify-between">
+                  <div>
+                    <h3>{work.titulo}</h3>
+                    <p className="text-[var(--blue)] font-semibold text-[13.5px] mb-2">{work.norma}</p>
+                    <p className="text-[var(--muted)] text-[14px] line-clamp-2 leading-snug">{work.resumo}</p>
+                  </div>
+                  <div className="pt-3 mt-2 border-t border-[var(--line)] flex items-center justify-between text-[13px] text-[var(--muted)] font-medium"><span>Ver detalhes</span><span className="text-[var(--blue)] font-bold">→</span></div>
+                </div>
+              </button>
+            ))}
+            {trabalhosReais.map((work, idx) => (
+              <button key={`dup-${work.id || idx}`} type="button" aria-hidden="true" tabIndex={-1} onClick={() => setModalTrabalho({ item: work, index: idx })} className="wk group">
+                <div className="wph relative overflow-hidden">
+                  <img src={work.foto} alt={work.titulo} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                  {work.badge && (<span className="absolute top-2.5 left-2.5 z-10 bg-[rgba(5,14,28,0.85)] text-[#3DD27A] backdrop-blur-xs text-[11.5px] font-bold px-2.5 py-0.5 rounded-full border border-white/10 flex items-center gap-1.5 shadow-sm"><span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] inline-block"></span>{work.badge}</span>)}
+                </div>
+                <div className="tx flex flex-col justify-between">
+                  <div>
+                    <h3>{work.titulo}</h3>
+                    <p className="text-[var(--blue)] font-semibold text-[13.5px] mb-2">{work.norma}</p>
+                    <p className="text-[var(--muted)] text-[14px] line-clamp-2 leading-snug">{work.resumo}</p>
+                  </div>
+                  <div className="pt-3 mt-2 border-t border-[var(--line)] flex items-center justify-between text-[13px] text-[var(--muted)] font-medium"><span>Ver detalhes</span><span className="text-[var(--blue)] font-bold">→</span></div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Exemplos de escopo (ilustrativos) */}
+      <section id={trabalhosReais.length > 0 ? "exemplos-escopo" : "trabalhos"} className="pt-0 pb-12 border-t border-[var(--line)] bg-[var(--paper)] relative z-10">
+        <div className="max-w-[1120px] mx-auto px-6 mb-6 pt-10">
+          <div>
+            <p className="text-[11px] font-bold tracking-[0.14em] uppercase mb-2" style={{ color: 'var(--muted)' }}>Portfólio de serviços</p>
+            <h2 className="text-[28px] sm:text-[38px] font-extrabold tracking-tight">Exemplos de escopo</h2>
+            <p className="text-[var(--muted)] text-[15.5px] mt-1 max-w-[60ch]">Tipos de serviço e escopo técnico atendidos pela VL Engenharia. Imagens ilustrativas, sem identificação de cliente.</p>
+          </div>
         </div>
-
-        {/* Continuous Track with duplicated cards for seamless infinite cycle */}
-        <div 
-          ref={trackRef}
-          tabIndex={0}
-          aria-label="Trabalhos e especialidades, role para o lado"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-          onFocus={() => setIsHovered(true)}
-          onBlur={() => setIsHovered(false)}
-          onTouchStart={handleTouchStart}
-          onTouchEnd={handleTouchEnd}
-          className="track focus:outline-none"
-        >
-          {/* First original set */}
-          {trabalhos.map((work, idx) => (
-            <button
-              key={`orig-${work.id || idx}`}
-              type="button"
-              onClick={() => setModalTrabalho({ item: work, index: idx })}
-              className="wk group"
-            >
-              <div className="wph relative overflow-hidden">
-                <img 
-                  src={work.foto} 
-                  alt={work.titulo} 
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                {work.badge && (
-                  <span className="absolute top-2.5 left-2.5 z-10 bg-[rgba(5,14,28,0.85)] text-[#3DD27A] backdrop-blur-xs text-[11.5px] font-bold px-2.5 py-0.5 rounded-full border border-white/10 flex items-center gap-1.5 shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] inline-block"></span>
-                    {work.badge}
-                  </span>
-                )}
-              </div>
-              <div className="tx flex flex-col justify-between">
-                <div>
-                  <h3>{work.titulo}</h3>
-                  <p className="text-[var(--blue)] font-semibold text-[13.5px] mb-2">{work.norma}</p>
-                  <p className="text-[var(--muted)] text-[14px] line-clamp-2 leading-snug">{work.resumo}</p>
+        <div className="max-w-[1120px] mx-auto px-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {trabalhosIlustrativos.map((work, idx) => (
+              <button key={`il-${work.id || idx}`} type="button" onClick={() => setModalTrabalho({ item: work, index: idx })} className="wk group text-left" style={{ width: '100%' }}>
+                <div className="wph relative overflow-hidden">
+                  <img src={work.foto} alt={work.titulo} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                  <span className="absolute top-2.5 left-2.5 z-10 bg-[rgba(5,14,28,0.78)] text-white/90 backdrop-blur-xs text-[11px] font-semibold px-2.5 py-0.5 rounded-full border border-white/10 shadow-sm">Exemplo de escopo</span>
+                  <span className="absolute bottom-2.5 right-2.5 z-10 bg-black/45 text-white/90 text-[10px] px-2 py-0.5 rounded">Imagem ilustrativa</span>
                 </div>
-                <div className="pt-3 mt-2 border-t border-[var(--line)] flex items-center justify-between text-[13px] text-[var(--muted)] font-medium">
-                  <span>Ver escopo detalhado</span>
-                  <span className="text-[var(--blue)] font-bold">→</span>
+                <div className="tx flex flex-col justify-between">
+                  <div>
+                    <h3>{work.titulo}</h3>
+                    <p className="text-[var(--blue)] font-semibold text-[13.5px] mb-2">{work.norma}</p>
+                    <p className="text-[var(--muted)] text-[14px] line-clamp-2 leading-snug">{work.resumo}</p>
+                  </div>
+                  <div className="pt-3 mt-2 border-t border-[var(--line)] flex items-center justify-between text-[13px] text-[var(--muted)] font-medium"><span>Ver escopo típico</span><span className="text-[var(--blue)] font-bold">→</span></div>
                 </div>
-              </div>
-            </button>
-          ))}
-
-          {/* Second duplicate set for infinite seamless loop (accessible hiding) */}
-          {trabalhos.map((work, idx) => (
-            <button
-              key={`dup-${work.id || idx}`}
-              type="button"
-              aria-hidden="true"
-              tabIndex={-1}
-              onClick={() => setModalTrabalho({ item: work, index: idx })}
-              className="wk group"
-            >
-              <div className="wph relative overflow-hidden">
-                <img 
-                  src={work.foto} 
-                  alt={work.titulo} 
-                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                {work.badge && (
-                  <span className="absolute top-2.5 left-2.5 z-10 bg-[rgba(5,14,28,0.85)] text-[#3DD27A] backdrop-blur-xs text-[11.5px] font-bold px-2.5 py-0.5 rounded-full border border-white/10 flex items-center gap-1.5 shadow-sm">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] inline-block"></span>
-                    {work.badge}
-                  </span>
-                )}
-              </div>
-              <div className="tx flex flex-col justify-between">
-                <div>
-                  <h3>{work.titulo}</h3>
-                  <p className="text-[var(--blue)] font-semibold text-[13.5px] mb-2">{work.norma}</p>
-                  <p className="text-[var(--muted)] text-[14px] line-clamp-2 leading-snug">{work.resumo}</p>
-                </div>
-                <div className="pt-3 mt-2 border-t border-[var(--line)] flex items-center justify-between text-[13px] text-[var(--muted)] font-medium">
-                  <span>Ver escopo detalhado</span>
-                  <span className="text-[var(--blue)] font-bold">→</span>
-                </div>
-              </div>
-            </button>
-          ))}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Accessible Modal Dialog for Work Detail */}
+{/* Accessible Modal Dialog for Work Detail */}
       {modalTrabalho && (
         <div 
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(5,14,28,0.65)] backdrop-blur-xs"

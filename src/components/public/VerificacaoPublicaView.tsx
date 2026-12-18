@@ -214,7 +214,7 @@ export const VerificacaoPublicaView: React.FC = () => {
                 <div className="rounded-2xl border p-5 sm:p-6" style={cardStyle}>
                   <h2 className="text-[11px] font-bold tracking-[0.14em] uppercase mb-5" style={labelStyle}>Dados do laudo</h2>
                   <div className="grid sm:grid-cols-2 gap-5">
-                    <div><p className="text-[12px] mb-1" style={labelStyle}>Tipo</p><p className="text-[15px] font-semibold" style={valueStyle}>{laudo.tipo || '—'}</p></div>
+                    <div><p className="text-[12px] mb-1" style={labelStyle}>Tipo de serviço</p><p className="text-[15px] font-semibold" style={valueStyle}>{laudo.tipo || '—'}</p></div>
                     <div><p className="text-[12px] mb-1" style={labelStyle}>Revisão</p><p className="text-[15px] font-semibold" style={valueStyle}>{laudo.revisao || '00'}</p></div>
                     <div><p className="text-[12px] mb-1" style={labelStyle}>Data da vistoria</p><p className="text-[15px] font-semibold" style={valueStyle}>{formatarData(laudo.dataInspecao) || '—'}</p></div>
                     <div><p className="text-[12px] mb-1" style={labelStyle}>Data de emissão</p><p className="text-[15px] font-semibold" style={valueStyle}>{formatarData(laudo.emitidoEm) || (isEmitido ? '—' : 'Pendente')}</p></div>
