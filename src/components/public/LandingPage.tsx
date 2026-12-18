@@ -545,91 +545,36 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-            {/* 3. Trabalhos realizados (casos reais) */}
+                  {/* 3. Trabalhos realizados (casos reais) */}
       {trabalhosReais.length > 0 && (
         <section id="trabalhos" className="pt-0 pb-12 border-t border-[var(--line)] bg-[var(--paper)] relative z-10">
-          <div className="max-w-[1120px] mx-auto px-6 mb-6 pt-10">
-            <div className="flex items-end justify-between gap-4 flex-wrap">
-              <div>
-                <p className="text-[11px] font-bold tracking-[0.14em] uppercase mb-2" style={{ color: 'var(--green)' }}>Casos reais</p>
-                <h2 className="text-[28px] sm:text-[38px] font-extrabold tracking-tight">Trabalhos realizados</h2>
-                <p className="text-[var(--muted)] text-[15.5px] mt-1 max-w-[54ch]">Serviços executados e publicados pela VL Engenharia, com registro técnico e ART.</p>
-              </div>
-              <div className="nv">
-                <button type="button" onClick={() => setPaused(!paused)} aria-pressed={paused} aria-label={paused ? 'Continuar carrossel' : 'Pausar carrossel'} className="btn-tech sm text-[14px]">{paused ? 'Continuar' : 'Pausar'}</button>
-                <button type="button" onClick={() => manualStep(-1)} className="btn-tech sm w-10 h-10 p-0 text-lg flex items-center justify-center cursor-pointer" aria-label="Trabalhos anteriores">‹</button>
-                <button type="button" onClick={() => manualStep(1)} className="btn-tech sm w-10 h-10 p-0 text-lg flex items-center justify-center cursor-pointer" aria-label="Próximos trabalhos">›</button>
-              </div>
+          <div className="max-w-[1120px] mx-auto px-6 pt-10">
+            <div className="mb-6">
+              <p className="text-[11px] font-bold tracking-[0.14em] uppercase mb-2" style={{ color: 'var(--green)' }}>Casos reais</p>
+              <h2 className="text-[28px] sm:text-[38px] font-extrabold tracking-tight">Trabalhos realizados</h2>
+              <p className="text-[var(--muted)] text-[15.5px] mt-1 max-w-[54ch]">Serviços executados e publicados pela VL Engenharia, com registro técnico e ART.</p>
             </div>
-          </div>
-          <div ref={trackRef} tabIndex={0} aria-label="Trabalhos realizados, role para o lado" onMouseEnter={() => setIsHovered(true)} onMouseLeave={() => setIsHovered(false)} onFocus={() => setIsHovered(true)} onBlur={() => setIsHovered(false)} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd} className="track focus:outline-none">
-            {trabalhosReais.map((work, idx) => (
-              <button key={`orig-${work.id || idx}`} type="button" onClick={() => setModalTrabalho({ item: work, index: idx })} className="wk group">
-                <div className="wph relative overflow-hidden">
-                  <img src={work.foto} alt={work.titulo} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                  {work.badge && (<span className="absolute top-2.5 left-2.5 z-10 bg-[rgba(5,14,28,0.85)] text-[#3DD27A] backdrop-blur-xs text-[11.5px] font-bold px-2.5 py-0.5 rounded-full border border-white/10 flex items-center gap-1.5 shadow-sm"><span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] inline-block"></span>{work.badge}</span>)}
-                </div>
-                <div className="tx flex flex-col justify-between">
-                  <div>
-                    <h3>{work.titulo}</h3>
-                    <p className="text-[var(--blue)] font-semibold text-[13.5px] mb-2">{work.norma}</p>
-                    <p className="text-[var(--muted)] text-[14px] line-clamp-2 leading-snug">{work.resumo}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {trabalhosReais.map((work, idx) => (
+                <button key={`real-${work.id || idx}`} type="button" onClick={() => setModalTrabalho({ item: work, index: idx })} className="wk group text-left" style={{ width: '100%' }}>
+                  <div className="wph relative overflow-hidden">
+                    <img src={work.foto} alt={work.titulo} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                    {work.badge && (<span className="absolute top-2.5 left-2.5 z-10 bg-[rgba(5,14,28,0.85)] text-[#3DD27A] backdrop-blur-xs text-[11.5px] font-bold px-2.5 py-0.5 rounded-full border border-white/10 flex items-center gap-1.5 shadow-sm"><span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] inline-block"></span>{work.badge}</span>)}
                   </div>
-                  <div className="pt-3 mt-2 border-t border-[var(--line)] flex items-center justify-between text-[13px] text-[var(--muted)] font-medium"><span>Ver detalhes</span><span className="text-[var(--blue)] font-bold">→</span></div>
-                </div>
-              </button>
-            ))}
-            {trabalhosReais.map((work, idx) => (
-              <button key={`dup-${work.id || idx}`} type="button" aria-hidden="true" tabIndex={-1} onClick={() => setModalTrabalho({ item: work, index: idx })} className="wk group">
-                <div className="wph relative overflow-hidden">
-                  <img src={work.foto} alt={work.titulo} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                  {work.badge && (<span className="absolute top-2.5 left-2.5 z-10 bg-[rgba(5,14,28,0.85)] text-[#3DD27A] backdrop-blur-xs text-[11.5px] font-bold px-2.5 py-0.5 rounded-full border border-white/10 flex items-center gap-1.5 shadow-sm"><span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] inline-block"></span>{work.badge}</span>)}
-                </div>
-                <div className="tx flex flex-col justify-between">
-                  <div>
-                    <h3>{work.titulo}</h3>
-                    <p className="text-[var(--blue)] font-semibold text-[13.5px] mb-2">{work.norma}</p>
-                    <p className="text-[var(--muted)] text-[14px] line-clamp-2 leading-snug">{work.resumo}</p>
+                  <div className="tx flex flex-col justify-between">
+                    <div>
+                      <h3>{work.titulo}</h3>
+                      <p className="text-[var(--blue)] font-semibold text-[13.5px] mb-2">{work.norma}</p>
+                      <p className="text-[var(--muted)] text-[14px] line-clamp-2 leading-snug">{work.resumo}</p>
+                    </div>
+                    <div className="pt-3 mt-2 border-t border-[var(--line)] flex items-center justify-between text-[13px] text-[var(--muted)] font-medium"><span>Ver detalhes</span><span className="text-[var(--blue)] font-bold">→</span></div>
                   </div>
-                  <div className="pt-3 mt-2 border-t border-[var(--line)] flex items-center justify-between text-[13px] text-[var(--muted)] font-medium"><span>Ver detalhes</span><span className="text-[var(--blue)] font-bold">→</span></div>
-                </div>
-              </button>
-            ))}
+                </button>
+              ))}
+            </div>
           </div>
         </section>
       )}
-
-      {/* Exemplos de escopo (ilustrativos) */}
-      <section id={trabalhosReais.length > 0 ? "exemplos-escopo" : "trabalhos"} className="pt-0 pb-12 border-t border-[var(--line)] bg-[var(--paper)] relative z-10">
-        <div className="max-w-[1120px] mx-auto px-6 mb-6 pt-10">
-          <div>
-            <p className="text-[11px] font-bold tracking-[0.14em] uppercase mb-2" style={{ color: 'var(--muted)' }}>Portfólio de serviços</p>
-            <h2 className="text-[28px] sm:text-[38px] font-extrabold tracking-tight">Exemplos de escopo</h2>
-            <p className="text-[var(--muted)] text-[15.5px] mt-1 max-w-[60ch]">Tipos de serviço e escopo técnico atendidos pela VL Engenharia. Imagens ilustrativas, sem identificação de cliente.</p>
-          </div>
-        </div>
-        <div className="max-w-[1120px] mx-auto px-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {trabalhosIlustrativos.map((work, idx) => (
-              <button key={`il-${work.id || idx}`} type="button" onClick={() => setModalTrabalho({ item: work, index: idx })} className="wk group text-left" style={{ width: '100%' }}>
-                <div className="wph relative overflow-hidden">
-                  <img src={work.foto} alt={work.titulo} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                  <span className="absolute top-2.5 left-2.5 z-10 bg-[rgba(5,14,28,0.78)] text-white/90 backdrop-blur-xs text-[11px] font-semibold px-2.5 py-0.5 rounded-full border border-white/10 shadow-sm">Exemplo de escopo</span>
-                  <span className="absolute bottom-2.5 right-2.5 z-10 bg-black/45 text-white/90 text-[10px] px-2 py-0.5 rounded">Imagem ilustrativa</span>
-                </div>
-                <div className="tx flex flex-col justify-between">
-                  <div>
-                    <h3>{work.titulo}</h3>
-                    <p className="text-[var(--blue)] font-semibold text-[13.5px] mb-2">{work.norma}</p>
-                    <p className="text-[var(--muted)] text-[14px] line-clamp-2 leading-snug">{work.resumo}</p>
-                  </div>
-                  <div className="pt-3 mt-2 border-t border-[var(--line)] flex items-center justify-between text-[13px] text-[var(--muted)] font-medium"><span>Ver escopo típico</span><span className="text-[var(--blue)] font-bold">→</span></div>
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
 
 {/* Accessible Modal Dialog for Work Detail */}
       {modalTrabalho && (
