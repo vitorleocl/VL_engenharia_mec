@@ -207,9 +207,20 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-tech.wa {
+  /* Verde mais fechado que --green: texto branco com contraste AA (5:1). */
+  background: #15803D;
+  border-color: #15803D;
+  color: #ffffff;
+}
+
+.btn-tech.wa:hover {
+  background: #166534;
+  border-color: #166534;
+}
+
+[data-theme="dark"] .btn-tech.wa {
   background: var(--green);
   border-color: var(--green);
-  color: #ffffff;
 }
 
 [data-theme="dark"] .btn-tech.wa {
