@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sugestão UI-UX Pro Max — VL Engenharia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600;700&family=Lato:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --primary:#1E3A8A; --on-primary:#FFFFFF; --secondary:#1E40AF; --accent:#B45309; --on-accent:#FFFFFF;
+      --bg:#F8FAFC; --fg:#0F172A; --card:#FFFFFF; --muted:#E9EEF5; --muted-fg:#475569; --border:#CBD5E1;
+      --serif:'EB Garamond', Georgia, serif; --sans:'Lato','Segoe UI',system-ui,sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.6}
+    a{color:inherit;text-decoration:none}
+    .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+    .top{background:#fff;border-bottom:1px solid var(--border)}
+    .top .in{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand{font-family:var(--serif);font-size:30px;font-weight:700;color:var(--primary);letter-spacing:-.01em}
+    .brand span{color:var(--accent)}
+    .nav{display:flex;gap:24px;font-size:15px;font-weight:700;color:var(--muted-fg)}
+    .nav a:hover{color:var(--primary)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 22px;border-radius:6px;border:2px solid transparent;font-family:var(--sans);font-weight:700;font-size:15px;cursor:pointer}
+    .btn-primary{background:var(--accent);color:var(--on-accent)}
+    .btn-primary:hover{filter:brightness(.95)}
+    .btn-outline{background:transparent;color:var(--primary);border-color:var(--primary)}
+    .hero{padding:64px 0 36px;background:linear-gradient(180deg,#F8FAFC 0%, #EEF3F9 100%)}
+    .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:center}
+    .eyebrow{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0 0 16px}
+    h1{font-family:var(--serif);font-size:56px;line-height:1.08;letter-spacing:-.02em;margin:0 0 20px;color:#132A5E;max-width:760px}
+    .lead{font-size:19px;color:var(--muted-fg);max-width:620px;margin:0 0 30px}
+    .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:26px}
+    .proof-list{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;padding-top:22px;border-top:1px solid var(--border);max-width:620px}
+    .proof-list div{font-size:14px;color:var(--muted-fg)}
+    .proof-list b{display:block;color:var(--fg);font-size:15px}
+    .portrait{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px;box-shadow:0 8px 24px rgba(15,23,42,.06);max-width:430px;margin-left:auto}
+    .portrait .frame{aspect-ratio:4/5;background:#D8E2EF;border-radius:4px;overflow:hidden;position:relative}
+    .portrait img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block;filter:grayscale(100%) contrast(1.05)}
+    .portrait .cap{padding:16px 4px 4px;display:flex;justify-content:space-between;gap:16px;align-items:flex-end}
+    .portrait .name{font-family:var(--serif);font-size:28px;color:#132A5E;line-height:1.1}
+    .portrait .role{font-size:13px;color:var(--muted-fg);margin-top:4px}
+    .seal{border:2px solid var(--accent);color:var(--accent);padding:8px 10px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:4px;white-space:nowrap}
+    .cred{padding:22px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);background:#fff}
+    .cred-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+    .cred-item{padding-right:18px;border-right:1px solid #E6EAF0}
+    .cred-item:last-child{border-right:0;padding-right:0}
+    .cred-item .k{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+    .cred-item .v{font-family:var(--serif);font-size:24px;color:#132A5E;line-height:1.2;margin-bottom:4px}
+    .cred-item .d{font-size:14px;color:var(--muted-fg)}
+    .section{padding:60px 0}
+    .kicker{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+    h2{font-family:var(--serif);font-size:42px;line-height:1.15;margin:0 0 12px;color:#132A5E}
+    .section-lead{font-size:18px;color:var(--muted-fg);max-width:660px;margin:0 0 30px}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:28px}
+    .card .icon{width:44px;height:44px;border-radius:6px;background:#EEF3FA;color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:800;margin-bottom:18px}
+    .card h3{font-family:var(--serif);font-size:26px;line-height:1.2;margin:0 0 10px;color:#132A5E}
+    .card p{margin:0 0 14px;color:var(--muted-fg);font-size:15px}
+    .card .norm{font-size:12px;font-weight:700;color:var(--primary);letter-spacing:.02em}
+    .card .link{display:inline-block;margin-top:18px;color:var(--accent);font-weight:700;font-size:14px}
+    .band{background:var(--primary);color:#fff;padding:48px 0}
+    .band .inner{display:flex;justify-content:space-between;gap:28px;align-items:center;flex-wrap:wrap}
+    .band h2{color:#fff;margin-bottom:8px}
+    .band p{margin:0;color:#D7E3F7;font-size:18px;max-width:640px}
+    .note{padding:28px 24px 40px;color:#64748B;font-size:13px;max-width:1120px;margin:0 auto}
+    .note code{background:#EEF2F7;padding:2px 6px;border-radius:4px}
+    @media (max-width: 980px){
+      .hero-grid,.cards,.cred-grid{grid-template-columns:1fr}
+      .portrait{margin:0;max-width:480px;order:-1}
+      .cred-item{border-right:0;border-bottom:1px solid #E6EAF0;padding:0 0 16px}
+      .cred-item:last-child{border-bottom:0;padding-bottom:0}
+      .nav{display:none}
+      h1{font-size:42px}
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap in">
+      <div class="brand">VL <span>Engenharia</span></div>
+      <nav class="nav">
+        <a href="#">Serviços</a><a href="#">Trabalhos</a><a href="#">Como funciona</a><a href="#">Contato</a>
+      </nav>
+      <a class="btn btn-primary" href="#">Solicitar orçamento</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Engenharia mecânica · Recife e Pernambuco</p>
+          <h1>Laudos técnicos e ART com responsabilidade técnica direta.</h1>
+          <p class="lead">Inspeção em campo, adequação NR-12 e documentação técnica para máquinas, munck, guindastes, PMOC e playgrounds. Quem vistoria é quem assina.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#">Solicitar orçamento</a>
+            <a class="btn btn-outline" href="#">Conhecer serviços</a>
+          </div>
+          <div class="proof-list">
+            <div><b>CREA-PE 1822299490</b>Engenheiro responsável</div>
+            <div><b>ART em até 48 h úteis</b>Após a vistoria técnica</div>
+            <div><b>Atendimento em todo PE</b>Visita técnica no local</div>
+            <div><b>★ 5,0 no Google</b>Avaliações de clientes reais</div>
+          </div>
+        </div>
+        <aside class="portrait">
+          <div class="frame">
+            <img src="https://www.vlengenhariamecanica.com.br/assets/image-Ca17hHDt.png" alt="Vitor Leonardo" onerror="this.style.display='none'; this.parentElement.style.background='#B8C7DA';">
+          </div>
+          <div class="cap">
+            <div>
+              <div class="name">Vitor Leonardo</div>
+              <div class="role">Engenheiro Mecânico · Responsável Técnico</div>
+            </div>
+            <div class="seal">CREA-PE<br>1822299490</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="cred" aria-label="Credenciais">
+      <div class="wrap cred-grid">
+        <div class="cred-item"><div class="k">Responsabilidade</div><div class="v">Quem vistoria assina</div><div class="d">ART e laudo emitidos pelo responsável técnico.</div></div>
+        <div class="cred-item"><div class="k">Prazo</div><div class="v">Até 48 h úteis</div><div class="d">Emissão da ART após a vistoria.</div></div>
+        <div class="cred-item"><div class="k">Cobertura</div><div class="v">Recife e todo PE</div><div class="d">Atendimento presencial no local.</div></div>
+        <div class="cred-item"><div class="k">Validade</div><div class="v">Fiscalização e seguro</div><div class="d">Documentação técnica com rastreabilidade.</div></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <p class="kicker">Serviços principais</p>
+        <h2>Conformidade técnica para sua operação</h2>
+        <p class="section-lead">Serviços especializados em segurança mecânica, inspeção e documentação técnica.</p>
+        <div class="cards">
+          <article class="card">
+            <div class="icon">NR</div>
+            <h3>NR-12 & Adequação de Máquinas</h3>
+            <p>Apreciação de risco, adequação e laudo para máquinas e equipamentos.</p>
+            <div class="norm">NR-12 · NBR ISO 12100</div>
+            <a class="link" href="#">Pedir orçamento →</a>
+          </article>
+          <article class="card">
+            <div class="icon">MK</div>
+            <h3>Caminhão Munck & Guindastes</h3>
+            <p>Inspeção estrutural, ensaio e laudo para içamento com segurança.</p>
+            <div class="norm">NR-11 · NBR 14768</div>
+            <a class="link" href="#">Pedir orçamento →</a>
+          </article>
+          <article class="card">
+            <div class="icon">AC</div>
+            <h3>PMOC & Climatização</h3>
+            <p>Plano de manutenção, operação e controle para sistemas HVAC.</p>
+            <div class="norm">Lei 13.589/2018 · PMOC</div>
+            <a class="link" href="#">Pedir orçamento →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap inner">
+        <div>
+          <p class="kicker" style="color:#FCD9A6;">Contato</p>
+          <h2>Precisa regularizar um equipamento?</h2>
+          <p>Fale com o engenheiro responsável técnico e receba orientação objetiva.</p>
+        </div>
+        <a class="btn btn-primary" href="#">Solicitar orçamento</a>
+      </div>
+    </section>
+  </main>
+
+  <p class="note"><strong>Nota (skill <code>ui-ux-pro-max</code>):</strong> este mockup segue a recomendação gerada pelo design system da skill — padrão “Trust & Authority + Conversion”, estilo “Accessible & Ethical”, paleta navy/gold (#1E3A8A / #B45309) e tipografia EB Garamond + Lato. A geração de imagem por IA falhou por falta de saldo na API (<code>experimental_image_generate</code>), então o “visual” foi entregue como mockup HTML comparável.</p>
+</body>
+</html>

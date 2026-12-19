@@ -1641,7 +1641,7 @@
       "validaAte": "28/11/2026"
     }
   ],
-  "updatedAt": "2026-11-14T14:46:40.104Z",
+  "updatedAt": "2026-12-19T19:11:06.221Z",
   "laudos": [
     {
       "dataInspecao": "2026-10-31",
@@ -2422,5 +2422,3573 @@
   "checklistsRemovidosIds": [],
   "agendaRemovidosIds": [],
   "usuariosRemovidosIds": [],
-  "trabalhosPublicados": []
+  "trabalhosPublicados": [],
+  "servicosCatalogo": [
+    {
+      "id": "combate-incendio-cbm",
+      "nome": "Sistemas de Combate a Incêndio e CBM",
+      "norma": "CBMPE · NBR 13714 · NBR 12693 · NBR 10897",
+      "descricao": "Inspeção, avaliação e adequação técnica de sistemas de prevenção e combate a incêndio para vistorias do Corpo de Bombeiros.",
+      "subtipos": [
+        {
+          "id": "incendio-inspecao-sistemas",
+          "nome": "Inspeção de Sistemas de Combate a Incêndio",
+          "normaRef": "CBMPE · NBR 13714 · NBR 12693 · NBR 10897",
+          "detalhe": "Verificação de extintores, hidrantes, mangotinhos, bombas e sistemas de sprinklers conforme projeto e exigências aplicáveis.",
+          "checklistSugerido": [
+            "[1.1.1] Projeto aprovado e documentação",
+            "[1.1.2] Extintores: tipo, quantidade e distribuição",
+            "[1.1.3] Extintores: condição individual",
+            "[1.1.4] Hidrantes e caixas de abrigo",
+            "[1.1.5] Mangotinhos",
+            "[1.1.6] Bombas de incêndio e reserva de água",
+            "[1.1.7] Sprinklers",
+            "[1.1.8] Tubulações, válvulas e registro de recalque",
+            "[1.1.9] Sinalização de segurança e iluminação de emergência"
+          ],
+          "secoesSugeridas": [
+            "Inspeção de Sistemas de Combate a Incêndio"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "1.1.1",
+              "item": "Projeto aprovado e documentação",
+              "criterio": "Projeto e memorial disponíveis e compatíveis com o que está instalado"
+            },
+            {
+              "numero": "1.1.2",
+              "item": "Extintores: tipo, quantidade e distribuição",
+              "criterio": "Conforme projeto e risco da área, sem obstrução e com sinalização"
+            },
+            {
+              "numero": "1.1.3",
+              "item": "Extintores: condição individual",
+              "criterio": "Lacre, manômetro na faixa, mangueira e válvula íntegras, validade e recarga em dia"
+            },
+            {
+              "numero": "1.1.4",
+              "item": "Hidrantes e caixas de abrigo",
+              "criterio": "Abrigos desobstruídos, com chave, mangueira e esguicho, mangueiras dentro da validade de teste"
+            },
+            {
+              "numero": "1.1.5",
+              "item": "Mangotinhos",
+              "criterio": "Carretel livre, mangueira íntegra, esguicho funcional e registro operando"
+            },
+            {
+              "numero": "1.1.6",
+              "item": "Bombas de incêndio e reserva de água",
+              "criterio": "Partida automática e manual funcionando, pressostatos ajustados, reservatório com volume do projeto"
+            },
+            {
+              "numero": "1.1.7",
+              "item": "Sprinklers",
+              "criterio": "Cabeças sem pintura, corrosão ou obstrução, distância de obstáculos respeitada, válvulas abertas e lacradas"
+            },
+            {
+              "numero": "1.1.8",
+              "item": "Tubulações, válvulas e registro de recalque",
+              "criterio": "Sem corrosão ou vazamento, identificadas, registro de recalque acessível e com tampão"
+            },
+            {
+              "numero": "1.1.9",
+              "item": "Sinalização de segurança e iluminação de emergência",
+              "criterio": "Sinalização legível e posicionada, iluminação acende na falta de energia"
+            }
+          ]
+        },
+        {
+          "id": "incendio-adequacao-avcb",
+          "nome": "Diagnóstico de Adequação para AVCB / CLCB",
+          "normaRef": "CBMPE · Normas Técnicas do CBM · ABNT aplicáveis",
+          "detalhe": "Levantamento de pendências documentais e de campo para preparação da edificação à vistoria do Corpo de Bombeiros.",
+          "checklistSugerido": [
+            "[1.2.1] Dados da edificação",
+            "[1.2.2] Documentos do processo",
+            "[1.2.3] Medidas exigidas x instaladas",
+            "[1.2.4] Saídas de emergência",
+            "[1.2.5] Alarme e detecção",
+            "[1.2.6] Brigada e plano de emergência",
+            "[1.2.7] Instalações elétricas e SPDA",
+            "[1.2.8] Gás combustível e riscos específicos",
+            "[1.2.9] Lista de pendências"
+          ],
+          "secoesSugeridas": [
+            "Diagnóstico de Adequação para AVCB / CLCB"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "1.2.1",
+              "item": "Dados da edificação",
+              "criterio": "Área, altura, ocupação e lotação levantadas e coerentes com o processo no CBM"
+            },
+            {
+              "numero": "1.2.2",
+              "item": "Documentos do processo",
+              "criterio": "Projeto aprovado, AVCB/CLCB anterior, ARTs e memoriais disponíveis"
+            },
+            {
+              "numero": "1.2.3",
+              "item": "Medidas exigidas x instaladas",
+              "criterio": "Cada medida exigida para a ocupação está instalada e funcional"
+            },
+            {
+              "numero": "1.2.4",
+              "item": "Saídas de emergência",
+              "criterio": "Rotas desobstruídas, portas abrindo no sentido da fuga, escadas e corrimãos íntegros"
+            },
+            {
+              "numero": "1.2.5",
+              "item": "Alarme e detecção",
+              "criterio": "Central sem falhas, acionadores e sirenes testados"
+            },
+            {
+              "numero": "1.2.6",
+              "item": "Brigada e plano de emergência",
+              "criterio": "Brigada treinada e plano de emergência atualizado, se exigidos"
+            },
+            {
+              "numero": "1.2.7",
+              "item": "Instalações elétricas e SPDA",
+              "criterio": "Laudo ou documento vigente de instalações elétricas e SPDA, se exigidos"
+            },
+            {
+              "numero": "1.2.8",
+              "item": "Gás combustível e riscos específicos",
+              "criterio": "Central de gás e demais riscos conforme norma e sinalizados"
+            },
+            {
+              "numero": "1.2.9",
+              "item": "Lista de pendências",
+              "criterio": "Pendências classificadas por gravidade, com prazo e responsável"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transporte-vertical-elevadores",
+      "nome": "Transporte Vertical e Elevadores",
+      "norma": "ABNT NBR 16858 · ABNT NBR 16083 · Legislação local",
+      "descricao": "Inspeção técnica e avaliação de segurança de elevadores e equipamentos de transporte vertical.",
+      "subtipos": [
+        {
+          "id": "elevador-inspecao-seguranca",
+          "nome": "Inspeção de Segurança e Condição Operacional de Elevadores",
+          "normaRef": "ABNT NBR 16858 · ABNT NBR 16083 · Legislação municipal aplicável",
+          "detalhe": "Avaliação técnica de elevadores de passageiros e carga, casa de máquinas, poço, cabina, portas e dispositivos de segurança.",
+          "checklistSugerido": [
+            "[2.1.1] Identificação e documentos",
+            "[2.1.2] Casa de máquinas",
+            "[2.1.3] Máquina, freio e quadro de comando",
+            "[2.1.4] Cabos de tração e polias",
+            "[2.1.5] Poço",
+            "[2.1.6] Cabina",
+            "[2.1.7] Portas de pavimento e de cabina",
+            "[2.1.8] Dispositivos de segurança",
+            "[2.1.9] Alarme e comunicação",
+            "[2.1.10] Nivelamento e desempenho"
+          ],
+          "secoesSugeridas": [
+            "Inspeção de Segurança e Condição Operacional de Elevadores"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "2.1.1",
+              "item": "Identificação e documentos",
+              "criterio": "Placa de capacidade e nº de passageiros, certificado ou laudo anterior e contrato de manutenção disponíveis"
+            },
+            {
+              "numero": "2.1.2",
+              "item": "Casa de máquinas",
+              "criterio": "Acesso seguro, trancada, limpa, ventilada e iluminada, sem materiais estranhos"
+            },
+            {
+              "numero": "2.1.3",
+              "item": "Máquina, freio e quadro de comando",
+              "criterio": "Sem ruído anormal, freio atuando, quadro organizado e identificado, sem emendas improvisadas"
+            },
+            {
+              "numero": "2.1.4",
+              "item": "Cabos de tração e polias",
+              "criterio": "Sem fios rompidos, corrosão, desgaste ou desalinhamento"
+            },
+            {
+              "numero": "2.1.5",
+              "item": "Poço",
+              "criterio": "Seco, limpo, com iluminação, parada de emergência, amortecedores íntegros e escada de acesso"
+            },
+            {
+              "numero": "2.1.6",
+              "item": "Cabina",
+              "criterio": "Piso, painéis, iluminação, ventilação, botoeira e sinalização de capacidade íntegros"
+            },
+            {
+              "numero": "2.1.7",
+              "item": "Portas de pavimento e de cabina",
+              "criterio": "Intertravamento funcionando, folgas uniformes, fechamento sem impacto"
+            },
+            {
+              "numero": "2.1.8",
+              "item": "Dispositivos de segurança",
+              "criterio": "Limitador de velocidade, freio de segurança, fins de curso e sensor de porta testados"
+            },
+            {
+              "numero": "2.1.9",
+              "item": "Alarme e comunicação",
+              "criterio": "Alarme de emergência e interfone funcionando"
+            },
+            {
+              "numero": "2.1.10",
+              "item": "Nivelamento e desempenho",
+              "criterio": "Parada nivelada com o pavimento, partida e frenagem suaves"
+            }
+          ]
+        },
+        {
+          "id": "elevador-auditoria-manutencao",
+          "nome": "Auditoria de Manutenção e Conformidade de Elevadores",
+          "normaRef": "ABNT NBR 16083 · ABNT NBR 16858",
+          "detalhe": "Análise de registros, plano de manutenção e evidências dos serviços executados pela empresa conservadora.",
+          "checklistSugerido": [
+            "[2.2.1] Contrato e responsável técnico da conservadora",
+            "[2.2.2] Plano de manutenção",
+            "[2.2.3] Registros de visitas",
+            "[2.2.4] Evidências dos serviços",
+            "[2.2.5] Livro ou registro de ocorrências",
+            "[2.2.6] Peças substituídas",
+            "[2.2.7] Pendências anteriores",
+            "[2.2.8] Confronto com a inspeção de campo"
+          ],
+          "secoesSugeridas": [
+            "Auditoria de Manutenção e Conformidade de Elevadores"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "2.2.1",
+              "item": "Contrato e responsável técnico da conservadora",
+              "criterio": "Contrato vigente e ART de manutenção do responsável técnico"
+            },
+            {
+              "numero": "2.2.2",
+              "item": "Plano de manutenção",
+              "criterio": "Plano com tarefas e periodicidades definidas conforme a norma e o fabricante"
+            },
+            {
+              "numero": "2.2.3",
+              "item": "Registros de visitas",
+              "criterio": "Relatórios assinados, datados e na periodicidade do plano"
+            },
+            {
+              "numero": "2.2.4",
+              "item": "Evidências dos serviços",
+              "criterio": "Itens executados correspondem ao relatado, com fotos ou registros quando houver"
+            },
+            {
+              "numero": "2.2.5",
+              "item": "Livro ou registro de ocorrências",
+              "criterio": "Chamados, paradas e reparos registrados com data e solução"
+            },
+            {
+              "numero": "2.2.6",
+              "item": "Peças substituídas",
+              "criterio": "Substituições documentadas, com especificação compatível com o equipamento"
+            },
+            {
+              "numero": "2.2.7",
+              "item": "Pendências anteriores",
+              "criterio": "Recomendações antigas corrigidas ou com justificativa e prazo"
+            },
+            {
+              "numero": "2.2.8",
+              "item": "Confronto com a inspeção de campo",
+              "criterio": "Condição real do equipamento coerente com os relatórios de manutenção"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saneamento-bombeamento",
+      "nome": "Saneamento e Sistemas de Bombeamento",
+      "norma": "ABNT NBR 12214 · ABNT NBR 12208 · NR-12",
+      "descricao": "Inspeção mecânica e avaliação operacional de conjuntos motobomba, estações elevatórias e sistemas de saneamento.",
+      "subtipos": [
+        {
+          "id": "bombeamento-inspecao",
+          "nome": "Inspeção de Conjuntos Motobomba e Estações Elevatórias",
+          "normaRef": "ABNT NBR 12214 · ABNT NBR 12208 · NR-12",
+          "detalhe": "Avaliação de bombas, motores, acoplamentos, bases, tubulações, válvulas e condições de operação de estações elevatórias.",
+          "checklistSugerido": [
+            "[3.1.1] Identificação do conjunto",
+            "[3.1.2] Bomba: carcaça e vedação",
+            "[3.1.3] Motor",
+            "[3.1.4] Acoplamento e proteções",
+            "[3.1.5] Base e fixação",
+            "[3.1.6] Tubulações, válvulas e juntas",
+            "[3.1.7] Instrumentação e comando",
+            "[3.1.8] Poço de sucção e reservatórios",
+            "[3.1.9] Condições de operação",
+            "[3.1.10] Segurança da instalação"
+          ],
+          "secoesSugeridas": [
+            "Inspeção de Conjuntos Motobomba e Estações Elevatórias"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "3.1.1",
+              "item": "Identificação do conjunto",
+              "criterio": "Placas da bomba e do motor legíveis, dados conferem com o projeto ou cadastro"
+            },
+            {
+              "numero": "3.1.2",
+              "item": "Bomba: carcaça e vedação",
+              "criterio": "Sem vazamento excessivo na selagem ou gaxeta, sem corrosão ou trincas"
+            },
+            {
+              "numero": "3.1.3",
+              "item": "Motor",
+              "criterio": "Sem superaquecimento, ruído ou vibração anormal, ventilação desobstruída, aterramento presente"
+            },
+            {
+              "numero": "3.1.4",
+              "item": "Acoplamento e proteções",
+              "criterio": "Alinhado, sem folga e com proteção fixa cobrindo as partes móveis (NR-12)"
+            },
+            {
+              "numero": "3.1.5",
+              "item": "Base e fixação",
+              "criterio": "Chumbadores firmes, base sem trincas, sem afundamentos"
+            },
+            {
+              "numero": "3.1.6",
+              "item": "Tubulações, válvulas e juntas",
+              "criterio": "Suportadas, sem vazamento, válvulas de retenção e de bloqueio operando"
+            },
+            {
+              "numero": "3.1.7",
+              "item": "Instrumentação e comando",
+              "criterio": "Manômetros, medidor de vazão e chaves de nível funcionando, painel organizado e aterrado"
+            },
+            {
+              "numero": "3.1.8",
+              "item": "Poço de sucção e reservatórios",
+              "criterio": "Limpos, sem acúmulo de sedimentos, com grades e proteções"
+            },
+            {
+              "numero": "3.1.9",
+              "item": "Condições de operação",
+              "criterio": "Pressão e vazão compatíveis com a curva da bomba, sem cavitação aparente"
+            },
+            {
+              "numero": "3.1.10",
+              "item": "Segurança da instalação",
+              "criterio": "Sinalização, iluminação, acesso e drenagem do piso adequados"
+            }
+          ]
+        },
+        {
+          "id": "bombeamento-desempenho",
+          "nome": "Avaliação de Desempenho e Confiabilidade de Sistemas de Bombeamento",
+          "normaRef": "ABNT NBR 12214 · ABNT NBR 12208",
+          "detalhe": "Análise das condições de operação, manutenção e desempenho do sistema para identificar perdas, falhas recorrentes e oportunidades de melhoria.",
+          "checklistSugerido": [
+            "[3.2.1] Dados de projeto e de operação",
+            "[3.2.2] Medições em campo",
+            "[3.2.3] Comparação com a curva da bomba",
+            "[3.2.4] Histórico de falhas",
+            "[3.2.5] Plano e registros de manutenção",
+            "[3.2.6] Perdas e ineficiências",
+            "[3.2.7] Redundância e reserva",
+            "[3.2.8] Oportunidades de melhoria"
+          ],
+          "secoesSugeridas": [
+            "Avaliação de Desempenho e Confiabilidade de Sistemas de Bombeamento"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "3.2.1",
+              "item": "Dados de projeto e de operação",
+              "criterio": "Vazão, altura manométrica e regime de operação levantados"
+            },
+            {
+              "numero": "3.2.2",
+              "item": "Medições em campo",
+              "criterio": "Pressões, vazão, corrente e horas de operação medidas com instrumento adequado"
+            },
+            {
+              "numero": "3.2.3",
+              "item": "Comparação com a curva da bomba",
+              "criterio": "Ponto de operação dentro da faixa recomendada pelo fabricante"
+            },
+            {
+              "numero": "3.2.4",
+              "item": "Histórico de falhas",
+              "criterio": "Falhas recorrentes identificadas, com causa provável e frequência"
+            },
+            {
+              "numero": "3.2.5",
+              "item": "Plano e registros de manutenção",
+              "criterio": "Preventiva em dia, sem corretivas repetidas no mesmo componente"
+            },
+            {
+              "numero": "3.2.6",
+              "item": "Perdas e ineficiências",
+              "criterio": "Vazamentos, perdas de carga e consumo de energia anormais identificados"
+            },
+            {
+              "numero": "3.2.7",
+              "item": "Redundância e reserva",
+              "criterio": "Bomba reserva disponível e testada, com revezamento definido"
+            },
+            {
+              "numero": "3.2.8",
+              "item": "Oportunidades de melhoria",
+              "criterio": "Recomendações priorizadas por impacto e custo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nr12-projetos",
+      "nome": "Adequação à NR-12 e projetos mecânicos",
+      "norma": "NR-12 · NBR ISO 12100",
+      "descricao": "Apreciação de risco, projeto de proteções mecânicas, enclausuramento e documentação técnica oficial.",
+      "subtipos": [
+        {
+          "id": "nr12-hrn",
+          "nome": "Laudo de Apreciação / Análise de Risco (HRN e NBR ISO 12100)",
+          "normaRef": "NR-12 item 12.38 · ISO 12100",
+          "detalhe": "Identificação de perigos mecânicos, estimativa de risco quantitativa (HRN) e definição de Categoria de Segurança requerida (PLr).",
+          "checklistSugerido": [
+            "[4.1.1] Identificação da máquina",
+            "[4.1.2] Limites da máquina",
+            "[4.1.3] Perigos mecânicos",
+            "[4.1.4] Perigos elétricos e outros",
+            "[4.1.5] Fases de operação e intervenção",
+            "[4.1.6] Estimativa de risco (HRN)",
+            "[4.1.7] Categoria de segurança requerida (PLr)",
+            "[4.1.8] Medidas existentes e recomendadas",
+            "[4.1.9] Registro e rastreabilidade"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Apreciação / Análise de Risco (HRN e NBR ISO 12100)"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "4.1.1",
+              "item": "Identificação da máquina",
+              "criterio": "Fabricante, modelo, nº de série, ano e manual disponíveis"
+            },
+            {
+              "numero": "4.1.2",
+              "item": "Limites da máquina",
+              "criterio": "Uso previsto, uso indevido razoavelmente previsível, ciclo de vida e ambiente definidos"
+            },
+            {
+              "numero": "4.1.3",
+              "item": "Perigos mecânicos",
+              "criterio": "Esmagamento, cisalhamento, corte, arrastamento, impacto e projeção identificados por zona"
+            },
+            {
+              "numero": "4.1.4",
+              "item": "Perigos elétricos e outros",
+              "criterio": "Choque, ruído, calor, poeira e ergonomia levantados"
+            },
+            {
+              "numero": "4.1.5",
+              "item": "Fases de operação e intervenção",
+              "criterio": "Operação, setup, manutenção e limpeza avaliados, inclusive acessos"
+            },
+            {
+              "numero": "4.1.6",
+              "item": "Estimativa de risco (HRN)",
+              "criterio": "Cada perigo com pontuação e classe de risco registradas com a justificativa dos fatores"
+            },
+            {
+              "numero": "4.1.7",
+              "item": "Categoria de segurança requerida (PLr)",
+              "criterio": "Definida por função de segurança, com critério explícito"
+            },
+            {
+              "numero": "4.1.8",
+              "item": "Medidas existentes e recomendadas",
+              "criterio": "Proteções e dispositivos atuais listados e medidas de redução priorizadas"
+            },
+            {
+              "numero": "4.1.9",
+              "item": "Registro e rastreabilidade",
+              "criterio": "Fotos, croqui da máquina e premissas anexados ao laudo"
+            }
+          ]
+        },
+        {
+          "id": "nr12-protecoes",
+          "nome": "Laudo de Adequação de Proteções Físicas e Intertravamentos",
+          "normaRef": "NR-12 Anexos e NBR ISO 13849",
+          "detalhe": "Dimensionamento de proteções em policarbonato/chapa, distâncias de segurança e chaves de intertravamento codificadas com bloqueio.",
+          "checklistSugerido": [
+            "[4.2.1] Proteções fixas",
+            "[4.2.2] Proteções móveis",
+            "[4.2.3] Distâncias de segurança",
+            "[4.2.4] Chaves de intertravamento",
+            "[4.2.5] Dispositivos de parada de emergência",
+            "[4.2.6] Cortinas de luz e sensores",
+            "[4.2.7] Circuito de segurança",
+            "[4.2.8] Teste funcional",
+            "[4.2.9] Sinalização e manual"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Adequação de Proteções Físicas e Intertravamentos"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "4.2.1",
+              "item": "Proteções fixas",
+              "criterio": "Fixadas por ferramenta, sem frestas, material e resistência adequados"
+            },
+            {
+              "numero": "4.2.2",
+              "item": "Proteções móveis",
+              "criterio": "Intertravadas, abrindo somente com a máquina parada"
+            },
+            {
+              "numero": "4.2.3",
+              "item": "Distâncias de segurança",
+              "criterio": "Aberturas e distâncias às zonas de perigo atendem às tabelas da norma"
+            },
+            {
+              "numero": "4.2.4",
+              "item": "Chaves de intertravamento",
+              "criterio": "Codificadas, com bloqueio quando exigido, difíceis de burlar, sem ponte ou anulação"
+            },
+            {
+              "numero": "4.2.5",
+              "item": "Dispositivos de parada de emergência",
+              "criterio": "Vermelhos, acessíveis, com retenção, e parando a máquina de forma segura"
+            },
+            {
+              "numero": "4.2.6",
+              "item": "Cortinas de luz e sensores",
+              "criterio": "Posicionados conforme o tempo de parada, sem bypass"
+            },
+            {
+              "numero": "4.2.7",
+              "item": "Circuito de segurança",
+              "criterio": "Categoria e desempenho compatíveis com o PLr definido, com relé ou CLP de segurança"
+            },
+            {
+              "numero": "4.2.8",
+              "item": "Teste funcional",
+              "criterio": "Cada dispositivo testado e resultado registrado"
+            },
+            {
+              "numero": "4.2.9",
+              "item": "Sinalização e manual",
+              "criterio": "Avisos de risco visíveis e manual em português disponível"
+            }
+          ]
+        },
+        {
+          "id": "nr12-retrofit",
+          "nome": "Laudo de Validação / Retrofit de Segurança em Máquinas",
+          "normaRef": "NR-12 · ABNT NBR 14153",
+          "detalhe": "Atestação e validação técnica das alterações mecânicas e elétricas implementadas com liberação formal para operação segura.",
+          "checklistSugerido": [
+            "[4.3.1] Escopo das alterações",
+            "[4.3.2] Documentação do retrofit",
+            "[4.3.3] Componentes instalados",
+            "[4.3.4] Montagem mecânica",
+            "[4.3.5] Montagem elétrica",
+            "[4.3.6] Validação das funções de segurança",
+            "[4.3.7] Riscos residuais",
+            "[4.3.8] Liberação para operação"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Validação / Retrofit de Segurança em Máquinas"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "4.3.1",
+              "item": "Escopo das alterações",
+              "criterio": "Lista das mudanças mecânicas e elétricas, com antes e depois"
+            },
+            {
+              "numero": "4.3.2",
+              "item": "Documentação do retrofit",
+              "criterio": "Projeto, desenhos, lista de materiais e diagramas elétricos atualizados"
+            },
+            {
+              "numero": "4.3.3",
+              "item": "Componentes instalados",
+              "criterio": "Correspondem ao projeto, com certificado ou especificação de segurança"
+            },
+            {
+              "numero": "4.3.4",
+              "item": "Montagem mecânica",
+              "criterio": "Proteções, fixações e distâncias conforme projeto"
+            },
+            {
+              "numero": "4.3.5",
+              "item": "Montagem elétrica",
+              "criterio": "Cabos, terminais, aterramento e identificação conforme diagrama"
+            },
+            {
+              "numero": "4.3.6",
+              "item": "Validação das funções de segurança",
+              "criterio": "Cada função testada e registrada, com resultado esperado alcançado"
+            },
+            {
+              "numero": "4.3.7",
+              "item": "Riscos residuais",
+              "criterio": "Identificados e comunicados ao usuário"
+            },
+            {
+              "numero": "4.3.8",
+              "item": "Liberação para operação",
+              "criterio": "Parecer formal, com treinamento dos operadores e atualização do manual"
+            }
+          ]
+        },
+        {
+          "id": "nr12-projetos-cad",
+          "nome": "Projetos Mecânicos Executivos 2D/3D em CAD com ART",
+          "normaRef": "CREA-PE · ABNT",
+          "detalhe": "Modelagem 3D, detalhamento para caldeiraria e usinagem, memoriais descritivos de cálculo estrutural e ART de projeto e execução.",
+          "checklistSugerido": [
+            "Modelagem 3D paramétrica e desenhos executivos 2D",
+            "Memorial de cálculo estrutural e dimensionamento de soldas",
+            "Especificação de materiais e tratamentos térmicos/anticorrosivos",
+            "Lista de materiais (BOM) para manufatura e montagem",
+            "Anotação de Responsabilidade Técnica (ART) de projeto"
+          ],
+          "secoesSugeridas": [
+            "1. Escopo e Premissas de Projeto",
+            "2. Memória de Cálculo Mecânico e Esforços",
+            "3. Especificações Técnicas de Materiais e Soldagem",
+            "4. Pranchas de Detalhamento CAD e Tolerâncias"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maquinas-pesadas",
+      "nome": "Laudo de máquinas pesadas",
+      "norma": "NR-11 · NR-12 · NR-18",
+      "descricao": "Inspeção de conformidade operacional, segurança de tráfego e estruturas de proteção (ROPS/FOPS).",
+      "subtipos": [
+        {
+          "id": "maq-integridade",
+          "nome": "Laudo de Integridade Estrutural e Segurança Operacional (NR-12 / NR-18)",
+          "normaRef": "NR-12 Anexo XI · NR-18",
+          "detalhe": "Vistoria minuciosa de escavadeiras hidráulicas, retroescavadeiras e pás carregadeiras (chassi, freios, direção, pinos e cilindros).",
+          "checklistSugerido": [
+            "[5.1.1] Identificação",
+            "[5.1.2] Chassi e estrutura",
+            "[5.1.3] Lança, braço e caçamba",
+            "[5.1.4] Pinos, buchas e articulações",
+            "[5.1.5] Cilindros e sistema hidráulico",
+            "[5.1.6] Freios e direção",
+            "[5.1.7] Trem de rolamento",
+            "[5.1.8] Cabine, bancos, cinto e acessos",
+            "[5.1.9] Dispositivos de segurança",
+            "[5.1.10] Proteções e sinalização"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Integridade Estrutural e Segurança Operacional (NR-12 / NR-18)"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "5.1.1",
+              "item": "Identificação",
+              "criterio": "Placa, nº de série, horímetro e documentos conferem"
+            },
+            {
+              "numero": "5.1.2",
+              "item": "Chassi e estrutura",
+              "criterio": "Sem trincas, deformações, soldas improvisadas ou corrosão severa"
+            },
+            {
+              "numero": "5.1.3",
+              "item": "Lança, braço e caçamba",
+              "criterio": "Sem trincas em soldas, empenos ou desgaste excessivo de dentes e lâminas"
+            },
+            {
+              "numero": "5.1.4",
+              "item": "Pinos, buchas e articulações",
+              "criterio": "Folgas dentro do limite do fabricante, travas presentes"
+            },
+            {
+              "numero": "5.1.5",
+              "item": "Cilindros e sistema hidráulico",
+              "criterio": "Sem vazamentos, hastes sem riscos ou amassados, mangueiras e conexões íntegras"
+            },
+            {
+              "numero": "5.1.6",
+              "item": "Freios e direção",
+              "criterio": "Freio de serviço e de estacionamento atuando, direção sem folga"
+            },
+            {
+              "numero": "5.1.7",
+              "item": "Trem de rolamento",
+              "criterio": "Esteiras, rodas, roletes e pneus em condição segura"
+            },
+            {
+              "numero": "5.1.8",
+              "item": "Cabine, bancos, cinto e acessos",
+              "criterio": "Cinto funcional, vidros íntegros, degraus e corrimãos firmes"
+            },
+            {
+              "numero": "5.1.9",
+              "item": "Dispositivos de segurança",
+              "criterio": "Buzina, alarme de ré, faróis, extintor, espelhos ou câmera, parada de emergência"
+            },
+            {
+              "numero": "5.1.10",
+              "item": "Proteções e sinalização",
+              "criterio": "Proteções das partes móveis e quentes e adesivos de segurança legíveis"
+            }
+          ]
+        },
+        {
+          "id": "maq-rops-fops",
+          "nome": "Laudo de Conformidade de Estruturas de Proteção (ROPS / FOPS)",
+          "normaRef": "ABNT NBR ISO 3471 (ROPS) e ISO 3449 (FOPS)",
+          "detalhe": "Atestação da integridade estrutural das cabines de proteção contra capotamento (ROPS) e queda de materiais pesados (FOPS).",
+          "checklistSugerido": [
+            "[5.2.1] Placa e certificação da estrutura",
+            "[5.2.2] Compatibilidade com a máquina",
+            "[5.2.3] Integridade estrutural",
+            "[5.2.4] Fixação e parafusos",
+            "[5.2.5] Modificações",
+            "[5.2.6] Proteção contra queda de objetos (FOPS)",
+            "[5.2.7] Cinto de segurança",
+            "[5.2.8] Parecer"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Conformidade de Estruturas de Proteção (ROPS / FOPS)"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "5.2.1",
+              "item": "Placa e certificação da estrutura",
+              "criterio": "Placa legível com norma de ensaio, modelo e massa máxima compatíveis com a máquina"
+            },
+            {
+              "numero": "5.2.2",
+              "item": "Compatibilidade com a máquina",
+              "criterio": "Estrutura é a prevista pelo fabricante para o modelo e a massa operacional"
+            },
+            {
+              "numero": "5.2.3",
+              "item": "Integridade estrutural",
+              "criterio": "Sem trincas, amassados, deformações, cortes ou soldas de reparo não autorizadas"
+            },
+            {
+              "numero": "5.2.4",
+              "item": "Fixação e parafusos",
+              "criterio": "Torque, classe e quantidade corretos, sem corrosão ou folga"
+            },
+            {
+              "numero": "5.2.5",
+              "item": "Modificações",
+              "criterio": "Sem furos, cortes ou fixações adicionais não previstas"
+            },
+            {
+              "numero": "5.2.6",
+              "item": "Proteção contra queda de objetos (FOPS)",
+              "criterio": "Teto e telas presentes e íntegros, quando exigidos"
+            },
+            {
+              "numero": "5.2.7",
+              "item": "Cinto de segurança",
+              "criterio": "Presente, funcional e compatível com a estrutura de proteção"
+            },
+            {
+              "numero": "5.2.8",
+              "item": "Parecer",
+              "criterio": "Conclusão fundamentada, com recomendação de ensaio ou substituição se houver dúvida"
+            }
+          ]
+        },
+        {
+          "id": "maq-periodica",
+          "nome": "Laudo de Inspeção Periódica de Manutenção e Segurança",
+          "normaRef": "NR-11 · NR-18",
+          "detalhe": "Avaliação técnica de motoniveladoras, rolos compactadores e tratores de esteira com emissão de plano de ação corretivo e ART.",
+          "checklistSugerido": [
+            "[5.3.1] Identificação e histórico",
+            "[5.3.2] Motor e fluidos",
+            "[5.3.3] Sistema de transmissão",
+            "[5.3.4] Sistema hidráulico",
+            "[5.3.5] Freios, direção e lâmina ou rolo",
+            "[5.3.6] Sistema elétrico e baterias",
+            "[5.3.7] Itens de segurança",
+            "[5.3.8] Plano de ação corretivo"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Inspeção Periódica de Manutenção e Segurança"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "5.3.1",
+              "item": "Identificação e histórico",
+              "criterio": "Registros de manutenção e horímetro atualizados"
+            },
+            {
+              "numero": "5.3.2",
+              "item": "Motor e fluidos",
+              "criterio": "Níveis, filtros e ausência de vazamentos de óleo, combustível e arrefecimento"
+            },
+            {
+              "numero": "5.3.3",
+              "item": "Sistema de transmissão",
+              "criterio": "Sem ruídos, folgas ou vazamentos em caixas e diferenciais"
+            },
+            {
+              "numero": "5.3.4",
+              "item": "Sistema hidráulico",
+              "criterio": "Pressão, mangueiras e cilindros conforme especificação"
+            },
+            {
+              "numero": "5.3.5",
+              "item": "Freios, direção e lâmina ou rolo",
+              "criterio": "Funcionais e sem desgaste excessivo"
+            },
+            {
+              "numero": "5.3.6",
+              "item": "Sistema elétrico e baterias",
+              "criterio": "Chicotes fixos, baterias sem sulfatação, desligador geral operando"
+            },
+            {
+              "numero": "5.3.7",
+              "item": "Itens de segurança",
+              "criterio": "Alarme de ré, luzes, cinto, extintor, buzina, ROPS e proteções"
+            },
+            {
+              "numero": "5.3.8",
+              "item": "Plano de ação corretivo",
+              "criterio": "NCs listadas com prioridade, responsável e prazo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "munck-guindastes",
+      "nome": "Caminhões munck e guindastes",
+      "norma": "NR-11 · NBR 14768",
+      "descricao": "Ensaio de carga com célula calibrada, estanqueidade hidráulica, tabela de carga e rigging.",
+      "subtipos": [
+        {
+          "id": "munck-load-test",
+          "nome": "Laudo de Teste de Carga (Load Test) Estático e Dinâmico",
+          "normaRef": "ABNT NBR 14768 · NR-11",
+          "detalhe": "Ensaio de içamento com peso padrão aferido, medição de deflexão da lança telescópica e estanqueidade de válvulas de sustentação.",
+          "checklistSugerido": [
+            "[6.1.1] Identificação e tabela de carga",
+            "[6.1.2] Inspeção prévia ao ensaio",
+            "[6.1.3] Pesos de ensaio",
+            "[6.1.4] Condições do local",
+            "[6.1.5] Montagem e estabilização",
+            "[6.1.6] Ensaio estático",
+            "[6.1.7] Ensaio dinâmico",
+            "[6.1.8] Deflexão da lança",
+            "[6.1.9] Válvulas de sustentação e cilindros",
+            "[6.1.10] Inspeção pós-ensaio e registro"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Teste de Carga (Load Test) Estático e Dinâmico"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "6.1.1",
+              "item": "Identificação e tabela de carga",
+              "criterio": "Placa, nº de série e tabela de carga do fabricante disponíveis e legíveis"
+            },
+            {
+              "numero": "6.1.2",
+              "item": "Inspeção prévia ao ensaio",
+              "criterio": "Estrutura, cabos, ganchos e estabilizadores sem defeitos visíveis"
+            },
+            {
+              "numero": "6.1.3",
+              "item": "Pesos de ensaio",
+              "criterio": "Peso padrão aferido, com certificado, e massa total registrada"
+            },
+            {
+              "numero": "6.1.4",
+              "item": "Condições do local",
+              "criterio": "Piso firme e nivelado, sem interferência de rede elétrica, área isolada"
+            },
+            {
+              "numero": "6.1.5",
+              "item": "Montagem e estabilização",
+              "criterio": "Estabilizadores estendidos e apoiados conforme o manual, nível verificado"
+            },
+            {
+              "numero": "6.1.6",
+              "item": "Ensaio estático",
+              "criterio": "Carga mantida pelo tempo previsto, sem queda de lança ou deslocamento anormal"
+            },
+            {
+              "numero": "6.1.7",
+              "item": "Ensaio dinâmico",
+              "criterio": "Movimentos de içar, girar e retrair suaves, sem ruído ou vibração anormal"
+            },
+            {
+              "numero": "6.1.8",
+              "item": "Deflexão da lança",
+              "criterio": "Medida e dentro do limite do fabricante"
+            },
+            {
+              "numero": "6.1.9",
+              "item": "Válvulas de sustentação e cilindros",
+              "criterio": "Sem queda de carga ou vazamento durante o ensaio"
+            },
+            {
+              "numero": "6.1.10",
+              "item": "Inspeção pós-ensaio e registro",
+              "criterio": "Sem deformação residual, resultados, cargas e condições anotados"
+            }
+          ]
+        },
+        {
+          "id": "munck-liberacao",
+          "nome": "Laudo de Liberação e Conformidade NR-11 / NR-12",
+          "normaRef": "NR-11 · NBR 8400",
+          "detalhe": "Inspeção de sapatas estabilizadoras, grampos, cabos de aço, ganchos, moitões e comandos hidráulicos.",
+          "checklistSugerido": [
+            "[6.2.1] Sapatas e estabilizadores",
+            "[6.2.2] Cabos de aço",
+            "[6.2.3] Ganchos e trava de segurança",
+            "[6.2.4] Moitões e polias",
+            "[6.2.5] Grampos, manilhas e acessórios",
+            "[6.2.6] Comandos hidráulicos",
+            "[6.2.7] Dispositivos de segurança",
+            "[6.2.8] Operador e documentação"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Liberação e Conformidade NR-11 / NR-12"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "6.2.1",
+              "item": "Sapatas e estabilizadores",
+              "criterio": "Sem trincas, empenos ou vazamento, travas e indicadores funcionando"
+            },
+            {
+              "numero": "6.2.2",
+              "item": "Cabos de aço",
+              "criterio": "Sem fios rompidos, corrosão, esmagamento ou diâmetro reduzido, terminações corretas"
+            },
+            {
+              "numero": "6.2.3",
+              "item": "Ganchos e trava de segurança",
+              "criterio": "Sem deformação ou trincas, trava de gancho presente e atuando"
+            },
+            {
+              "numero": "6.2.4",
+              "item": "Moitões e polias",
+              "criterio": "Giram livremente, sem desgaste ou folga excessiva"
+            },
+            {
+              "numero": "6.2.5",
+              "item": "Grampos, manilhas e acessórios",
+              "criterio": "Identificados, com capacidade marcada e sem danos"
+            },
+            {
+              "numero": "6.2.6",
+              "item": "Comandos hidráulicos",
+              "criterio": "Alavancas e controle remoto respondendo, retorno ao neutro, sem vazamentos"
+            },
+            {
+              "numero": "6.2.7",
+              "item": "Dispositivos de segurança",
+              "criterio": "Válvulas, parada de emergência, alarmes e indicadores operando"
+            },
+            {
+              "numero": "6.2.8",
+              "item": "Operador e documentação",
+              "criterio": "Operador habilitado e treinado, manual e plano de manutenção disponíveis"
+            }
+          ]
+        },
+        {
+          "id": "munck-lmi-rigging",
+          "nome": "Laudo de Aferição do Limitador de Momento de Carga (LMI) e Rigging",
+          "normaRef": "ABNT NBR 16463",
+          "detalhe": "Calibração de sensores de ângulo e momento de carga, emissão de tabela de carga oficial e validação de plano de içamento.",
+          "checklistSugerido": [
+            "[6.3.1] Instrumentos de aferição",
+            "[6.3.2] Sensores de ângulo, comprimento e pressão",
+            "[6.3.3] Limitador de momento (LMI)",
+            "[6.3.4] Fim de curso de içamento",
+            "[6.3.5] Indicadores de carga e raio",
+            "[6.3.6] Tabela de carga oficial",
+            "[6.3.7] Acessórios de rigging",
+            "[6.3.8] Plano de içamento"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Aferição do Limitador de Momento de Carga (LMI) e Rigging"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "6.3.1",
+              "item": "Instrumentos de aferição",
+              "criterio": "Células de carga e inclinômetros calibrados, com certificado vigente"
+            },
+            {
+              "numero": "6.3.2",
+              "item": "Sensores de ângulo, comprimento e pressão",
+              "criterio": "Leituras coerentes com a medição de referência em vários pontos"
+            },
+            {
+              "numero": "6.3.3",
+              "item": "Limitador de momento (LMI)",
+              "criterio": "Alerta e bloqueio atuando nos limites previstos na tabela de carga"
+            },
+            {
+              "numero": "6.3.4",
+              "item": "Fim de curso de içamento",
+              "criterio": "Impede o contato do moitão com a ponta da lança"
+            },
+            {
+              "numero": "6.3.5",
+              "item": "Indicadores de carga e raio",
+              "criterio": "Valores no painel coincidem com o aferido, dentro da tolerância"
+            },
+            {
+              "numero": "6.3.6",
+              "item": "Tabela de carga oficial",
+              "criterio": "Emitida conforme a configuração real e disponível ao operador"
+            },
+            {
+              "numero": "6.3.7",
+              "item": "Acessórios de rigging",
+              "criterio": "Cintas, correntes, manilhas e balancins inspecionados, com capacidade e identificação"
+            },
+            {
+              "numero": "6.3.8",
+              "item": "Plano de içamento",
+              "criterio": "Cargas, raios e áreas validados e assinados pelo responsável"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pericia-veicular",
+      "nome": "Perícia veicular e reclassificação de monta",
+      "norma": "DETRAN · CONTRAN",
+      "descricao": "Parecer técnico para desbloqueio de veículo sinistrado, análise estrutural e perícia forense.",
+      "subtipos": [
+        {
+          "id": "veic-reclassificacao",
+          "nome": "Laudo Pericial de Reclassificação de Monta Veicular",
+          "normaRef": "Resolução CONTRAN 810/2020 · DETRAN-PE",
+          "detalhe": "Inspeção e parecer técnico circunstanciado para reclassificação de Grande ou Média Monta para Pequena Monta junto ao DETRAN.",
+          "checklistSugerido": [
+            "[7.1.1] Identificação do veículo",
+            "[7.1.2] Numerações (VIN, motor, vidros)",
+            "[7.1.3] Documentos do sinistro",
+            "[7.1.4] Estrutura e longarinas",
+            "[7.1.5] Colunas, travessas e monobloco",
+            "[7.1.6] Sistemas de segurança",
+            "[7.1.7] Itens de segurança em geral",
+            "[7.1.8] Peças substituídas",
+            "[7.1.9] Comparação com o dano original",
+            "[7.1.10] Parecer fundamentado"
+          ],
+          "secoesSugeridas": [
+            "Laudo Pericial de Reclassificação de Monta Veicular"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "7.1.1",
+              "item": "Identificação do veículo",
+              "criterio": "Placa, chassi, motor, RENAVAM e documentos conferem com o cadastro"
+            },
+            {
+              "numero": "7.1.2",
+              "item": "Numerações (VIN, motor, vidros)",
+              "criterio": "Gravações legíveis, sem sinais de adulteração, cobertas por registro fotográfico"
+            },
+            {
+              "numero": "7.1.3",
+              "item": "Documentos do sinistro",
+              "criterio": "Boletim, laudo anterior e decisão de classificação de monta anexados"
+            },
+            {
+              "numero": "7.1.4",
+              "item": "Estrutura e longarinas",
+              "criterio": "Alinhamento medido e dentro da tolerância, sem dobras ou reparos não conformes"
+            },
+            {
+              "numero": "7.1.5",
+              "item": "Colunas, travessas e monobloco",
+              "criterio": "Sem deformação, soldas ou cortes fora do padrão do fabricante"
+            },
+            {
+              "numero": "7.1.6",
+              "item": "Sistemas de segurança",
+              "criterio": "Airbags, cintos e pré-tensionadores originais e funcionando"
+            },
+            {
+              "numero": "7.1.7",
+              "item": "Itens de segurança em geral",
+              "criterio": "Freios, direção, suspensão, pneus, iluminação e para-brisa em condição regular"
+            },
+            {
+              "numero": "7.1.8",
+              "item": "Peças substituídas",
+              "criterio": "Procedência comprovada por nota fiscal e compatíveis com o modelo"
+            },
+            {
+              "numero": "7.1.9",
+              "item": "Comparação com o dano original",
+              "criterio": "Reparos executados correspondem ao dano e às recomendações do laudo"
+            },
+            {
+              "numero": "7.1.10",
+              "item": "Parecer fundamentado",
+              "criterio": "Conclusão sobre aptidão para circulação, com base técnica e normativa"
+            }
+          ]
+        },
+        {
+          "id": "veic-sinistro-danos",
+          "nome": "Laudo de Avaliação de Sinistro Veicular e Danos Estruturais",
+          "normaRef": "ABNT NBR 14653-5",
+          "detalhe": "Medição milimétrica de alinhamento de longarinas, monobloco, integridade de soldas de fábrica e colunas estruturais A/B/C.",
+          "checklistSugerido": [
+            "[7.2.1] Identificação e histórico",
+            "[7.2.2] Inspeção visual geral",
+            "[7.2.3] Medição da carroceria",
+            "[7.2.4] Longarinas e monobloco",
+            "[7.2.5] Soldas e pontos de fábrica",
+            "[7.2.6] Colunas A, B e C",
+            "[7.2.7] Suspensão, direção e rodas",
+            "[7.2.8] Classificação do dano",
+            "[7.2.9] Memória de medições"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Avaliação de Sinistro Veicular e Danos Estruturais"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "7.2.1",
+              "item": "Identificação e histórico",
+              "criterio": "Dados do veículo, data e tipo do sinistro registrados"
+            },
+            {
+              "numero": "7.2.2",
+              "item": "Inspeção visual geral",
+              "criterio": "Todos os danos fotografados por face, com escala"
+            },
+            {
+              "numero": "7.2.3",
+              "item": "Medição da carroceria",
+              "criterio": "Cotas medidas com sistema calibrado e comparadas com o padrão do fabricante"
+            },
+            {
+              "numero": "7.2.4",
+              "item": "Longarinas e monobloco",
+              "criterio": "Desvios, dobras e esticamentos medidos e localizados"
+            },
+            {
+              "numero": "7.2.5",
+              "item": "Soldas e pontos de fábrica",
+              "criterio": "Integridade conferida, sem trincas ou descolamentos"
+            },
+            {
+              "numero": "7.2.6",
+              "item": "Colunas A, B e C",
+              "criterio": "Deformação e corrosão avaliadas"
+            },
+            {
+              "numero": "7.2.7",
+              "item": "Suspensão, direção e rodas",
+              "criterio": "Danos e desalinhamentos identificados"
+            },
+            {
+              "numero": "7.2.8",
+              "item": "Classificação do dano",
+              "criterio": "Grau do dano e viabilidade de reparo justificados"
+            },
+            {
+              "numero": "7.2.9",
+              "item": "Memória de medições",
+              "criterio": "Medidas, equipamento e data anexados ao laudo"
+            }
+          ]
+        },
+        {
+          "id": "veic-causa-raiz",
+          "nome": "Laudo de Avaliação de Sinistro Veicular e de Frota com Análise de Causa Raiz e Nexo Causal",
+          "normaRef": "Engenharia Forense · CREA-PE",
+          "detalhe": "Avaliação técnica de sinistros em veículos leves, pesados e frotas: levantamento de danos, compatibilidade com a dinâmica relatada, causa raiz e nexo causal, para seguradoras, frotistas e processos judiciais.",
+          "checklistSugerido": [
+            "[7.3.1] Escopo, objetivo e quesitos",
+            "[7.3.2] Documentos do sinistro",
+            "[7.3.3] Documentação do veículo (CRLV)",
+            "[7.3.4] Chassi (VIN), motor e implemento",
+            "[7.3.5] Hodômetro, horímetro e identificação na frota",
+            "[7.3.6] Segurança e liberação do local",
+            "[7.3.7] Registro fotográfico e preservação das evidências",
+            "[7.3.8] Levantamento de danos",
+            "[7.3.9] Sistemas de segurança",
+            "[7.3.10] Danos pré-existentes e desgaste",
+            "[7.3.11] Descrição do evento e dinâmica relatada",
+            "[7.3.12] Local do sinistro",
+            "[7.3.13] Condutor e operação",
+            "[7.3.14] Histórico de manutenção e notas fiscais",
+            "[7.3.15] Gestão da frota",
+            "[7.3.16] Compatibilidade dos danos com a dinâmica",
+            "[7.3.17] Modo de falha",
+            "[7.3.18] Levantamento e teste de hipóteses",
+            "[7.3.19] Causa raiz e fatores contribuintes",
+            "[7.3.20] Nexo causal e responsabilidade técnica",
+            "[7.3.21] Recomendações à frota"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Avaliação de Sinistro Veicular e de Frota com Análise de Causa Raiz e Nexo Causal"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "7.3.1",
+              "item": "Escopo, objetivo e quesitos",
+              "criterio": "Contratante (seguradora, frotista ou juízo), objeto da avaliação e quesitos registrados antes da vistoria"
+            },
+            {
+              "numero": "7.3.2",
+              "item": "Documentos do sinistro",
+              "criterio": "Apólice, aviso de sinistro, boletim de ocorrência e comunicações das partes reunidos, quando houver"
+            },
+            {
+              "numero": "7.3.3",
+              "item": "Documentação do veículo (CRLV)",
+              "criterio": "CRLV conferido e fotografado: placa, RENAVAM, proprietário, ano/modelo, espécie/tipo e licenciamento"
+            },
+            {
+              "numero": "7.3.4",
+              "item": "Chassi (VIN), motor e implemento",
+              "criterio": "Gravações conferidas com o CRLV, sem sinais de adulteração; implemento, carroceria e modificações registrados"
+            },
+            {
+              "numero": "7.3.5",
+              "item": "Hodômetro, horímetro e identificação na frota",
+              "criterio": "Leitura fotografada; número de frota, prefixo ou centro de custo registrados quando houver"
+            },
+            {
+              "numero": "7.3.6",
+              "item": "Segurança e liberação do local",
+              "criterio": "Veículo imobilizado, calçado, motor desligado e área sinalizada antes da vistoria"
+            },
+            {
+              "numero": "7.3.7",
+              "item": "Registro fotográfico e preservação das evidências",
+              "criterio": "Vistas gerais com placa visível e detalhes com escala; peças e vestígios preservados sem limpeza ou reparo"
+            },
+            {
+              "numero": "7.3.8",
+              "item": "Levantamento de danos",
+              "criterio": "Danos localizados por região e peça, descritos e classificados, incluindo estrutura, cabine e chassi"
+            },
+            {
+              "numero": "7.3.9",
+              "item": "Sistemas de segurança",
+              "criterio": "Freios, direção, suspensão, pneus, rodas, iluminação e sistema elétrico verificados quanto a dano ou falha"
+            },
+            {
+              "numero": "7.3.10",
+              "item": "Danos pré-existentes e desgaste",
+              "criterio": "Danos anteriores, reparos antigos, oxidação e desgaste distinguidos dos danos do evento"
+            },
+            {
+              "numero": "7.3.11",
+              "item": "Descrição do evento e dinâmica relatada",
+              "criterio": "Data, hora, trajeto, sequência dos fatos e relatos registrados com fonte; tacógrafo ou telemetria lidos quando houver"
+            },
+            {
+              "numero": "7.3.12",
+              "item": "Local do sinistro",
+              "criterio": "Endereço, via, pavimento, clima e iluminação descritos; vestígios registrados quando possível"
+            },
+            {
+              "numero": "7.3.13",
+              "item": "Condutor e operação",
+              "criterio": "Condutor identificado, CNH e jornada verificadas; tipo de operação e carga no momento registrados quando relevantes"
+            },
+            {
+              "numero": "7.3.14",
+              "item": "Histórico de manutenção e notas fiscais",
+              "criterio": "Ordens de serviço, reparos recentes, oficinas e notas de peças e serviços levantados"
+            },
+            {
+              "numero": "7.3.15",
+              "item": "Gestão da frota",
+              "criterio": "Checklist pré-uso, inspeções periódicas, sinistros anteriores e procedimentos operacionais verificados"
+            },
+            {
+              "numero": "7.3.16",
+              "item": "Compatibilidade dos danos com a dinâmica",
+              "criterio": "Localização, sentido e intensidade dos danos comparados com a versão apresentada do evento"
+            },
+            {
+              "numero": "7.3.17",
+              "item": "Modo de falha",
+              "criterio": "Falha classificada (mecânica, elétrica, térmica ou de operação), com ensaios complementares indicados quando necessários"
+            },
+            {
+              "numero": "7.3.18",
+              "item": "Levantamento e teste de hipóteses",
+              "criterio": "Causas plausíveis listadas e cada uma confirmada ou descartada com evidência"
+            },
+            {
+              "numero": "7.3.19",
+              "item": "Causa raiz e fatores contribuintes",
+              "criterio": "Causa física, humana e de gestão distinguidas e concausas hierarquizadas"
+            },
+            {
+              "numero": "7.3.20",
+              "item": "Nexo causal e responsabilidade técnica",
+              "criterio": "Relação entre evento e danos demonstrada e origem técnica apontada (manutenção, operação, fabricante ou terceiro), sem juízo jurídico"
+            },
+            {
+              "numero": "7.3.21",
+              "item": "Recomendações à frota",
+              "criterio": "Ações corretivas e preventivas para evitar recorrência, com prioridade"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "integridade-implementos-frota",
+      "nome": "Integridade Física e Operacional em Implementos de Frota",
+      "norma": "Requisitos sanitários e de transporte aplicáveis ao serviço",
+      "descricao": "Inspeção física, operacional e sanitária de implementos veiculares, incluindo tanques de transporte de água potável.",
+      "subtipos": [
+        {
+          "id": "laudo-conformidade-sanitaria-caminhao-pipa",
+          "nome": "Laudo Técnico de Conformidade Sanitária de Caminhão-Pipa",
+          "normaRef": "Requisitos locais da Vigilância Sanitária · Segurança da atividade: NR-33 e NR-35, quando aplicáveis",
+          "detalhe": "Vistoria visual e documental do tanque de 20 m³ para subsidiar laudo técnico com ART. Não inclui ensaio de espessura, teste hidrostático, análise laboratorial da água nem avaliação da bomba, motor ou parte mecânica do chassi. Confirmar as exigências sanitárias locais antes de citar normas no laudo.",
+          "checklistSugerido": [
+            "[S1] Entrada no interior do tanque: somente com PET, vigia externo, ventilação, medição de atmosfera (O₂ e gases), plano de resgate e equipe capacitada conforme NR-33; sem entrada, registrar inspeção pela boca de visita.",
+            "[S2] Acesso à plataforma superior: verificar guarda-corpo, pontos de ancoragem e capacitação NR-35 antes de subir; marcar como não aplicável se não houver acesso.",
+            "[S3] EPIs da equipe: capacete, botina antiderrapante, luvas e óculos; usar cinturão paraquedista e talabarte quando aplicável.",
+            "[S4] Veículo imobilizado: rodas calçadas e motor desligado durante a vistoria.",
+            "[S5] Método de inspeção interna registrado: indicar se houve entrada no tanque ou avaliação visual realizada somente pela boca de visita.",
+            "[A1] Plaqueta do fabricante: metálica e legível, com fabricante, ano, número de série e capacidade nominal compatível com a capacidade do tanque.",
+            "[A2] Documentos do veículo e do tanque: placa, chassi e número de série conferem com os dados registrados no laudo.",
+            "[A3] Higienização e desinfecção: registro da última limpeza disponível, datado e dentro do prazo exigido pela Vigilância Sanitária local.",
+            "[A4] Uso exclusivo para água potável: declaração do proprietário e ausência de indícios de transporte de outras cargas.",
+            "[A5] Material e revestimento interno: ficha técnica ou especificação disponível para epóxi próprio para água potável ou aço inox.",
+            "[A6] Cadastro ou licença sanitária do veículo: documento presente e válido, quando exigido pela Vigilância Sanitária local.",
+            "[B1] Inscrição “ÁGUA POTÁVEL”: visível e legível nas laterais e na traseira do tanque.",
+            "[B2] Costado e fundos externos: sem amassados relevantes, corrosão, trincas em soldas ou vazamentos aparentes.",
+            "[B3] Cintas, suportes e fixação do tanque ao chassi: firmes, sem folgas, corrosão significativa ou trincas.",
+            "[C1] Escada lateral: degraus firmes e antiderrapantes, sem corrosão que comprometa o acesso.",
+            "[C2] Plataforma e guarda-corpo: completos e firmes, com piso antiderrapante.",
+            "[C3] Pontos de ancoragem ou linha de vida: existentes e íntegros, quando aplicáveis ao acesso previsto.",
+            "[D1] Boca de visita e tampa: abertura e fechamento sem esforço anormal, encaixe correto e sem empenamento.",
+            "[D2] Borrachas de vedação: íntegras, sem ressecamento ou fissuras e de material adequado para contato com água potável.",
+            "[D3] Lacre, trava ou cadeado: presente e funcional na boca de visita, quando previsto.",
+            "[D4] Respiro superior: tela milimétrica íntegra, sem obstrução e protegida contra entrada de vetores.",
+            "[D5] Bocal de enchimento: provido de tampa ou tampão, limpo e protegido contra poeira e contaminantes.",
+            "[E1] Revestimento interno (costado, tampos e linha d’água): sem trincas, bolhas, descascamento, corrosão ou ferrugem; aspecto uniforme.",
+            "[E2] Soldas e cordões internos: sem trincas, porosidade aparente ou pontos de corrosão.",
+            "[E3] Quebra-ondas: bem fixados, sem deformações, com soldas íntegras e passagem de água na base.",
+            "[E4] Fundo, inclinação e drenagem: configuração que permita esvaziamento, sem pontos evidentes de acúmulo de água.",
+            "[E5] Limpeza interna: sem sedimentos, lodo, biofilme, odor anormal ou corpos estranhos.",
+            "[E6] Acessórios internos (tubos e medidor de nível): íntegros, sem corrosão aparente e de material adequado.",
+            "[F1] Tubulações, registros e válvulas de descarga: íntegros, sem corrosão relevante e com operação normal.",
+            "[F2] Conexões e tampões das saídas: limpos, tampados e protegidos de contaminação externa.",
+            "[F3] Estanqueidade visual: sem gotejamento em juntas, flanges e registros; registrar o método de verificação utilizado.",
+            "[F4] Ponto de coleta de amostra: existente, limpo e funcional, quando previsto no equipamento."
+          ],
+          "secoesSugeridas": [
+            "Segurança da vistoria",
+            "A. Documentação e identificação",
+            "B. Identificação externa e estrutura",
+            "C. Acesso e plataforma superior",
+            "D. Aberturas e proteção contra contaminação",
+            "E. Interior do tanque",
+            "F. Tubulações, válvulas e saídas"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "playgrounds",
+      "nome": "Laudo de playgrounds",
+      "norma": "NBR 16071",
+      "descricao": "Inspeção de brinquedos, pisos amortecedores, riscos de aprisionamento e fixações.",
+      "subtipos": [
+        {
+          "id": "play-inspecao-geral",
+          "nome": "Laudo Técnico de Inspeção de Playground (ABNT NBR 16071)",
+          "normaRef": "ABNT NBR 16071 Partes 1 a 7",
+          "detalhe": "Inspeção de balanços, escorregadores, gangorras, tirolesas e casinhas em condomínios, escolas e clubes.",
+          "checklistSugerido": [
+            "[8.1.1] Identificação do local e dos equipamentos",
+            "[8.1.2] Placa de informações e manual",
+            "[8.1.3] Estrutura e fundações",
+            "[8.1.4] Balanços",
+            "[8.1.5] Escorregadores",
+            "[8.1.6] Gangorras, tirolesas e carrosséis",
+            "[8.1.7] Parafusos, porcas e ferragens",
+            "[8.1.8] Guarda-corpos e plataformas",
+            "[8.1.9] Cercamento, portões e entorno",
+            "[8.1.10] Manutenção e inspeção rotineira"
+          ],
+          "secoesSugeridas": [
+            "Laudo Técnico de Inspeção de Playground (ABNT NBR 16071)"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "8.1.1",
+              "item": "Identificação do local e dos equipamentos",
+              "criterio": "Inventário de brinquedos com tipo, faixa etária e fabricante quando houver"
+            },
+            {
+              "numero": "8.1.2",
+              "item": "Placa de informações e manual",
+              "criterio": "Placa com faixa etária, regras e contato do responsável, manual de manutenção disponível"
+            },
+            {
+              "numero": "8.1.3",
+              "item": "Estrutura e fundações",
+              "criterio": "Sem corrosão, trincas, empenos ou apodrecimento, fixações firmes"
+            },
+            {
+              "numero": "8.1.4",
+              "item": "Balanços",
+              "criterio": "Correntes e assentos íntegros, sem desgaste nos pontos de articulação"
+            },
+            {
+              "numero": "8.1.5",
+              "item": "Escorregadores",
+              "criterio": "Superfície lisa, sem emendas cortantes, saída com altura e inclinação seguras"
+            },
+            {
+              "numero": "8.1.6",
+              "item": "Gangorras, tirolesas e carrosséis",
+              "criterio": "Mecanismos sem folga e amortecimento ou limitadores presentes"
+            },
+            {
+              "numero": "8.1.7",
+              "item": "Parafusos, porcas e ferragens",
+              "criterio": "Protegidos, sem pontas, arestas ou partes soltas"
+            },
+            {
+              "numero": "8.1.8",
+              "item": "Guarda-corpos e plataformas",
+              "criterio": "Altura e vãos adequados, sem degraus ou degraus soltos"
+            },
+            {
+              "numero": "8.1.9",
+              "item": "Cercamento, portões e entorno",
+              "criterio": "Cerca e portão íntegros, sem objetos perigosos ou plantas tóxicas"
+            },
+            {
+              "numero": "8.1.10",
+              "item": "Manutenção e inspeção rotineira",
+              "criterio": "Registros de inspeção rotineira e manutenções disponíveis"
+            }
+          ]
+        },
+        {
+          "id": "play-aprisionamento",
+          "nome": "Laudo de Análise de Risco de Aprisionamento e Queda",
+          "normaRef": "NBR 16071-2 · NBR 16071-3",
+          "detalhe": "Medição de aberturas com sondas normatizadas para prevenção de aprisionamento de cabeça, pescoço, dedos e roupas.",
+          "checklistSugerido": [
+            "[8.2.1] Aberturas e vãos",
+            "[8.2.2] Aprisionamento de dedos",
+            "[8.2.3] Aprisionamento de roupas e cordões",
+            "[8.2.4] Risco de queda",
+            "[8.2.5] Proteções contra queda",
+            "[8.2.6] Pontos de impacto e colisão",
+            "[8.2.7] Superfícies quentes e cortantes",
+            "[8.2.8] Classificação dos riscos"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Análise de Risco de Aprisionamento e Queda"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "8.2.1",
+              "item": "Aberturas e vãos",
+              "criterio": "Medidos com as sondas normatizadas, sem risco de prender cabeça ou tronco"
+            },
+            {
+              "numero": "8.2.2",
+              "item": "Aprisionamento de dedos",
+              "criterio": "Frestas e articulações com dimensões fora da faixa de risco"
+            },
+            {
+              "numero": "8.2.3",
+              "item": "Aprisionamento de roupas e cordões",
+              "criterio": "Sem arestas, ressaltos ou ângulos que enganchem roupas"
+            },
+            {
+              "numero": "8.2.4",
+              "item": "Risco de queda",
+              "criterio": "Alturas de queda livre compatíveis com a faixa etária e com o piso previsto"
+            },
+            {
+              "numero": "8.2.5",
+              "item": "Proteções contra queda",
+              "criterio": "Guarda-corpos, barreiras e acessos adequados à idade"
+            },
+            {
+              "numero": "8.2.6",
+              "item": "Pontos de impacto e colisão",
+              "criterio": "Espaços de uso livres de obstáculos fixos e afastados entre brinquedos"
+            },
+            {
+              "numero": "8.2.7",
+              "item": "Superfícies quentes e cortantes",
+              "criterio": "Sem aquecimento excessivo, lascas ou arestas"
+            },
+            {
+              "numero": "8.2.8",
+              "item": "Classificação dos riscos",
+              "criterio": "Cada risco com gravidade, probabilidade e medida corretiva"
+            }
+          ]
+        },
+        {
+          "id": "play-piso-amortecedor",
+          "nome": "Laudo de Piso Amortecedor e Ancoragens Estruturais",
+          "normaRef": "NBR 16071-3 · NBR 16071-4",
+          "detalhe": "Verificação da área de circulação, espessura e atenuação de impacto do piso (areia, borracha ou grama sintética) e ancoragens.",
+          "checklistSugerido": [
+            "[8.3.1] Área de circulação",
+            "[8.3.2] Tipo de piso",
+            "[8.3.3] Espessura do piso",
+            "[8.3.4] Atenuação de impacto",
+            "[8.3.5] Estado e conservação do piso",
+            "[8.3.6] Drenagem do piso",
+            "[8.3.7] Ancoragens e fundações",
+            "[8.3.8] Parecer"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Piso Amortecedor e Ancoragens Estruturais"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "8.3.1",
+              "item": "Área de circulação",
+              "criterio": "Dimensões da área de impacto conforme a norma para cada brinquedo"
+            },
+            {
+              "numero": "8.3.2",
+              "item": "Tipo de piso",
+              "criterio": "Material (areia, borracha, grama sintética etc.) adequado à altura de queda crítica"
+            },
+            {
+              "numero": "8.3.3",
+              "item": "Espessura do piso",
+              "criterio": "Medida em vários pontos e dentro do especificado"
+            },
+            {
+              "numero": "8.3.4",
+              "item": "Atenuação de impacto",
+              "criterio": "Ensaio ou certificado do piso compatível com a altura de queda"
+            },
+            {
+              "numero": "8.3.5",
+              "item": "Estado e conservação do piso",
+              "criterio": "Sem buracos, desgaste, compactação, descolamento ou objetos estranhos"
+            },
+            {
+              "numero": "8.3.6",
+              "item": "Drenagem do piso",
+              "criterio": "Sem poças ou acúmulo de água"
+            },
+            {
+              "numero": "8.3.7",
+              "item": "Ancoragens e fundações",
+              "criterio": "Chumbadores e sapatas sem exposição, corrosão ou movimento"
+            },
+            {
+              "numero": "8.3.8",
+              "item": "Parecer",
+              "criterio": "Conclusão sobre a segurança do piso e das ancoragens, com recomendações e prazos"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pmoc-hvac",
+      "nome": "PMOC e projetos de HVAC-R",
+      "norma": "Lei 13.589 · NBR 16401",
+      "descricao": "Elaboração de PMOC, projetos de climatização e refrigeração, laudos de qualidade do ar e acompanhamento de manutenção.",
+      "subtipos": [
+        {
+          "id": "pmoc-plano-operacao",
+          "nome": "Laudo e Plano de PMOC (Lei 13.589/2018 e Portaria 3.523/MS)",
+          "normaRef": "Lei 13.589/2018 · RE 09/ANVISA",
+          "detalhe": "Inventário completo de condicionadores de ar e chillers, definição de periodicidades de limpeza e rotinas de manutenção preventiva.",
+          "checklistSugerido": [
+            "[9.1.1] Identificação do estabelecimento e do responsável técnico",
+            "[9.1.2] Inventário dos equipamentos",
+            "[9.1.3] Enquadramento por capacidade",
+            "[9.1.4] Ambientes atendidos",
+            "[9.1.5] Periodicidade de manutenção",
+            "[9.1.6] Limpeza de componentes",
+            "[9.1.7] Controle de qualidade do ar",
+            "[9.1.8] Registros e contratos",
+            "[9.1.9] Plano de contingência"
+          ],
+          "secoesSugeridas": [
+            "Laudo e Plano de PMOC (Lei 13.589/2018 e Portaria 3.523/MS)"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "9.1.1",
+              "item": "Identificação do estabelecimento e do responsável técnico",
+              "criterio": "Dados, ART e responsável técnico habilitado registrados"
+            },
+            {
+              "numero": "9.1.2",
+              "item": "Inventário dos equipamentos",
+              "criterio": "Todos os aparelhos listados com tipo, capacidade em TR ou BTU/h, local e ano"
+            },
+            {
+              "numero": "9.1.3",
+              "item": "Enquadramento por capacidade",
+              "criterio": "Capacidade total e por equipamento classificada conforme o PMOC"
+            },
+            {
+              "numero": "9.1.4",
+              "item": "Ambientes atendidos",
+              "criterio": "Áreas climatizadas, ocupação e uso levantados"
+            },
+            {
+              "numero": "9.1.5",
+              "item": "Periodicidade de manutenção",
+              "criterio": "Rotinas mensais, trimestrais e anuais definidas por equipamento"
+            },
+            {
+              "numero": "9.1.6",
+              "item": "Limpeza de componentes",
+              "criterio": "Filtros, bandejas, serpentinas e dutos com periodicidade e método"
+            },
+            {
+              "numero": "9.1.7",
+              "item": "Controle de qualidade do ar",
+              "criterio": "Parâmetros e frequência de medição definidos"
+            },
+            {
+              "numero": "9.1.8",
+              "item": "Registros e contratos",
+              "criterio": "Relatórios de manutenção arquivados e contrato de manutenção vigente"
+            },
+            {
+              "numero": "9.1.9",
+              "item": "Plano de contingência",
+              "criterio": "Procedimento para falhas e para riscos sanitários definido"
+            }
+          ]
+        },
+        {
+          "id": "pmoc-qualidade-ar",
+          "nome": "Laudo de Inspeção Técnico-Sanitária e Qualidade do Ar Interior",
+          "normaRef": "Resolução RE 09 ANVISA · NBR 16401",
+          "detalhe": "Inspeção de filtros, bandejas de condensado, serpentinas e atestação da taxa de renovação de ar exterior com ART técnica.",
+          "checklistSugerido": [
+            "[9.2.1] Filtros de ar",
+            "[9.2.2] Bandejas de condensado",
+            "[9.2.3] Serpentinas e ventiladores",
+            "[9.2.4] Dutos, grelhas e difusores",
+            "[9.2.5] Tomada de ar exterior",
+            "[9.2.6] Taxa de renovação de ar exterior",
+            "[9.2.7] Parâmetros do ambiente",
+            "[9.2.8] Coleta de amostras",
+            "[9.2.9] Parecer técnico"
+          ],
+          "secoesSugeridas": [
+            "Laudo de Inspeção Técnico-Sanitária e Qualidade do Ar Interior"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "9.2.1",
+              "item": "Filtros de ar",
+              "criterio": "Limpos, íntegros, bem assentados e com a classe adequada"
+            },
+            {
+              "numero": "9.2.2",
+              "item": "Bandejas de condensado",
+              "criterio": "Limpas, com caimento e dreno livre, sem água parada ou biofilme"
+            },
+            {
+              "numero": "9.2.3",
+              "item": "Serpentinas e ventiladores",
+              "criterio": "Sem sujeira, corrosão ou mofo"
+            },
+            {
+              "numero": "9.2.4",
+              "item": "Dutos, grelhas e difusores",
+              "criterio": "Sem acúmulo de sujeira, danos no isolamento ou mofo"
+            },
+            {
+              "numero": "9.2.5",
+              "item": "Tomada de ar exterior",
+              "criterio": "Posicionada longe de fontes de poluição, com tela e sem obstrução"
+            },
+            {
+              "numero": "9.2.6",
+              "item": "Taxa de renovação de ar exterior",
+              "criterio": "Medida ou calculada e compatível com o exigido pela norma"
+            },
+            {
+              "numero": "9.2.7",
+              "item": "Parâmetros do ambiente",
+              "criterio": "Temperatura, umidade e CO₂ medidos com instrumento calibrado"
+            },
+            {
+              "numero": "9.2.8",
+              "item": "Coleta de amostras",
+              "criterio": "Análise microbiológica do ar realizada por laboratório quando exigida"
+            },
+            {
+              "numero": "9.2.9",
+              "item": "Parecer técnico",
+              "criterio": "Conclusão com NCs, recomendações e prazo, com ART"
+            }
+          ]
+        },
+        {
+          "id": "pmoc-projeto-hvac",
+          "nome": "Projetos de Climatização e Refrigeração (HVAC-R)",
+          "normaRef": "ABNT NBR 16401 Partes 1, 2 e 3",
+          "detalhe": "Cálculo de carga térmica psicrométrica, dimensionamento de dutos, grelhas e eficiência energética para indústrias e edifícios.",
+          "checklistSugerido": [
+            "Cálculo de carga térmica detalhado por ambiente",
+            "Dimensionamento de rede de dutos de insuflamento e retorno",
+            "Seleção de difusores, grelhas e perda de carga nos ramais",
+            "Diagrama de fluxo de ar e balanço térmico de equipamentos",
+            "Memorial descritivo e especificação de equipamentos"
+          ],
+          "secoesSugeridas": [
+            "1. Premissas de Projeto e Cargas Térmicas Internas/Externas",
+            "2. Memória de Cálculo Psicrométrico e Vazões de Ar",
+            "3. Dimensionamento Dutos, Ventiladores e Tubulações de Gás",
+            "4. Especificações dos Equipamentos Selecionados"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pcm-manutencao",
+      "nome": "ART de manutenção e gestão PCM",
+      "norma": "Lei 6.496 · CONFEA",
+      "descricao": "Responsabilidade técnica formal, rotinas preditivas/preventivas e indicadores MTBF/MTTR.",
+      "subtipos": [
+        {
+          "id": "pcm-art-responsabilidade",
+          "nome": "Laudo com ART de Manutenção e Liberação de Operação",
+          "normaRef": "Lei 6.496/77 · Resolução CONFEA",
+          "detalhe": "Emissão de ART formal de cargo e função para empresas, indústrias, construtoras e frotas perante órgãos e clientes.",
+          "checklistSugerido": [
+            "Comprovação de vínculo e responsabilidade técnica pelo parque fabril",
+            "Verificação de prontuários técnicos e livros de ocorrências",
+            "Validação dos procedimentos operacionais padrão (POP) de manutenção",
+            "Atestação de conformidade para auditorias de clientes e seguradoras",
+            "Emissão e assinatura de ART no CREA-PE"
+          ],
+          "secoesSugeridas": [
+            "1. Termo de Responsabilidade Técnica de Engenharia Mecânica",
+            "2. Escopo do Parque de Máquinas e Equipamentos Cobertos",
+            "3. Auditoria dos Procedimentos de Manutenção Existentes",
+            "4. Certidão de Regularidade e ART Homologada"
+          ]
+        },
+        {
+          "id": "pcm-iso-55001",
+          "nome": "Laudo de Diagnóstico de Maturidade em Gestão de Ativos (PCM / ISO 55001)",
+          "normaRef": "ABNT NBR ISO 55001",
+          "detalhe": "Estruturação de cronogramas PCM, mapeamento de criticidade de máquinas e controle de indicadores de confiabilidade MTBF e MTTR.",
+          "checklistSugerido": [
+            "Mapeamento de criticidade de ativos pela matriz ABC",
+            "Controle de histórico de ordens de serviço corretivas e preventivas",
+            "Monitoramento de indicadores: MTBF (tempo médio entre falhas)",
+            "Monitoramento de indicadores: MTTR (tempo médio para reparo)",
+            "Gestão de sobressalentes e peças críticas de reposição"
+          ],
+          "secoesSugeridas": [
+            "1. Metodologia de Avaliação e Matriz de Criticidade",
+            "2. Diagnóstico dos Indicadores de Desempenho e Confiabilidade",
+            "3. Plano Estratégico de Manutenção Preventiva e Preditiva",
+            "4. Recomendações para Redução de Paradas Não Programadas"
+          ]
+        },
+        {
+          "id": "pcm-geradores-utilidades",
+          "nome": "Laudo de Conformidade de Grupos Geradores e Utilidades Industriais",
+          "normaRef": "NR-10 · NR-12 · ABNT",
+          "detalhe": "Vistoria mecânica em geradores diesel de emergência, compressores de ar e sistemas de bombeamento industrial.",
+          "checklistSugerido": [
+            "Inspeção do motor a combustão, bicos injetores e bomba de combustível",
+            "Estanqueidade do tanque de óleo diesel e bacia de contenção",
+            "Silenciador, tubulação de escapamento e isolamento térmico",
+            "Funcionamento do quadro de transferência automática (QTA)",
+            "Teste em carga simulada com medição de parâmetros de vibração"
+          ],
+          "secoesSugeridas": [
+            "1. Especificação do Grupo Gerador / Sistema de Utilidades",
+            "2. Inspeção do Trem de Força e Sistema de Abastecimento",
+            "3. Ensaio de Partida Automática e Comportamento em Carga",
+            "4. Parecer Conclusivo de Segurança e Confiabilidade Operacional"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nr13-vasos-compressores",
+      "nome": "Inspeção de Vasos de Pressão e Compressores (NR-13)",
+      "norma": "NR-13 · Portaria MTP 1.846/2022 · ASME VIII",
+      "descricao": "Foco em reservatórios de ar comprimido, autoclaves, vasos de processo e cilindros sob pressão.",
+      "subtipos": [
+        {
+          "id": "nr13-vp-enquadramento-pv",
+          "nome": "Enquadramento Normativo (Cálculo P × V)",
+          "normaRef": "NR-13 · Portaria MTP nº 1.846/2022",
+          "detalhe": "Classificação do equipamento conforme a Portaria MTP nº 1.846/2022 (enquadrado ou não na NR-13).",
+          "checklistSugerido": [
+            "[10.1.1] Dados da placa e do prontuário",
+            "[10.1.2] Fluido contido",
+            "[10.1.3] Volume interno",
+            "[10.1.4] Cálculo do produto P × V",
+            "[10.1.5] Categoria do vaso",
+            "[10.1.6] Exceções e isenções",
+            "[10.1.7] Conclusão do enquadramento"
+          ],
+          "secoesSugeridas": [
+            "Enquadramento Normativo (Cálculo P × V)"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "10.1.1",
+              "item": "Dados da placa e do prontuário",
+              "criterio": "Pressão máxima de trabalho, volume, fluido e fabricante levantados"
+            },
+            {
+              "numero": "10.1.2",
+              "item": "Fluido contido",
+              "criterio": "Classe do fluido (A, B, C ou D) definida conforme a norma"
+            },
+            {
+              "numero": "10.1.3",
+              "item": "Volume interno",
+              "criterio": "Medido ou obtido do projeto, com unidade conferida"
+            },
+            {
+              "numero": "10.1.4",
+              "item": "Cálculo do produto P × V",
+              "criterio": "Cálculo registrado, com a fórmula e os valores usados"
+            },
+            {
+              "numero": "10.1.5",
+              "item": "Categoria do vaso",
+              "criterio": "Categoria determinada pelas tabelas vigentes da norma"
+            },
+            {
+              "numero": "10.1.6",
+              "item": "Exceções e isenções",
+              "criterio": "Situações de não enquadramento verificadas e justificadas"
+            },
+            {
+              "numero": "10.1.7",
+              "item": "Conclusão do enquadramento",
+              "criterio": "Enquadrado ou não, com categoria e fundamento"
+            }
+          ]
+        },
+        {
+          "id": "nr13-vp-inspecao-seguranca",
+          "nome": "Inspeção de Segurança Inicial, Periódica e Extraordinária",
+          "normaRef": "NR-13 · Exame Externo e Interno",
+          "detalhe": "Exame externo e exame interno detalhado (checklist visual de casco, soldas, bases, pintura, corrosão e componentes).",
+          "checklistSugerido": [
+            "[10.2.1] Tipo e prazo da inspeção",
+            "[10.2.2] Documentação",
+            "[10.2.3] Exame externo: casco, tampos e soldas",
+            "[10.2.4] Exame externo: bases, suportes e pintura",
+            "[10.2.5] Exame interno",
+            "[10.2.6] Bocais, conexões e boca de visita",
+            "[10.2.7] Dispositivos de segurança e instrumentos",
+            "[10.2.8] Instalação",
+            "[10.2.9] Parecer e próxima inspeção"
+          ],
+          "secoesSugeridas": [
+            "Inspeção de Segurança Inicial, Periódica e Extraordinária"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "10.2.1",
+              "item": "Tipo e prazo da inspeção",
+              "criterio": "Inicial, periódica ou extraordinária e prazo vigente conferidos"
+            },
+            {
+              "numero": "10.2.2",
+              "item": "Documentação",
+              "criterio": "Prontuário, registro de segurança, projeto de instalação e relatórios anteriores disponíveis"
+            },
+            {
+              "numero": "10.2.3",
+              "item": "Exame externo: casco, tampos e soldas",
+              "criterio": "Sem trincas, amassados, corrosão ou vazamentos"
+            },
+            {
+              "numero": "10.2.4",
+              "item": "Exame externo: bases, suportes e pintura",
+              "criterio": "Estrutura firme, pintura íntegra, sem corrosão sob isolamento visível"
+            },
+            {
+              "numero": "10.2.5",
+              "item": "Exame interno",
+              "criterio": "Casco, tampos, soldas e componentes sem trincas, corrosão ou depósitos"
+            },
+            {
+              "numero": "10.2.6",
+              "item": "Bocais, conexões e boca de visita",
+              "criterio": "Íntegros, sem vazamentos, vedação adequada"
+            },
+            {
+              "numero": "10.2.7",
+              "item": "Dispositivos de segurança e instrumentos",
+              "criterio": "Válvula de segurança, manômetro e drenos presentes e operando"
+            },
+            {
+              "numero": "10.2.8",
+              "item": "Instalação",
+              "criterio": "Local ventilado, sinalizado e com acesso seguro"
+            },
+            {
+              "numero": "10.2.9",
+              "item": "Parecer e próxima inspeção",
+              "criterio": "Condição de operação definida e data da próxima inspeção"
+            }
+          ]
+        },
+        {
+          "id": "nr13-vp-ultrassom-espessura",
+          "nome": "Ensaio Não Destrutivo (END) — Medição de Espessura por Ultrassom",
+          "normaRef": "ASME Sec. VIII · NR-13",
+          "detalhe": "Mapeamento de pontos no costado e tampos com comparação à espessura mínima calculada (ASME Sec. VIII).",
+          "checklistSugerido": [
+            "[10.3.1] Medidor e calibração",
+            "[10.3.2] Espessura mínima calculada",
+            "[10.3.3] Plano de pontos",
+            "[10.3.4] Preparação da superfície",
+            "[10.3.5] Medições",
+            "[10.3.6] Comparação com o mínimo",
+            "[10.3.7] Taxa de corrosão e vida remanescente",
+            "[10.3.8] Operador e relatório"
+          ],
+          "secoesSugeridas": [
+            "Ensaio Não Destrutivo (END) — Medição de Espessura por Ultrassom"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "10.3.1",
+              "item": "Medidor e calibração",
+              "criterio": "Aparelho com certificado e bloco padrão, calibrado antes do uso"
+            },
+            {
+              "numero": "10.3.2",
+              "item": "Espessura mínima calculada",
+              "criterio": "Valor obtido do memorial ou calculado, e registrado"
+            },
+            {
+              "numero": "10.3.3",
+              "item": "Plano de pontos",
+              "criterio": "Malha de medição no costado e nos tampos, com croqui numerado"
+            },
+            {
+              "numero": "10.3.4",
+              "item": "Preparação da superfície",
+              "criterio": "Limpa, sem tinta solta ou ferrugem solta nos pontos de medida"
+            },
+            {
+              "numero": "10.3.5",
+              "item": "Medições",
+              "criterio": "Valores registrados por ponto, com repetição quando houver dúvida"
+            },
+            {
+              "numero": "10.3.6",
+              "item": "Comparação com o mínimo",
+              "criterio": "Todos os pontos acima da espessura mínima calculada"
+            },
+            {
+              "numero": "10.3.7",
+              "item": "Taxa de corrosão e vida remanescente",
+              "criterio": "Calculadas quando há medição anterior"
+            },
+            {
+              "numero": "10.3.8",
+              "item": "Operador e relatório",
+              "criterio": "Técnico qualificado, resultados anexados ao relatório"
+            }
+          ]
+        },
+        {
+          "id": "nr13-vp-boroscopia",
+          "nome": "Inspeção Boroscópica Interna",
+          "normaRef": "NR-13 · Endoscopia Industrial",
+          "detalhe": "Avaliação visual interna via câmera endoscópica para vasos/compressores sem boca de visita.",
+          "checklistSugerido": [
+            "[10.4.1] Justificativa do método",
+            "[10.4.2] Preparação",
+            "[10.4.3] Equipamento",
+            "[10.4.4] Percurso de inspeção",
+            "[10.4.5] Registro de imagens",
+            "[10.4.6] Defeitos encontrados",
+            "[10.4.7] Limitações",
+            "[10.4.8] Conclusão"
+          ],
+          "secoesSugeridas": [
+            "Inspeção Boroscópica Interna"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "10.4.1",
+              "item": "Justificativa do método",
+              "criterio": "Registrado que o vaso não tem boca de visita ou acesso interno"
+            },
+            {
+              "numero": "10.4.2",
+              "item": "Preparação",
+              "criterio": "Vaso despressurizado, drenado e limpo, com acessos de inserção definidos"
+            },
+            {
+              "numero": "10.4.3",
+              "item": "Equipamento",
+              "criterio": "Boroscópio com iluminação e resolução adequadas"
+            },
+            {
+              "numero": "10.4.4",
+              "item": "Percurso de inspeção",
+              "criterio": "Casco, tampos, soldas e bocais percorridos e documentados"
+            },
+            {
+              "numero": "10.4.5",
+              "item": "Registro de imagens",
+              "criterio": "Imagens e vídeos identificados por posição"
+            },
+            {
+              "numero": "10.4.6",
+              "item": "Defeitos encontrados",
+              "criterio": "Corrosão, trincas, pites e depósitos classificados e localizados"
+            },
+            {
+              "numero": "10.4.7",
+              "item": "Limitações",
+              "criterio": "Áreas não visualizadas declaradas no relatório"
+            },
+            {
+              "numero": "10.4.8",
+              "item": "Conclusão",
+              "criterio": "Parecer com recomendação de ensaio complementar quando necessário"
+            }
+          ]
+        },
+        {
+          "id": "nr13-vp-teste-hidrostatico",
+          "nome": "Teste Hidrostático / Teste de Estanqueidade",
+          "normaRef": "NR-13 · ASME Sec. VIII (PMTA)",
+          "detalhe": "Ensaio de resistência estrutural ou verificação de ausência de vazamentos sob PMTA (ou justificativa técnica de método alternativo).",
+          "checklistSugerido": [
+            "[10.5.1] Procedimento e justificativa",
+            "[10.5.2] Pressão máxima de trabalho admissível (PMTA)",
+            "[10.5.3] Instrumentos",
+            "[10.5.4] Preparação",
+            "[10.5.5] Segurança do ensaio",
+            "[10.5.6] Pressurização",
+            "[10.5.7] Tempo de manutenção e exame",
+            "[10.5.8] Despressurização e restauração",
+            "[10.5.9] Relatório"
+          ],
+          "secoesSugeridas": [
+            "Teste Hidrostático / Teste de Estanqueidade"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "10.5.1",
+              "item": "Procedimento e justificativa",
+              "criterio": "Método e pressão de ensaio definidos pelo responsável técnico, com justificativa se for alternativo"
+            },
+            {
+              "numero": "10.5.2",
+              "item": "Pressão máxima de trabalho admissível (PMTA)",
+              "criterio": "Valor confirmado no prontuário ou memorial"
+            },
+            {
+              "numero": "10.5.3",
+              "item": "Instrumentos",
+              "criterio": "Manômetros calibrados, escala adequada à pressão de teste"
+            },
+            {
+              "numero": "10.5.4",
+              "item": "Preparação",
+              "criterio": "Vaso limpo, purgado, com válvulas de segurança isoladas ou removidas e bloqueios"
+            },
+            {
+              "numero": "10.5.5",
+              "item": "Segurança do ensaio",
+              "criterio": "Área isolada, pessoal afastado, sem fonte de energia ligada"
+            },
+            {
+              "numero": "10.5.6",
+              "item": "Pressurização",
+              "criterio": "Pressão aumentada gradualmente, sem excesso"
+            },
+            {
+              "numero": "10.5.7",
+              "item": "Tempo de manutenção e exame",
+              "criterio": "Pressão mantida pelo tempo previsto, sem queda ou vazamento"
+            },
+            {
+              "numero": "10.5.8",
+              "item": "Despressurização e restauração",
+              "criterio": "Alívio controlado, válvulas recolocadas e componentes recompostos"
+            },
+            {
+              "numero": "10.5.9",
+              "item": "Relatório",
+              "criterio": "Pressões, tempos, resultado e responsáveis registrados"
+            }
+          ]
+        },
+        {
+          "id": "nr13-vp-calibracao-psv-manometro",
+          "nome": "Aferição e Calibração de Dispositivos de Segurança",
+          "normaRef": "NR-13 · RBC / INMETRO",
+          "detalhe": "Calibração rastreável RBC/INMETRO de Válvulas de Segurança (PSV) e Manômetros, com emissão de certificado e lacre numerado.",
+          "checklistSugerido": [
+            "[10.6.1] Identificação dos dispositivos",
+            "[10.6.2] Laboratório e rastreabilidade",
+            "[10.6.3] Inspeção visual",
+            "[10.6.4] PSV: pressão de abertura",
+            "[10.6.5] PSV: estanqueidade",
+            "[10.6.6] Manômetros",
+            "[10.6.7] Lacre e identificação",
+            "[10.6.8] Certificado"
+          ],
+          "secoesSugeridas": [
+            "Aferição e Calibração de Dispositivos de Segurança"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "10.6.1",
+              "item": "Identificação dos dispositivos",
+              "criterio": "PSV e manômetros com tag, nº de série, pressão de ajuste e capacidade registrados"
+            },
+            {
+              "numero": "10.6.2",
+              "item": "Laboratório e rastreabilidade",
+              "criterio": "Calibração rastreável RBC/INMETRO, com padrões vigentes"
+            },
+            {
+              "numero": "10.6.3",
+              "item": "Inspeção visual",
+              "criterio": "Corpo, mola, sede e conexões sem danos, corrosão ou obstrução"
+            },
+            {
+              "numero": "10.6.4",
+              "item": "PSV: pressão de abertura",
+              "criterio": "Abre na pressão de ajuste dentro da tolerância e fecha com vedação"
+            },
+            {
+              "numero": "10.6.5",
+              "item": "PSV: estanqueidade",
+              "criterio": "Sem vazamento antes da abertura, na pressão especificada"
+            },
+            {
+              "numero": "10.6.6",
+              "item": "Manômetros",
+              "criterio": "Erro dentro da classe de exatidão em vários pontos da escala"
+            },
+            {
+              "numero": "10.6.7",
+              "item": "Lacre e identificação",
+              "criterio": "Lacre numerado aplicado e etiqueta com data e validade"
+            },
+            {
+              "numero": "10.6.8",
+              "item": "Certificado",
+              "criterio": "Certificado emitido com resultados e próxima calibração"
+            }
+          ]
+        },
+        {
+          "id": "nr13-vp-prontuario-nr13",
+          "nome": "Reconstituição ou Elaboração de Prontuário NR-13",
+          "normaRef": "NR-13 · Memorial de Cálculo PMTA",
+          "detalhe": "Memorial de cálculo (PMTA), caracterização técnica, partes vitais, desenhos esquemáticos e registro fotográfico.",
+          "checklistSugerido": [
+            "[10.7.1] Caracterização do vaso",
+            "[10.7.2] Projeto e desenhos",
+            "[10.7.3] Materiais e partes vitais",
+            "[10.7.4] Memorial de cálculo da PMTA",
+            "[10.7.5] Especificação dos dispositivos de segurança",
+            "[10.7.6] Registro fotográfico",
+            "[10.7.7] Documentos de fabricação disponíveis",
+            "[10.7.8] Assinaturas"
+          ],
+          "secoesSugeridas": [
+            "Reconstituição ou Elaboração de Prontuário NR-13"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "10.7.1",
+              "item": "Caracterização do vaso",
+              "criterio": "Fabricante, ano, nº de série, fluido, volume e categoria levantados"
+            },
+            {
+              "numero": "10.7.2",
+              "item": "Projeto e desenhos",
+              "criterio": "Desenho esquemático e dimensões do vaso e suas conexões"
+            },
+            {
+              "numero": "10.7.3",
+              "item": "Materiais e partes vitais",
+              "criterio": "Materiais e partes que sustentam pressão identificados"
+            },
+            {
+              "numero": "10.7.4",
+              "item": "Memorial de cálculo da PMTA",
+              "criterio": "Cálculo com espessuras, material e normas usados"
+            },
+            {
+              "numero": "10.7.5",
+              "item": "Especificação dos dispositivos de segurança",
+              "criterio": "Ajuste, capacidade e tipo documentados"
+            },
+            {
+              "numero": "10.7.6",
+              "item": "Registro fotográfico",
+              "criterio": "Fotos gerais, das partes vitais e da plaqueta"
+            },
+            {
+              "numero": "10.7.7",
+              "item": "Documentos de fabricação disponíveis",
+              "criterio": "Certificados e relatórios do fabricante anexados, ou ausência registrada"
+            },
+            {
+              "numero": "10.7.8",
+              "item": "Assinaturas",
+              "criterio": "Prontuário assinado pelo responsável técnico com ART"
+            }
+          ]
+        },
+        {
+          "id": "nr13-vp-plaqueta-identificacao",
+          "nome": "Emissão e Atualização de Plaqueta de Identificação",
+          "normaRef": "NR-13 · Identificação Metálica",
+          "detalhe": "Confecção/fixação de placa metálica com categoria, PMTA, nº de série, fabricante e data de inspeção.",
+          "checklistSugerido": [
+            "[10.8.1] Dados do vaso",
+            "[10.8.2] Material da plaqueta",
+            "[10.8.3] Informações gravadas",
+            "[10.8.4] Local de fixação",
+            "[10.8.5] Fixação",
+            "[10.8.6] Data da inspeção"
+          ],
+          "secoesSugeridas": [
+            "Emissão e Atualização de Plaqueta de Identificação"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "10.8.1",
+              "item": "Dados do vaso",
+              "criterio": "Categoria, PMTA, nº de série, fabricante e ano conferidos com o prontuário"
+            },
+            {
+              "numero": "10.8.2",
+              "item": "Material da plaqueta",
+              "criterio": "Metálica, resistente ao ambiente e à temperatura"
+            },
+            {
+              "numero": "10.8.3",
+              "item": "Informações gravadas",
+              "criterio": "Todos os dados exigidos gravados de forma legível e permanente"
+            },
+            {
+              "numero": "10.8.4",
+              "item": "Local de fixação",
+              "criterio": "Visível, acessível, em ponto sem isolamento ou pintura que a oculte"
+            },
+            {
+              "numero": "10.8.5",
+              "item": "Fixação",
+              "criterio": "Firme, sem comprometer a integridade do vaso"
+            },
+            {
+              "numero": "10.8.6",
+              "item": "Data da inspeção",
+              "criterio": "Última inspeção e próxima registradas, quando aplicável"
+            }
+          ]
+        },
+        {
+          "id": "nr13-vp-livro-seguranca",
+          "nome": "Abertura e Registro de Livro de Segurança (Físico ou Digital)",
+          "normaRef": "NR-13 · Registro de Segurança",
+          "detalhe": "Registro formal das ocorrências, inspeções e recomendações técnicas.",
+          "checklistSugerido": [
+            "[10.9.1] Livro ou sistema",
+            "[10.9.2] Termo de abertura",
+            "[10.9.3] Histórico existente",
+            "[10.9.4] Registro de inspeções",
+            "[10.9.5] Registro de ocorrências",
+            "[10.9.6] Recomendações técnicas",
+            "[10.9.7] Disponibilidade"
+          ],
+          "secoesSugeridas": [
+            "Abertura e Registro de Livro de Segurança (Físico ou Digital)"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "10.9.1",
+              "item": "Livro ou sistema",
+              "criterio": "Páginas numeradas, ou sistema digital com controle de acesso e histórico"
+            },
+            {
+              "numero": "10.9.2",
+              "item": "Termo de abertura",
+              "criterio": "Dados do equipamento, data, responsável e identificação"
+            },
+            {
+              "numero": "10.9.3",
+              "item": "Histórico existente",
+              "criterio": "Registros anteriores transcritos ou anexados"
+            },
+            {
+              "numero": "10.9.4",
+              "item": "Registro de inspeções",
+              "criterio": "Datas, resultados e responsáveis anotados"
+            },
+            {
+              "numero": "10.9.5",
+              "item": "Registro de ocorrências",
+              "criterio": "Anomalias, paradas e reparos anotados com data"
+            },
+            {
+              "numero": "10.9.6",
+              "item": "Recomendações técnicas",
+              "criterio": "Recomendações e respectivas providências registradas"
+            },
+            {
+              "numero": "10.9.7",
+              "item": "Disponibilidade",
+              "criterio": "Livro acessível à fiscalização e aos operadores"
+            }
+          ]
+        },
+        {
+          "id": "nr13-vp-relatorio-art",
+          "nome": "Emissão de Relatório de Inspeção NR-13 + ART",
+          "normaRef": "NR-13 · CREA-PE",
+          "detalhe": "Parecer conclusivo (Aprovado, Aprovado com Ressalvas ou Reprovado) e Plano de Ação.",
+          "checklistSugerido": [
+            "[10.10.1] Identificação e escopo",
+            "[10.10.2] Documentação analisada",
+            "[10.10.3] Exames e ensaios realizados",
+            "[10.10.4] Não conformidades",
+            "[10.10.5] Parecer conclusivo",
+            "[10.10.6] Plano de ação",
+            "[10.10.7] Próxima inspeção",
+            "[10.10.8] Assinatura e ART"
+          ],
+          "secoesSugeridas": [
+            "Emissão de Relatório de Inspeção NR-13 + ART"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "10.10.1",
+              "item": "Identificação e escopo",
+              "criterio": "Equipamento, contratante, tipo de inspeção e limitações"
+            },
+            {
+              "numero": "10.10.2",
+              "item": "Documentação analisada",
+              "criterio": "Prontuário, registros e relatórios anteriores listados"
+            },
+            {
+              "numero": "10.10.3",
+              "item": "Exames e ensaios realizados",
+              "criterio": "Descritos com método, resultados e anexos"
+            },
+            {
+              "numero": "10.10.4",
+              "item": "Não conformidades",
+              "criterio": "Listadas com gravidade, localização e fotografias"
+            },
+            {
+              "numero": "10.10.5",
+              "item": "Parecer conclusivo",
+              "criterio": "Aprovado, Aprovado com Ressalvas ou Reprovado, com fundamento"
+            },
+            {
+              "numero": "10.10.6",
+              "item": "Plano de ação",
+              "criterio": "Ações corretivas com responsável e prazo"
+            },
+            {
+              "numero": "10.10.7",
+              "item": "Próxima inspeção",
+              "criterio": "Prazos definidos conforme a norma"
+            },
+            {
+              "numero": "10.10.8",
+              "item": "Assinatura e ART",
+              "criterio": "Responsável técnico, CREA e nº da ART"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nr13-caldeiras",
+      "nome": "Inspeção de Caldeiras a Vapor (NR-13)",
+      "norma": "NR-13 · Caldeiras a Vapor · RBC/INMETRO",
+      "descricao": "Foco em geradores de vapor aquatubulares, flamotubulares e elétricos.",
+      "subtipos": [
+        {
+          "id": "nr13-cald-periodica",
+          "nome": "Inspeção de Segurança Periódica (Exame Interno e Externo)",
+          "normaRef": "NR-13 · Caldeiras a Vapor",
+          "detalhe": "Avaliação de fornalha, espelhos, feixe tubular, refratários, isolamento térmico e estrutura.",
+          "checklistSugerido": [
+            "[11.1.1] Documentação",
+            "[11.1.2] Exame externo: casco, tubulações e isolamento",
+            "[11.1.3] Fornalha",
+            "[11.1.4] Espelhos e feixe tubular",
+            "[11.1.5] Refratários",
+            "[11.1.6] Câmaras de água e vapor",
+            "[11.1.7] Estrutura, suportes e base",
+            "[11.1.8] Chaminé, ventilação e casa de caldeira",
+            "[11.1.9] Parecer e próxima inspeção"
+          ],
+          "secoesSugeridas": [
+            "Inspeção de Segurança Periódica (Exame Interno e Externo)"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "11.1.1",
+              "item": "Documentação",
+              "criterio": "Prontuário, registro de segurança, projeto de instalação e relatórios anteriores disponíveis"
+            },
+            {
+              "numero": "11.1.2",
+              "item": "Exame externo: casco, tubulações e isolamento",
+              "criterio": "Sem vazamentos, deformações ou isolamento danificado"
+            },
+            {
+              "numero": "11.1.3",
+              "item": "Fornalha",
+              "criterio": "Sem trincas, deformações, acúmulo de fuligem ou queima irregular"
+            },
+            {
+              "numero": "11.1.4",
+              "item": "Espelhos e feixe tubular",
+              "criterio": "Sem corrosão, incrustação, trincas ou vazamentos nos tubos"
+            },
+            {
+              "numero": "11.1.5",
+              "item": "Refratários",
+              "criterio": "Íntegros, sem desprendimento ou áreas expostas"
+            },
+            {
+              "numero": "11.1.6",
+              "item": "Câmaras de água e vapor",
+              "criterio": "Sem corrosão, lama ou incrustação excessiva"
+            },
+            {
+              "numero": "11.1.7",
+              "item": "Estrutura, suportes e base",
+              "criterio": "Firmes, sem corrosão ou recalques"
+            },
+            {
+              "numero": "11.1.8",
+              "item": "Chaminé, ventilação e casa de caldeira",
+              "criterio": "Tiragem adequada, casa ventilada, sinalizada e sem materiais combustíveis"
+            },
+            {
+              "numero": "11.1.9",
+              "item": "Parecer e próxima inspeção",
+              "criterio": "Condição de operação e prazos conforme a norma"
+            }
+          ]
+        },
+        {
+          "id": "nr13-cald-controle-intertravamento",
+          "nome": "Verificação de Sistemas de Controle e Intertravamento",
+          "normaRef": "NR-13 · Segurança Operacional",
+          "detalhe": "Testes funcionais de pressostatos, indicadores de nível d'água, válvulas de descarga de fundo e bloqueio de combustível.",
+          "checklistSugerido": [
+            "[11.2.1] Pressostatos",
+            "[11.2.2] Indicadores de nível d'água",
+            "[11.2.3] Controle e alarme de nível baixo",
+            "[11.2.4] Válvulas de descarga de fundo",
+            "[11.2.5] Bloqueio de combustível",
+            "[11.2.6] Válvulas de segurança",
+            "[11.2.7] Manômetros e termômetros",
+            "[11.2.8] Painel de comando e parada de emergência",
+            "[11.2.9] Registro dos testes funcionais"
+          ],
+          "secoesSugeridas": [
+            "Verificação de Sistemas de Controle e Intertravamento"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "11.2.1",
+              "item": "Pressostatos",
+              "criterio": "Atuam nas pressões de ajuste, com sequência de operação e segurança correta"
+            },
+            {
+              "numero": "11.2.2",
+              "item": "Indicadores de nível d'água",
+              "criterio": "Visores limpos e legíveis, com dispositivo de nível confiável"
+            },
+            {
+              "numero": "11.2.3",
+              "item": "Controle e alarme de nível baixo",
+              "criterio": "Alarme e bloqueio de queima atuam no nível mínimo"
+            },
+            {
+              "numero": "11.2.4",
+              "item": "Válvulas de descarga de fundo",
+              "criterio": "Abrem e fecham livremente, sem vazamento"
+            },
+            {
+              "numero": "11.2.5",
+              "item": "Bloqueio de combustível",
+              "criterio": "Corte automático de combustível em falha de chama e em emergência"
+            },
+            {
+              "numero": "11.2.6",
+              "item": "Válvulas de segurança",
+              "criterio": "Instaladas, lacradas, com descarga canalizada em local seguro"
+            },
+            {
+              "numero": "11.2.7",
+              "item": "Manômetros e termômetros",
+              "criterio": "Legíveis, calibrados e na faixa adequada"
+            },
+            {
+              "numero": "11.2.8",
+              "item": "Painel de comando e parada de emergência",
+              "criterio": "Funcionando, identificado e acessível"
+            },
+            {
+              "numero": "11.2.9",
+              "item": "Registro dos testes funcionais",
+              "criterio": "Resultados anotados, por dispositivo"
+            }
+          ]
+        },
+        {
+          "id": "nr13-cald-end",
+          "nome": "Ensaios Não Destrutivos (END) em Caldeiras",
+          "normaRef": "NR-13 · ASME · Ultrassom / LP / PM",
+          "detalhe": "Ultrassom de espessura, líquido penetrante (LP) ou partículas magnéticas em soldas críticas.",
+          "checklistSugerido": [
+            "[11.3.1] Plano de ensaios",
+            "[11.3.2] Qualificação do inspetor",
+            "[11.3.3] Ultrassom de espessura",
+            "[11.3.4] Líquido penetrante (LP)",
+            "[11.3.5] Partículas magnéticas (PM)",
+            "[11.3.6] Soldas críticas",
+            "[11.3.7] Avaliação das indicações",
+            "[11.3.8] Relatório de ensaio"
+          ],
+          "secoesSugeridas": [
+            "Ensaios Não Destrutivos (END) em Caldeiras"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "11.3.1",
+              "item": "Plano de ensaios",
+              "criterio": "Locais, método e critério de aceitação definidos pelo responsável técnico"
+            },
+            {
+              "numero": "11.3.2",
+              "item": "Qualificação do inspetor",
+              "criterio": "Técnico com qualificação para o método usado"
+            },
+            {
+              "numero": "11.3.3",
+              "item": "Ultrassom de espessura",
+              "criterio": "Pontos medidos com equipamento calibrado e comparados à espessura mínima"
+            },
+            {
+              "numero": "11.3.4",
+              "item": "Líquido penetrante (LP)",
+              "criterio": "Superfície preparada, procedimento seguido e indicações registradas"
+            },
+            {
+              "numero": "11.3.5",
+              "item": "Partículas magnéticas (PM)",
+              "criterio": "Magnetização, partículas e leitura conforme procedimento"
+            },
+            {
+              "numero": "11.3.6",
+              "item": "Soldas críticas",
+              "criterio": "Soldas de tubos, espelhos e bocais ensaiadas"
+            },
+            {
+              "numero": "11.3.7",
+              "item": "Avaliação das indicações",
+              "criterio": "Indicações classificadas conforme o critério de aceitação"
+            },
+            {
+              "numero": "11.3.8",
+              "item": "Relatório de ensaio",
+              "criterio": "Croqui dos pontos, resultados e fotos anexados"
+            }
+          ]
+        },
+        {
+          "id": "nr13-cald-calibracao-psv",
+          "nome": "Calibração de Manômetros e Válvulas de Segurança (PSV)",
+          "normaRef": "NR-13 · RBC / INMETRO",
+          "detalhe": "Ensaio de bancada ou em operação com lacre e certificado RBC/INMETRO.",
+          "checklistSugerido": [
+            "[11.4.1] Identificação",
+            "[11.4.2] Laboratório e padrões",
+            "[11.4.3] Local do ensaio",
+            "[11.4.4] PSV: pressão de abertura e fechamento",
+            "[11.4.5] Manômetros",
+            "[11.4.6] Lacre numerado",
+            "[11.4.7] Certificado"
+          ],
+          "secoesSugeridas": [
+            "Calibração de Manômetros e Válvulas de Segurança (PSV)"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "11.4.1",
+              "item": "Identificação",
+              "criterio": "Tag, série, pressão de ajuste e capacidade registrados"
+            },
+            {
+              "numero": "11.4.2",
+              "item": "Laboratório e padrões",
+              "criterio": "Rastreabilidade RBC/INMETRO e padrões com certificado vigente"
+            },
+            {
+              "numero": "11.4.3",
+              "item": "Local do ensaio",
+              "criterio": "Bancada ou em operação, conforme procedimento e segurança"
+            },
+            {
+              "numero": "11.4.4",
+              "item": "PSV: pressão de abertura e fechamento",
+              "criterio": "Dentro da tolerância e com vedação após fechar"
+            },
+            {
+              "numero": "11.4.5",
+              "item": "Manômetros",
+              "criterio": "Erro dentro da classe de exatidão em vários pontos"
+            },
+            {
+              "numero": "11.4.6",
+              "item": "Lacre numerado",
+              "criterio": "Lacre aplicado e registrado"
+            },
+            {
+              "numero": "11.4.7",
+              "item": "Certificado",
+              "criterio": "Resultados, validade e próxima calibração"
+            }
+          ]
+        },
+        {
+          "id": "nr13-cald-auditoria-documental",
+          "nome": "Auditoria Documental e Operacional NR-13",
+          "normaRef": "NR-13 · Documentação & Operação",
+          "detalhe": "Verificação de Prontuário, Registro de Segurança, Projeto de Instalação, Plano de Manutenção e Certificado de Qualificação do Operador.",
+          "checklistSugerido": [
+            "[11.5.1] Prontuário",
+            "[11.5.2] Registro de segurança",
+            "[11.5.3] Projeto de instalação",
+            "[11.5.4] Plano de manutenção",
+            "[11.5.5] Operadores",
+            "[11.5.6] Procedimentos operacionais",
+            "[11.5.7] Qualidade da água de alimentação",
+            "[11.5.8] Conformidade da operação real"
+          ],
+          "secoesSugeridas": [
+            "Auditoria Documental e Operacional NR-13"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "11.5.1",
+              "item": "Prontuário",
+              "criterio": "Completo e atualizado, com projeto, dados e histórico"
+            },
+            {
+              "numero": "11.5.2",
+              "item": "Registro de segurança",
+              "criterio": "Ocorrências, inspeções e recomendações registradas"
+            },
+            {
+              "numero": "11.5.3",
+              "item": "Projeto de instalação",
+              "criterio": "Elaborado por profissional habilitado e compatível com o que existe"
+            },
+            {
+              "numero": "11.5.4",
+              "item": "Plano de manutenção",
+              "criterio": "Plano ativo com execução registrada"
+            },
+            {
+              "numero": "11.5.5",
+              "item": "Operadores",
+              "criterio": "Certificado de qualificação e treinamento em dia"
+            },
+            {
+              "numero": "11.5.6",
+              "item": "Procedimentos operacionais",
+              "criterio": "Partida, parada e emergência escritos e disponíveis"
+            },
+            {
+              "numero": "11.5.7",
+              "item": "Qualidade da água de alimentação",
+              "criterio": "Tratamento e análises registrados"
+            },
+            {
+              "numero": "11.5.8",
+              "item": "Conformidade da operação real",
+              "criterio": "Prática coerente com os documentos e procedimentos"
+            }
+          ]
+        },
+        {
+          "id": "nr13-cald-laudo-integridade-art",
+          "nome": "Emissão de Laudo Técnico de Integridade / Inspeção + ART",
+          "normaRef": "NR-13 · CREA-PE",
+          "detalhe": "Relatório completo com prazos para próximas inspeções e plano de adequação.",
+          "checklistSugerido": [
+            "[11.6.1] Escopo e limitações",
+            "[11.6.2] Resultados consolidados",
+            "[11.6.3] Não conformidades",
+            "[11.6.4] Parecer de integridade",
+            "[11.6.5] Prazos de próximas inspeções",
+            "[11.6.6] Plano de adequação",
+            "[11.6.7] Assinatura e ART"
+          ],
+          "secoesSugeridas": [
+            "Emissão de Laudo Técnico de Integridade / Inspeção + ART"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "11.6.1",
+              "item": "Escopo e limitações",
+              "criterio": "Exames, ensaios e partes não avaliadas declarados"
+            },
+            {
+              "numero": "11.6.2",
+              "item": "Resultados consolidados",
+              "criterio": "Exame interno, externo, ensaios e controles resumidos"
+            },
+            {
+              "numero": "11.6.3",
+              "item": "Não conformidades",
+              "criterio": "Listadas com gravidade, local e fotografia"
+            },
+            {
+              "numero": "11.6.4",
+              "item": "Parecer de integridade",
+              "criterio": "Conclusão fundamentada sobre a operação segura"
+            },
+            {
+              "numero": "11.6.5",
+              "item": "Prazos de próximas inspeções",
+              "criterio": "Datas definidas conforme a norma"
+            },
+            {
+              "numero": "11.6.6",
+              "item": "Plano de adequação",
+              "criterio": "Ações, responsável e prazo"
+            },
+            {
+              "numero": "11.6.7",
+              "item": "Assinatura e ART",
+              "criterio": "Responsável técnico, CREA e nº da ART"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gas-combustivel-glp-gn",
+      "nome": "Inspeção de Centrais e Redes de Gás Combustível (GLP / GN)",
+      "norma": "NBR 15514 · NBR 13523 · NBR 15526 · NR-26",
+      "descricao": "Foco em abrigos de cilindros (P-13, P-45, P-190), tanques estacionários, tubulações e pontos de consumo (cozinhas, laboratórios, aquecedores).",
+      "subtipos": [
+        {
+          "id": "gas-abrigos-centrais-glp",
+          "nome": "Inspeção Técnica de Abrigos e Centrais de GLP",
+          "normaRef": "ABNT NBR 15514 · NBR 13523",
+          "detalhe": "Verificação estrutural, ventilação (venezianas), afastamentos mínimos de segurança, piso, cobertura e acessos (ABNT NBR 15514 e NBR 13523).",
+          "checklistSugerido": [
+            "[12.1.1] Localização e afastamentos",
+            "[12.1.2] Estrutura do abrigo",
+            "[12.1.3] Ventilação",
+            "[12.1.4] Acessos e portas",
+            "[12.1.5] Cilindros ou tanque",
+            "[12.1.6] Reguladores e conexões",
+            "[12.1.7] Extintores",
+            "[12.1.8] Instalação elétrica",
+            "[12.1.9] Limpeza e organização"
+          ],
+          "secoesSugeridas": [
+            "Inspeção Técnica de Abrigos e Centrais de GLP"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "12.1.1",
+              "item": "Localização e afastamentos",
+              "criterio": "Distâncias mínimas de edificações, divisas, ralos e fontes de ignição respeitadas"
+            },
+            {
+              "numero": "12.1.2",
+              "item": "Estrutura do abrigo",
+              "criterio": "Paredes, cobertura e piso em material incombustível, sem danos"
+            },
+            {
+              "numero": "12.1.3",
+              "item": "Ventilação",
+              "criterio": "Aberturas ou venezianas no topo e na base, desobstruídas"
+            },
+            {
+              "numero": "12.1.4",
+              "item": "Acessos e portas",
+              "criterio": "Acesso livre, porta com abertura para fora e trancada"
+            },
+            {
+              "numero": "12.1.5",
+              "item": "Cilindros ou tanque",
+              "criterio": "Posicionados em pé, protegidos do sol e da água, fixados e dentro do limite de quantidade"
+            },
+            {
+              "numero": "12.1.6",
+              "item": "Reguladores e conexões",
+              "criterio": "Sem vazamento, firmes e identificados"
+            },
+            {
+              "numero": "12.1.7",
+              "item": "Extintores",
+              "criterio": "Tipo e quantidade adequados, dentro da validade"
+            },
+            {
+              "numero": "12.1.8",
+              "item": "Instalação elétrica",
+              "criterio": "Sem pontos que gerem faísca, luminárias e tomadas com proteção adequada"
+            },
+            {
+              "numero": "12.1.9",
+              "item": "Limpeza e organização",
+              "criterio": "Sem material combustível, vegetação ou lixo"
+            }
+          ]
+        },
+        {
+          "id": "gas-teste-estanqueidade",
+          "nome": "Teste de Estanqueidade em Redes e Tubulações de Gás",
+          "normaRef": "ABNT NBR 13419 · NBR 15526",
+          "detalhe": "Ensaio pneumático com nitrogênio (N₂) seco ou ar comprimido a 1,5 × P_operação, monitoramento de ΔP = 0 por tempo normativo (ABNT NBR 13419 / NBR 15526) com manômetro calibrado.",
+          "checklistSugerido": [
+            "[12.2.1] Escopo e trecho ensaiado",
+            "[12.2.2] Procedimento e pressão de ensaio",
+            "[12.2.3] Fluido de ensaio",
+            "[12.2.4] Instrumentos",
+            "[12.2.5] Preparação",
+            "[12.2.6] Pressurização e estabilização",
+            "[12.2.7] Monitoramento da pressão",
+            "[12.2.8] Verificação de vazamento por solução",
+            "[12.2.9] Resultado e despressurização"
+          ],
+          "secoesSugeridas": [
+            "Teste de Estanqueidade em Redes e Tubulações de Gás"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "12.2.1",
+              "item": "Escopo e trecho ensaiado",
+              "criterio": "Rede, pontos e extensão definidos, com isométrico ou croqui"
+            },
+            {
+              "numero": "12.2.2",
+              "item": "Procedimento e pressão de ensaio",
+              "criterio": "Pressão e tempo definidos conforme a norma aplicável ao tipo de rede"
+            },
+            {
+              "numero": "12.2.3",
+              "item": "Fluido de ensaio",
+              "criterio": "Nitrogênio seco ou ar comprimido, nunca o gás combustível"
+            },
+            {
+              "numero": "12.2.4",
+              "item": "Instrumentos",
+              "criterio": "Manômetro calibrado, com escala e resolução adequadas"
+            },
+            {
+              "numero": "12.2.5",
+              "item": "Preparação",
+              "criterio": "Trecho isolado, aparelhos desconectados e extremidades tamponadas"
+            },
+            {
+              "numero": "12.2.6",
+              "item": "Pressurização e estabilização",
+              "criterio": "Pressão aplicada gradualmente e estabilizada antes da leitura"
+            },
+            {
+              "numero": "12.2.7",
+              "item": "Monitoramento da pressão",
+              "criterio": "Sem queda de pressão durante o tempo normativo, com correção por temperatura"
+            },
+            {
+              "numero": "12.2.8",
+              "item": "Verificação de vazamento por solução",
+              "criterio": "Teste com solução espumante nas conexões, quando aplicável"
+            },
+            {
+              "numero": "12.2.9",
+              "item": "Resultado e despressurização",
+              "criterio": "Aprovado ou reprovado, com despressurização segura"
+            }
+          ]
+        },
+        {
+          "id": "gas-rastreamento-lel",
+          "nome": "Rastreamento de Vazamentos com Detector de Gases (LEL)",
+          "normaRef": "Detector LEL · Segurança GLP/GN",
+          "detalhe": "Medição pontual em conexões, válvulas, registros, reguladores, fogões, fornos e bicos de Bunsen.",
+          "checklistSugerido": [
+            "[12.3.1] Detector",
+            "[12.3.2] Ambiente",
+            "[12.3.3] Conexões e registros",
+            "[12.3.4] Válvulas e reguladores",
+            "[12.3.5] Fogões, fornos e bicos de Bunsen",
+            "[12.3.6] Pontos baixos e espaços fechados",
+            "[12.3.7] Registro das leituras",
+            "[12.3.8] Ação em caso de vazamento"
+          ],
+          "secoesSugeridas": [
+            "Rastreamento de Vazamentos com Detector de Gases (LEL)"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "12.3.1",
+              "item": "Detector",
+              "criterio": "Equipamento calibrado e com bump test no dia"
+            },
+            {
+              "numero": "12.3.2",
+              "item": "Ambiente",
+              "criterio": "Leitura de fundo em ar limpo e ambiente ventilado"
+            },
+            {
+              "numero": "12.3.3",
+              "item": "Conexões e registros",
+              "criterio": "Leitura sem presença de gás em cada ponto"
+            },
+            {
+              "numero": "12.3.4",
+              "item": "Válvulas e reguladores",
+              "criterio": "Sem leitura acima do limite definido"
+            },
+            {
+              "numero": "12.3.5",
+              "item": "Fogões, fornos e bicos de Bunsen",
+              "criterio": "Conexões e mangueiras sem vazamento"
+            },
+            {
+              "numero": "12.3.6",
+              "item": "Pontos baixos e espaços fechados",
+              "criterio": "Verificados, sem acúmulo (GLP é mais pesado que o ar)"
+            },
+            {
+              "numero": "12.3.7",
+              "item": "Registro das leituras",
+              "criterio": "Ponto, valor e hora anotados, com croqui"
+            },
+            {
+              "numero": "12.3.8",
+              "item": "Ação em caso de vazamento",
+              "criterio": "Procedimento de isolamento e comunicação acionado se houver leitura"
+            }
+          ]
+        },
+        {
+          "id": "gas-auditoria-componentes",
+          "nome": "Auditoria de Validade e Conformidade de Componentes",
+          "normaRef": "ABNT · INMETRO · Reteste",
+          "detalhe": "Levantamento de datas de fabricação/vencimento de reguladores de pressão, mangueiras flexíveis homologadas e reteste hidrostático de cilindros.",
+          "checklistSugerido": [
+            "[12.4.1] Reguladores de pressão",
+            "[12.4.2] Mangueiras flexíveis",
+            "[12.4.3] Cilindros: reteste",
+            "[12.4.4] Cilindros: identificação",
+            "[12.4.5] Válvulas e conexões",
+            "[12.4.6] Registro dos componentes",
+            "[12.4.7] Substituições necessárias"
+          ],
+          "secoesSugeridas": [
+            "Auditoria de Validade e Conformidade de Componentes"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "12.4.1",
+              "item": "Reguladores de pressão",
+              "criterio": "Data de fabricação e validade conferidas, com selo de conformidade"
+            },
+            {
+              "numero": "12.4.2",
+              "item": "Mangueiras flexíveis",
+              "criterio": "Homologadas, dentro da validade e sem ressecamento ou trincas"
+            },
+            {
+              "numero": "12.4.3",
+              "item": "Cilindros: reteste",
+              "criterio": "Data do reteste hidrostático dentro do prazo, sem corrosão ou amassados"
+            },
+            {
+              "numero": "12.4.4",
+              "item": "Cilindros: identificação",
+              "criterio": "Fabricante, nº de série e capacidade legíveis"
+            },
+            {
+              "numero": "12.4.5",
+              "item": "Válvulas e conexões",
+              "criterio": "Sem desgaste, com vedação íntegra"
+            },
+            {
+              "numero": "12.4.6",
+              "item": "Registro dos componentes",
+              "criterio": "Lista com datas de fabricação e vencimento"
+            },
+            {
+              "numero": "12.4.7",
+              "item": "Substituições necessárias",
+              "criterio": "Itens vencidos ou fora do padrão listados"
+            }
+          ]
+        },
+        {
+          "id": "gas-sinalizacao-seguranca",
+          "nome": "Inspeção de Sinalização de Segurança",
+          "normaRef": "NR-26 · NBR 15514",
+          "detalhe": "Verificação de placas obrigatórias (\"Perigo - Inflamável\", \"Proibido Chama/Faísca\", identificação de capacidade e fornecedor conforme NR-26).",
+          "checklistSugerido": [
+            "[12.5.1] \"Perigo – Inflamável\"",
+            "[12.5.2] \"Proibido chama ou faísca\"",
+            "[12.5.3] Identificação de capacidade",
+            "[12.5.4] Identificação do fornecedor",
+            "[12.5.5] Telefones de emergência",
+            "[12.5.6] Identificação das tubulações",
+            "[12.5.7] Conservação"
+          ],
+          "secoesSugeridas": [
+            "Inspeção de Sinalização de Segurança"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "12.5.1",
+              "item": "\"Perigo – Inflamável\"",
+              "criterio": "Placa visível e legível na entrada e no abrigo"
+            },
+            {
+              "numero": "12.5.2",
+              "item": "\"Proibido chama ou faísca\"",
+              "criterio": "Placa visível no entorno da central"
+            },
+            {
+              "numero": "12.5.3",
+              "item": "Identificação de capacidade",
+              "criterio": "Capacidade ou quantidade de gás indicada"
+            },
+            {
+              "numero": "12.5.4",
+              "item": "Identificação do fornecedor",
+              "criterio": "Nome e telefone do fornecedor visíveis"
+            },
+            {
+              "numero": "12.5.5",
+              "item": "Telefones de emergência",
+              "criterio": "Bombeiros e responsável visíveis"
+            },
+            {
+              "numero": "12.5.6",
+              "item": "Identificação das tubulações",
+              "criterio": "Cor e sentido do fluxo conforme o padrão adotado"
+            },
+            {
+              "numero": "12.5.7",
+              "item": "Conservação",
+              "criterio": "Placas íntegras, fixadas e sem desbotamento"
+            }
+          ]
+        },
+        {
+          "id": "gas-laudo-estanqueidade-art",
+          "nome": "Emissão de Laudo de Estanqueidade + Relatório Preventivo + ART",
+          "normaRef": "NBR 15526 · CREA-PE",
+          "detalhe": "Documento técnico conclusivo por abrigo e ponto de consumo com registro fotográfico (P1/P2 e LEL) e Plano de Ação.",
+          "checklistSugerido": [
+            "[12.6.1] Identificação por abrigo e ponto",
+            "[12.6.2] Resultado do teste de estanqueidade",
+            "[12.6.3] Resultado do rastreamento (LEL)",
+            "[12.6.4] Registro fotográfico",
+            "[12.6.5] Não conformidades",
+            "[12.6.6] Plano de ação",
+            "[12.6.7] Parecer e validade",
+            "[12.6.8] Assinatura e ART"
+          ],
+          "secoesSugeridas": [
+            "Emissão de Laudo de Estanqueidade + Relatório Preventivo + ART"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "12.6.1",
+              "item": "Identificação por abrigo e ponto",
+              "criterio": "Cada abrigo e ponto de consumo identificado no laudo"
+            },
+            {
+              "numero": "12.6.2",
+              "item": "Resultado do teste de estanqueidade",
+              "criterio": "Pressão, tempo e resultado de cada rede"
+            },
+            {
+              "numero": "12.6.3",
+              "item": "Resultado do rastreamento (LEL)",
+              "criterio": "Leituras por ponto, com fotos"
+            },
+            {
+              "numero": "12.6.4",
+              "item": "Registro fotográfico",
+              "criterio": "Fotos antes e durante o ensaio, com legenda"
+            },
+            {
+              "numero": "12.6.5",
+              "item": "Não conformidades",
+              "criterio": "Listadas com gravidade e localização"
+            },
+            {
+              "numero": "12.6.6",
+              "item": "Plano de ação",
+              "criterio": "Correções com responsável e prazo"
+            },
+            {
+              "numero": "12.6.7",
+              "item": "Parecer e validade",
+              "criterio": "Conclusão e prazo para novo ensaio"
+            },
+            {
+              "numero": "12.6.8",
+              "item": "Assinatura e ART",
+              "criterio": "Responsável técnico, CREA e nº da ART"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nr13-tubulacoes-tanques",
+      "nome": "Inspeção de Tubulações e Tanques Metálicos (NR-13)",
+      "norma": "NR-13 · ASME B31.3 · API 653",
+      "descricao": "Foco em linhas industriais de vapor, ar comprimido, gases, fluidos térmicos e tanques de armazenamento não enterrados.",
+      "subtipos": [
+        {
+          "id": "nr13-tub-cadastramento",
+          "nome": "Cadastramento e Enquadramento de Tubulações (NR-13)",
+          "normaRef": "NR-13 · Fluido Classe A ou B",
+          "detalhe": "Classificação por classe de fluido (A ou B), pressão e diâmetro.",
+          "checklistSugerido": [
+            "[13.1.1] Linhas levantadas",
+            "[13.1.2] Fluido",
+            "[13.1.3] Pressão e temperatura de operação",
+            "[13.1.4] Diâmetro e especificação",
+            "[13.1.5] Critério de enquadramento",
+            "[13.1.6] Resultado",
+            "[13.1.7] Identificação em campo"
+          ],
+          "secoesSugeridas": [
+            "Cadastramento e Enquadramento de Tubulações (NR-13)"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "13.1.1",
+              "item": "Linhas levantadas",
+              "criterio": "Todas as linhas listadas com identificação, origem e destino"
+            },
+            {
+              "numero": "13.1.2",
+              "item": "Fluido",
+              "criterio": "Fluido e classe (A ou B) definidos conforme a norma"
+            },
+            {
+              "numero": "13.1.3",
+              "item": "Pressão e temperatura de operação",
+              "criterio": "Valores de projeto e de operação levantados"
+            },
+            {
+              "numero": "13.1.4",
+              "item": "Diâmetro e especificação",
+              "criterio": "Diâmetro nominal, material e classe de pressão conferidos"
+            },
+            {
+              "numero": "13.1.5",
+              "item": "Critério de enquadramento",
+              "criterio": "Aplicado conforme os limites da norma, com justificativa"
+            },
+            {
+              "numero": "13.1.6",
+              "item": "Resultado",
+              "criterio": "Linha enquadrada ou não, registrada em tabela de cadastro"
+            },
+            {
+              "numero": "13.1.7",
+              "item": "Identificação em campo",
+              "criterio": "Linhas com tag e sentido do fluxo"
+            }
+          ]
+        },
+        {
+          "id": "nr13-tub-fluxograma-isometrico",
+          "nome": "Elaboração de Fluxograma de Engenharia e Isométricos",
+          "normaRef": "NR-13 · Engenharia de Tubulações",
+          "detalhe": "Levantamento em campo e desenho técnico da rede com identificação de válvulas e pontos de medição.",
+          "checklistSugerido": [
+            "[13.2.1] Levantamento em campo",
+            "[13.2.2] Equipamentos e conexões",
+            "[13.2.3] Válvulas e acessórios",
+            "[13.2.4] Pontos de medição",
+            "[13.2.5] Isométricos",
+            "[13.2.6] Dispositivos de segurança e alívio",
+            "[13.2.7] Conferência"
+          ],
+          "secoesSugeridas": [
+            "Elaboração de Fluxograma de Engenharia e Isométricos"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "13.2.1",
+              "item": "Levantamento em campo",
+              "criterio": "Traçado real das linhas conferido no local"
+            },
+            {
+              "numero": "13.2.2",
+              "item": "Equipamentos e conexões",
+              "criterio": "Equipamentos, bocais e interligações representados"
+            },
+            {
+              "numero": "13.2.3",
+              "item": "Válvulas e acessórios",
+              "criterio": "Válvulas, filtros, purgadores e instrumentos identificados por tag"
+            },
+            {
+              "numero": "13.2.4",
+              "item": "Pontos de medição",
+              "criterio": "Manômetros, termômetros e transmissores indicados"
+            },
+            {
+              "numero": "13.2.5",
+              "item": "Isométricos",
+              "criterio": "Cotas, diâmetros, especificações e suportes representados"
+            },
+            {
+              "numero": "13.2.6",
+              "item": "Dispositivos de segurança e alívio",
+              "criterio": "Válvulas de segurança e descargas indicadas"
+            },
+            {
+              "numero": "13.2.7",
+              "item": "Conferência",
+              "criterio": "Desenho conferido no campo e assinado pelo responsável técnico"
+            }
+          ]
+        },
+        {
+          "id": "nr13-tub-inspecao-espessura",
+          "nome": "Inspeção Visual e Medição de Espessura em Linhas",
+          "normaRef": "NR-13 · Ultrassom · CSI",
+          "detalhe": "Avaliação de suportes, juntas de expansão, corrosão sob isolamento (CSI) e pontos críticos de desgaste.",
+          "checklistSugerido": [
+            "[13.3.1] Suportes e apoios",
+            "[13.3.2] Juntas de expansão",
+            "[13.3.3] Corrosão externa",
+            "[13.3.4] Corrosão sob isolamento (CSI)",
+            "[13.3.5] Vazamentos e flanges",
+            "[13.3.6] Pontos críticos",
+            "[13.3.7] Medição de espessura",
+            "[13.3.8] Resultado"
+          ],
+          "secoesSugeridas": [
+            "Inspeção Visual e Medição de Espessura em Linhas"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "13.3.1",
+              "item": "Suportes e apoios",
+              "criterio": "Firmes, sem corrosão, deformação ou perda de contato"
+            },
+            {
+              "numero": "13.3.2",
+              "item": "Juntas de expansão",
+              "criterio": "Sem trincas, deformação ou fadiga, guias presentes"
+            },
+            {
+              "numero": "13.3.3",
+              "item": "Corrosão externa",
+              "criterio": "Sem perda de metal ou pites significativos"
+            },
+            {
+              "numero": "13.3.4",
+              "item": "Corrosão sob isolamento (CSI)",
+              "criterio": "Isolamento íntegro e sem sinais de umidade; pontos suspeitos abertos"
+            },
+            {
+              "numero": "13.3.5",
+              "item": "Vazamentos e flanges",
+              "criterio": "Sem vazamento, parafusos completos e apertados"
+            },
+            {
+              "numero": "13.3.6",
+              "item": "Pontos críticos",
+              "criterio": "Curvas, tês, reduções e pontos baixos avaliados"
+            },
+            {
+              "numero": "13.3.7",
+              "item": "Medição de espessura",
+              "criterio": "Pontos medidos com equipamento calibrado e comparados ao mínimo"
+            },
+            {
+              "numero": "13.3.8",
+              "item": "Resultado",
+              "criterio": "Taxa de corrosão estimada e recomendação"
+            }
+          ]
+        },
+        {
+          "id": "nr13-tanques-metalicos",
+          "nome": "Inspeção de Tanques Metálicos de Armazenamento",
+          "normaRef": "NR-13 · API 653 · NBR 17505",
+          "detalhe": "Avaliação de costado, teto, fundo, bacia de contenção, respiros e dispositivos de alívio.",
+          "checklistSugerido": [
+            "[13.4.1] Identificação e documentos",
+            "[13.4.2] Costado",
+            "[13.4.3] Teto",
+            "[13.4.4] Fundo e chapas de fundo",
+            "[13.4.5] Fundação e anel",
+            "[13.4.6] Bacia de contenção",
+            "[13.4.7] Respiros e dispositivos de alívio",
+            "[13.4.8] Escadas, plataformas e guarda-corpos",
+            "[13.4.9] Aterramento, tubulações e válvulas"
+          ],
+          "secoesSugeridas": [
+            "Inspeção de Tanques Metálicos de Armazenamento"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "13.4.1",
+              "item": "Identificação e documentos",
+              "criterio": "Placa, produto armazenado, projeto e relatórios anteriores disponíveis"
+            },
+            {
+              "numero": "13.4.2",
+              "item": "Costado",
+              "criterio": "Sem corrosão, trincas, abaulamentos ou deformações"
+            },
+            {
+              "numero": "13.4.3",
+              "item": "Teto",
+              "criterio": "Sem corrosão, acúmulo de água, furos ou deformações"
+            },
+            {
+              "numero": "13.4.4",
+              "item": "Fundo e chapas de fundo",
+              "criterio": "Sem pites, perfurações ou recalque, avaliado conforme API 653"
+            },
+            {
+              "numero": "13.4.5",
+              "item": "Fundação e anel",
+              "criterio": "Sem trincas, afundamentos ou infiltração de água"
+            },
+            {
+              "numero": "13.4.6",
+              "item": "Bacia de contenção",
+              "criterio": "Íntegra, estanque, sem vegetação ou produto acumulado"
+            },
+            {
+              "numero": "13.4.7",
+              "item": "Respiros e dispositivos de alívio",
+              "criterio": "Desobstruídos, operando e na capacidade prevista"
+            },
+            {
+              "numero": "13.4.8",
+              "item": "Escadas, plataformas e guarda-corpos",
+              "criterio": "Firmes, sem corrosão, com acesso seguro"
+            },
+            {
+              "numero": "13.4.9",
+              "item": "Aterramento, tubulações e válvulas",
+              "criterio": "Aterramento íntegro, bocais e válvulas sem vazamento"
+            }
+          ]
+        },
+        {
+          "id": "nr13-tub-plano-inspecao-art",
+          "nome": "Plano de Inspeção e Manutenção de Tubulações + ART",
+          "normaRef": "NR-13 · CREA-PE",
+          "detalhe": "Definição de periodicidade de monitoramento e emissão de laudo conclusivo.",
+          "checklistSugerido": [
+            "[13.5.1] Inventário e criticidade",
+            "[13.5.2] Mecanismos de dano",
+            "[13.5.3] Métodos de inspeção",
+            "[13.5.4] Periodicidade",
+            "[13.5.5] Manutenção preventiva",
+            "[13.5.6] Critérios de aceitação",
+            "[13.5.7] Laudo conclusivo e assinatura"
+          ],
+          "secoesSugeridas": [
+            "Plano de Inspeção e Manutenção de Tubulações + ART"
+          ],
+          "checklistDetalhado": [
+            {
+              "numero": "13.5.1",
+              "item": "Inventário e criticidade",
+              "criterio": "Linhas classificadas por risco e consequência de falha"
+            },
+            {
+              "numero": "13.5.2",
+              "item": "Mecanismos de dano",
+              "criterio": "Corrosão, erosão e fadiga prováveis identificados por linha"
+            },
+            {
+              "numero": "13.5.3",
+              "item": "Métodos de inspeção",
+              "criterio": "Visual, espessura e ensaios definidos para cada linha"
+            },
+            {
+              "numero": "13.5.4",
+              "item": "Periodicidade",
+              "criterio": "Prazos definidos conforme a criticidade e a norma"
+            },
+            {
+              "numero": "13.5.5",
+              "item": "Manutenção preventiva",
+              "criterio": "Rotinas de manutenção listadas com responsável"
+            },
+            {
+              "numero": "13.5.6",
+              "item": "Critérios de aceitação",
+              "criterio": "Espessura mínima e critério de reparo definidos"
+            },
+            {
+              "numero": "13.5.7",
+              "item": "Laudo conclusivo e assinatura",
+              "criterio": "Parecer do estado atual, assinatura e ART"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "engenharia-documental-auditoria",
+      "nome": "Engenharia Documental, Auditoria e Gestão de Conformidade",
+      "norma": "NR-13 · ABNT NBR · CBM · MTE",
+      "descricao": "Foco em consultoria técnica, validação remota/presencial de terceiros e gestão de prazos.",
+      "subtipos": [
+        {
+          "id": "doc-auditoria-terceiros",
+          "nome": "Auditoria Técnica de Laudos de Terceiros",
+          "normaRef": "NR-13 · Auditoria Normativa",
+          "detalhe": "Revisão normativa de relatórios, certificados de calibração e evidências fotográficas executadas por equipes parceiras.",
+          "checklistSugerido": [
+            "Conferência de escopo mínimo exigido pela NR-13 e normas ABNT/ASME aplicáveis",
+            "Validação da rastreabilidade RBC/INMETRO e validade dos certificados de calibração anexos",
+            "Análise crítica das medições de espessura, memória de cálculo PMTA e coerência dos dados",
+            "Auditoria de consistência das evidências fotográficas, datas, lacres e plaquetas",
+            "Verificação de emissão e regularidade da ART junto ao CREA correspondente"
+          ],
+          "secoesSugeridas": [
+            "1. Identificação dos Documentos e Equipes Terceiras Auditadas",
+            "2. Critérios de Revisão Normativa e Técnica Aplicados",
+            "3. Lista de Inconsistências, Lacunas Documentais e Pontos Validados",
+            "4. Parecer de Homologação ou Solicitação de Retificação Técnica"
+          ]
+        },
+        {
+          "id": "doc-plano-acao-adequacao",
+          "nome": "Elaboração de Plano de Ação e Adequação (NR-13 / NBR)",
+          "normaRef": "NR-13 · ABNT NBR · Matriz de Risco",
+          "detalhe": "Matriz de risco com priorização (Alta/Crítica, Média, Baixa) e prazos legais para correção de Não Conformidades.",
+          "checklistSugerido": [
+            "Consolidação de todas as Não Conformidades (NCs) levantadas nas inspeções de campo",
+            "Classificação por Matriz de Risco: Alta/Crítica (risco grave e iminente), Média e Baixa",
+            "Definição da ação corretiva recomendada, responsável técnico e recursos necessários",
+            "Estabelecimento de prazos legais e metas escalonadas de atendimento normativo",
+            "Planilha de acompanhamento de evidências de fechamento (Antes × Depois)"
+          ],
+          "secoesSugeridas": [
+            "1. Diagnóstico Consolidado das Não Conformidades",
+            "2. Metodologia de Priorização (Criticidade Alta/Crítica, Média e Baixa)",
+            "3. Matriz 5W2H de Adequações Técnicas e Prazos Legais",
+            "4. Protocolo de Validação e Encerramento das Pendências"
+          ]
+        },
+        {
+          "id": "doc-consultoria-cbm-mte",
+          "nome": "Consultoria para Adequação de Instalações (Pré-Vistoria CBM / MTE)",
+          "normaRef": "CBM / AVCB · MTE",
+          "detalhe": "Acompanhamento técnico para obtenção de AVCB (Corpo de Bombeiros) ou atendimento a notificações do Ministério do Trabalho.",
+          "checklistSugerido": [
+            "Análise de autos de infração, termos de notificação do MTE ou exigências do Corpo de Bombeiros",
+            "Pré-vistoria técnica in loco simulando os critérios rigorosos dos órgãos fiscalizadores",
+            "Orientação executiva sobre centrais de GLP/GN, vasos sob pressão, máquinas e sinalização",
+            "Organização do dossiê técnico completo (laudos, testes de estanqueidade, ARTs e certificados)",
+            "Acompanhamento técnico de campo durante a vistoria oficial ou protocolo de defesa técnica"
+          ],
+          "secoesSugeridas": [
+            "1. Análise das Exigências / Notificações (CBMPE / MTE)",
+            "2. Relatório de Pré-Vistoria Técnica e Gap Analysis das Instalações",
+            "3. Dossiê de Documentos, Laudos e ARTs Exigidos para Protocolo",
+            "4. Parecer de Prontidão para Vistoria Oficial / AVCB"
+          ]
+        },
+        {
+          "id": "doc-cronograma-vencimentos",
+          "nome": "Gestão de Cronograma Anual de Vencimentos",
+          "normaRef": "NR-13 · Controle Preventivo",
+          "detalhe": "Controle preventivo de validade de exames externos/internos, calibrações de PSV/manômetros e testes de estanqueidade.",
+          "checklistSugerido": [
+            "Inventário mestre de todos os ativos submetidos a inspeções periódicas obrigatórias",
+            "Mapeamento das datas de vencimento de exames externos, internos e testes de estanqueidade",
+            "Controle de periodicidade de calibração de PSVs, manômetros, pressostatos e detectores",
+            "Programação anual escalonada para evitar paradas não planejadas e autuações",
+            "Sistema de alertas preventivos (90, 60 e 30 dias antes do vencimento)"
+          ],
+          "secoesSugeridas": [
+            "1. Inventário Consolidado de Ativos e Obrigações Normativas",
+            "2. Calendário Anual de Exames NR-13, Calibrações e Estanqueidade",
+            "3. Matriz de Alertas Preventivos e Planejamento de Paradas",
+            "4. Indicadores de Conformidade e Aderência ao Cronograma"
+          ]
+        }
+      ]
+    }
+  ]
 }

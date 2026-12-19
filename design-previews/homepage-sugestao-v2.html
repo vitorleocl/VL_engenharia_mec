@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sugestão Home v2 — VL Engenharia Mecânica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --paper:#F6F8FB; --card:#FFFFFF; --ink:#0B1F3A; --muted:#55677D; --line:#D5DDE7;
+      --blue:#1E5BD8; --navy:#0B2447; --green:#16A34A; --onblue:#FFFFFF;
+      --d:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+      --b:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--b);line-height:1.55}
+    a{text-decoration:none;color:inherit}
+    .wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+    .top{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+    .top .in{height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+    .brand-logo svg{height:44px;width:auto;display:block}
+    .nav{display:flex;gap:24px;font-weight:600;color:var(--muted);font-size:15px;margin-left:auto;margin-right:18px}
+    .nav a:hover{color:var(--ink)}
+    .actions{display:flex;gap:10px;align-items:center}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:8px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-weight:700;font-size:15px;font-family:var(--b);cursor:pointer;white-space:nowrap}
+    .btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+    .btn.wa{background:var(--green);border-color:var(--green);color:#fff}
+    .btn.ghost{background:transparent}
+    .btn.sm{padding:9px 14px;font-size:14px}
+    .hero{padding:52px 0 24px;position:relative;overflow:hidden}
+    .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:46px;align-items:end}
+    .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:18px}
+    .eyebrow::before{content:"";width:28px;height:2px;background:var(--blue);border-radius:2px}
+    h1{font-family:var(--d);font-size:52px;line-height:1.07;letter-spacing:-.03em;margin:0 0 20px;font-weight:800;max-width:760px}
+    h1 .hl{color:var(--blue)}
+    .lead{font-size:19px;color:var(--muted);max-width:610px;margin:0 0 28px;line-height:1.72}
+    .hero-ctas{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:28px}
+    .trust-row{display:flex;flex-wrap:wrap;gap:10px 26px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+    .trust-row b{display:block;color:var(--ink);font-size:15px;margin-bottom:2px;font-family:var(--b)}
+    .trust-item{min-width:140px}
+    .trust-item .star{color:#D97706}
+    /* photo */
+    .photo-card{position:relative;background:#E8EEF6;border:1px solid var(--line);border-radius:18px;overflow:hidden;aspect-ratio:4/5;max-width:430px;margin-left:auto;width:100%;box-shadow:0 10px 30px rgba(11,31,58,.08)}
+    .photo-card img{width:100%;height:100%;object-fit:cover;object-position:center 16%;display:block}
+    .photo-caption{position:absolute;left:0;right:0;bottom:0;padding:22px 20px 18px;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;background:linear-gradient(to top, rgba(11,31,58,.92) 0%, rgba(11,31,58,.55) 45%, rgba(11,31,58,0) 100%)}
+    .photo-caption .name{font-family:var(--d);font-size:24px;font-weight:800;line-height:1.1}
+    .photo-caption .role{font-size:13px;color:#D3DFEE;margin-top:4px}
+    .badge-crea{background:rgba(30,91,216,.28);border:1px solid rgba(147,197,253,.5);color:#DBEAFE;padding:7px 10px;border-radius:7px;font-size:11px;font-weight:800;letter-spacing:.04em;white-space:nowrap;line-height:1.35}
+    /* proof strip */
+    .proof-strip{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+    .proof{display:flex;gap:12px;align-items:flex-start}
+    .proof .ic{width:38px;height:38px;border-radius:9px;background:#EEF4FF;color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:0 0 38px;border:1px solid #D9E6FB}
+    .proof .t{font-size:14px;color:var(--muted);line-height:1.45}
+    .proof .t b{display:block;color:var(--ink);font-size:14px;margin-bottom:2px}
+    /* sections */
+    .section{padding:56px 0;border-top:1px solid var(--line)}
+    .kicker{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:10px}
+    h2{font-family:var(--d);font-size:38px;line-height:1.12;letter-spacing:-.02em;margin:0 0 10px;font-weight:800}
+    .section-lead{color:var(--muted);font-size:17px;max-width:650px;margin:0 0 28px;line-height:1.7}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:28px;flex-wrap:wrap}
+    .link-arrow{color:var(--blue);font-weight:700;font-size:15px}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+    .card-img{height:190px;background:#DCE6F2;position:relative;overflow:hidden}
+    .card-img img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.72) brightness(.97)}
+    .card-img .tag{position:absolute;left:14px;top:14px;background:rgba(11,36,71,.84);color:#fff;font-size:10px;font-weight:800;letter-spacing:.08em;padding:6px 10px;border-radius:6px;text-transform:uppercase}
+    .card-body{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}
+    .card h3{font-family:var(--d);font-size:22px;line-height:1.2;margin:0;font-weight:800}
+    .card p{margin:0;color:var(--muted);font-size:15px;line-height:1.68}
+    .card .meta{font-size:12px;color:#6A7E96;font-weight:700;letter-spacing:.01em}
+    .card .card-cta{margin-top:auto;padding-top:14px;color:var(--blue);font-weight:700;font-size:14px}
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+    .step{padding:28px 28px 30px;border-right:1px solid var(--line)}
+    .step:last-child{border-right:0}
+    .step-n{font-family:var(--d);font-size:13px;font-weight:800;color:var(--blue);margin-bottom:14px;letter-spacing:.06em}
+    .step h3{font-family:var(--d);font-size:22px;margin:0 0 8px;font-weight:800}
+    .step p{margin:0;color:var(--muted);font-size:15px;line-height:1.72}
+    .cta-band{background:var(--navy);color:#fff;padding:46px 0;border-top:1px solid #17345D}
+    .cta-band .inner{display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap}
+    .cta-band h2{color:#fff;margin-bottom:8px}
+    .cta-band p{color:#C5D6EA;margin:0;font-size:17px;max-width:640px}
+    .cta-band .btn.wa{padding:14px 26px;font-size:16px}
+    .footnote{padding:20px 28px 34px;color:#6A7E96;font-size:12px;max-width:1160px;margin:0 auto}
+    @media (max-width: 980px){
+      .hero-grid{grid-template-columns:1fr;gap:28px}
+      .photo-card{max-width:520px;margin:0;order:-1;aspect-ratio:4/4.6}
+      h1{font-size:42px}
+      .proof-strip,.cards,.steps{grid-template-columns:1fr}
+      .step{border-right:0;border-bottom:1px solid var(--line)}
+      .step:last-child{border-bottom:0}
+      .nav{display:none}
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap in">
+      <a class="brand-logo" href="#" aria-label="VL Engenharia Mecânica - Início">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 529 116" role="img" aria-label="VL Engenharia">
+          <g transform="translate(6 6)">
+            <defs>
+              <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#B7C3D2" />
+                <stop offset="1" stop-color="#6F86A3" />
+              </linearGradient>
+            </defs>
+            <path d="M72.1 21.6A36 36 0 1 0 72.1 78.3" fill="none" stroke="url(#hg)" stroke-width="5" stroke-linecap="round" />
+            <path d="M34.6 11.9A41 41 0 0 0 35.9 88.5" fill="none" stroke="url(#hg)" stroke-width="9" pathLength="100" stroke-dasharray="6.4 5.4" />
+            <path d="M72.5 11.0A45 45 0 0 0 42.1 5.6" fill="none" stroke="#0B2447" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M20 30H35L44 54L55 30H70L51 72H37Z" fill="#0B2447" />
+            <path d="M76 30H90L76.4 60H97L92 72H57Z" fill="#1E5BD8" />
+          </g>
+          <path d="M118 18V98" stroke="#0B1F3A" stroke-width="1" opacity=".5" />
+          <path d="M184.4 16.8 167.0 66.0H152.0L134.6 16.8H147.3L159.5 53.9L171.8 16.8ZM200.4 56.7H216.0V66.0H188.4V16.8H200.4Z" fill="#0B2447" />
+          <path d="M236.2 42.2V48.2H245.8V53.7H236.2V60.2H247.1V66.0H229.0V36.5H247.1V42.2ZM280.1 66.0H273.0L260.9 47.8V66.0H253.8V36.5H260.9L273.0 54.7V36.5H280.1ZM306.9 45.8Q306.1 44.3 304.6 43.5Q303.1 42.8 301.1 42.8Q297.6 42.8 295.5 45.1Q293.4 47.3 293.4 51.2Q293.4 55.2 295.6 57.5Q297.9 59.8 301.7 59.8Q304.4 59.8 306.2 58.5Q308.0 57.1 308.9 54.6H299.7V49.3H315.4V56.0Q314.6 58.7 312.7 61.0Q310.7 63.3 307.8 64.7Q304.9 66.2 301.2 66.2Q296.8 66.2 293.4 64.2Q290.0 62.3 288.0 58.9Q286.1 55.5 286.1 51.2Q286.1 46.8 288.0 43.4Q290.0 40.0 293.4 38.0Q296.8 36.1 301.1 36.1Q306.4 36.1 310.1 38.7Q313.7 41.3 314.9 45.8ZM328.5 42.2V48.2H338.2V53.7H328.5V60.2H339.4V66.0H321.4V36.5H339.4V42.2ZM372.5 66.0H365.3L353.3 47.8V66.0H346.1V36.5H353.3L365.3 54.7V36.5H372.5ZM405.2 36.5V66.0H398.0V53.8H386.8V66.0H379.7V36.5H386.8V48.0H398.0V36.5ZM430.7 60.7H419.7L417.9 66.0H410.4L421.1 36.5H429.4L440.1 66.0H432.5ZM428.9 55.2 425.2 44.4 421.6 55.2ZM460.4 66.0 454.2 54.8H452.5V66.0H445.3V36.5H457.4Q460.9 36.5 463.3 37.7Q465.8 38.9 467.0 41.0Q468.2 43.1 468.2 45.7Q468.2 48.7 466.5 51.0Q464.9 53.3 461.7 54.3L468.5 66.0ZM452.5 49.7H457.0Q458.9 49.7 459.9 48.8Q460.9 47.8 460.9 46.0Q460.9 44.4 459.9 43.4Q458.9 42.4 457.0 42.4H452.5ZM481.9 36.5V66.0H474.7V36.5ZM507.4 60.7H496.4L494.7 66.0H487.2L497.8 36.5H506.1L516.8 66.0H509.2ZM505.6 55.2 501.9 44.4 498.3 55.2Z" fill="#1E5BD8" />
+          <path d="M134 80H517.5" stroke="#0B1F3A" stroke-width="1" opacity=".5" />
+          <path d="M136.0 93.4V101.0H134.8V93.4ZM145.1 101.0H143.8L140.1 95.3V101.0H138.8V93.4H140.1L143.8 99.0V93.4H145.1ZM158.3 97.9H156.9V101.0H155.7V93.4H158.3Q159.2 93.4 159.8 93.7Q160.4 94.0 160.7 94.5Q161.0 95.0 161.0 95.6Q161.0 96.2 160.7 96.7Q160.5 97.2 159.9 97.6Q159.3 97.9 158.3 97.9ZM164.6 94.4V96.6H167.2V97.6H164.6V99.9H167.6V101.0H163.4V93.4H167.6V94.4ZM179.5 97.1Q179.5 96.0 180.0 95.1Q180.6 94.3 181.4 93.8Q182.3 93.3 183.4 93.3Q184.5 93.3 185.3 93.8Q186.2 94.3 186.7 95.1Q187.3 96.0 187.3 97.1Q187.3 98.3 186.7 99.1Q186.2 100.0 185.3 100.5Q184.5 101.0 183.4 101.0Q182.3 101.0 181.4 100.5Q180.6 100.0 180.0 99.1Q179.5 98.3 179.5 97.1ZM190.9 94.4V96.6H193.5V97.6H190.9V99.9H193.9V101.0H189.7V93.4H193.9V94.4ZM196.4 98.9H197.7Q197.8 99.3 198.1 99.7Q198.5 100.0 199.1 100.0Q199.7 100.0 200.1 99.7Q200.5 99.4 200.5 98.9Q200.5 98.5 200.2 98.2Q200.0 98.0 199.7 97.9Q199.3 97.7 198.8 97.6Q198.0 97.4 197.6 97.2Q197.1 97.0 196.8 96.6Q196.4 96.1 196.4 95.4Q196.4 94.8 196.8 94.3Q197.1 93.8 197.7 93.5Q198.3 93.3 199.0 93.3Q200.1 93.3 200.8 93.8Q201.5 94.4 201.6 95.3H200.3Q200.2 94.9 199.9 94.6Q199.5 94.3 198.9 94.3Q198.4 94.3 198.0 94.6Q197.7 94.9 197.7 95.4Q197.7 95.7 197.9 96.0Q198.1 96.2 198.5 96.3Q198.8 96.4 199.3 96.6Q200.1 96.8 200.6 97.0Q201.0 97.2 201.4 97.7Q201.7 98.1 201.7 98.8Q201.7 99.4 201.4 99.9Q201.1 100.4 200.5 100.7Q199.9 101.0 199.1 101.0Q198.3 101.0 197.7 100.8Q197.1 100.5 196.8 100.0Q196.4 99.5 196.4 98.9ZM212.7 97.3Q212.7 96.7 213.1 96.3Q213.6 95.9 214.1 95.9Q214.8 95.9 215.2 96.3Q215.6 96.7 215.6 97.3Q215.6 97.9 215.2 98.3Q214.8 98.7 214.1 98.7Q213.8 98.7 213.4 98.5Q213.1 98.4 212.9 98.0Q212.7 97.7 212.7 97.3ZM228.0 99.9H230.6V101.0H226.8V93.4H228.0ZM237.4 99.4H234.2L233.7 101.0H232.4L235.1 93.4H236.5L239.2 101.0H237.9ZM242.8 93.4V98.2Q242.8 99.1 243.3 99.5Q243.7 99.9 244.6 99.9Q245.4 99.9 245.8 99.5Q246.3 99.1 246.3 98.2V93.4H247.5V98.2Q247.5 99.1 247.1 99.8Q246.7 100.4 246.0 100.7Q245.4 101.0 244.5 101.0Q243.7 101.0 243.1 100.7Q242.4 100.4 242.0 99.8Q241.6 99.1 241.6 98.2V93.4ZM256.8 97.2Q256.8 98.3 256.3 99.2Q255.8 100.0 254.9 100.5Q254.0 101.0 252.8 101.0H250.3V93.4H252.8Q254.0 93.4 254.9 93.8Q255.8 94.3 256.3 95.2Q256.8 96.0 256.8 97.2ZM268.8 98.9H270.2Q270.2 99.3 270.6 99.7Q270.9 100.0 271.5 100.0Q272.2 100.0 272.5 99.7Q272.9 99.4 272.9 98.9Q272.9 98.5 272.7 98.2Q272.4 98.0 272.1 97.9Q271.8 97.7 271.2 97.6Q270.4 97.4 270.0 97.2Q269.5 97.0 269.2 96.6Q268.9 96.1 268.9 95.4Q268.9 94.8 269.2 94.3Q269.5 93.8 270.1 93.5Q270.7 93.3 271.5 93.3Q272.6 93.3 273.3 93.8Q274.0 94.4 274.0 95.3H272.7Q272.6 94.9 272.3 94.6Q271.9 94.3 271.3 94.3Q270.8 94.3 270.5 94.6Q270.1 94.9 270.1 95.4Q270.1 95.7 270.3 96.0Q270.5 96.2 270.9 96.3Q271.2 96.4 271.8 96.6Q272.5 96.8 273.0 97.0Q273.5 97.2 273.8 97.7Q274.1 98.1 274.1 98.8Q274.1 99.4 273.8 99.9Q273.5 100.4 272.9 100.7Q272.3 101.0 271.5 101.0Q270.8 101.0 270.1 100.8Q269.5 100.5 269.2 100.0Q268.8 99.5 268.8 98.9ZM285.7 93.4V94.4H283.7V101.0H282.5V94.4H280.4V93.4ZM289.4 94.4V96.6H292.1V97.6H289.4V99.9H292.4V101.0H288.2V93.4H292.4V94.4ZM298.6 93.3Q299.8 93.3 300.7 93.9Q301.7 94.5 302.1 95.6H300.6Q300.3 95.0 299.8 94.7Q299.3 94.4 298.6 94.4Q297.8 94.4 297.2 94.7Q296.6 95.0 296.3 95.7Q296.0 96.3 296.0 97.1Q296.0 98.0 296.3 98.6Q296.6 99.2 297.2 99.6Q297.8 99.9 298.6 99.9Q299.3 99.9 299.8 99.6Q300.3 99.3 300.6 98.7H302.1Q301.7 99.8 300.7 100.4Q299.8 101.0 298.6 101.0Q297.5 101.0 296.6 100.5Q295.7 100.0 295.2 99.1Q294.7 98.3 294.7 97.1Q294.7 96.0 295.2 95.1Q295.7 94.3 296.6 93.8Q297.5 93.3 298.6 93.3ZM311.0 101.0H309.7L306.0 95.3V101.0H304.7V93.4H306.0L309.7 99.0V93.4H311.0ZM315.0 93.4V101.0H313.8V93.4ZM327.1 97.1Q327.1 96.0 327.6 95.1Q328.1 94.3 329.0 93.8Q329.9 93.3 331.0 93.3Q332.0 93.3 332.9 93.8Q333.8 94.3 334.3 95.1Q334.8 96.0 334.8 97.1Q334.8 98.3 334.3 99.1Q333.8 100.0 332.9 100.5Q332.0 101.0 331.0 101.0Q329.9 101.0 329.0 100.5Q328.1 100.0 327.6 99.1Q327.1 98.3 327.1 97.1ZM353.4 97.3Q353.4 96.7 353.8 96.3Q354.2 95.9 354.8 95.9Q355.4 95.9 355.8 96.3Q356.3 96.7 356.3 97.3Q356.3 97.9 355.8 98.3Q355.4 98.7 354.8 98.7Q354.4 98.7 354.1 98.5Q353.8 98.4 353.6 98.0Q353.4 97.7 353.4 97.3ZM368.7 94.4V96.6H371.3V97.6H368.7V99.9H371.6V101.0H367.4V93.4H371.6V94.4ZM380.6 101.0H379.3L375.6 95.3V101.0H374.3V93.4H375.6L379.3 99.0V93.4H380.6ZM388.9 95.6Q388.6 95.0 388.1 94.7Q387.6 94.4 386.9 94.4Q386.1 94.4 385.5 94.7Q384.9 95.1 384.6 95.7Q384.3 96.3 384.3 97.1Q384.3 98.0 384.6 98.6Q384.9 99.2 385.5 99.6Q386.1 99.9 386.9 99.9Q387.9 99.9 388.5 99.3Q389.1 98.8 389.3 97.8H386.4V96.8H390.6V97.8Q390.5 98.6 390.0 99.4Q389.5 100.1 388.7 100.6Q387.9 101.0 386.9 101.0Q385.8 101.0 384.9 100.5Q384.0 100.0 383.5 99.1Q383.0 98.3 383.0 97.1Q383.0 96.0 383.5 95.1Q384.0 94.3 384.9 93.8Q385.8 93.3 386.9 93.3Q388.1 93.3 389.0 93.9Q390.0 94.5 390.4 95.6ZM394.3 94.4V96.6H396.9V97.6H394.3V99.9H397.2V101.0H393.0V93.4H397.2V94.4ZM406.2 101.0H404.9L401.2 95.3V101.0H400.0V93.4H401.2L404.9 99.0V93.4H406.2ZM415.1 93.4V101.0H413.8V97.6H410.3V101.0H409.0V93.4H410.3V96.6H413.8V93.4ZM422.5 99.4H419.3L418.8 101.0H417.5L420.2 93.4H421.6L424.3 101.0H423.0ZM430.6 101.0 428.9 97.9H428.0V101.0H426.7V93.4H429.3Q430.2 93.4 430.8 93.7Q431.4 94.0 431.7 94.5Q432.0 95.0 432.0 95.6Q432.0 96.4 431.6 97.0Q431.1 97.6 430.3 97.8L432.1 101.0ZM436.0 93.4V101.0H434.8V93.4ZM443.4 99.4H440.3L439.7 101.0H438.4L441.1 93.4H442.6L445.3 101.0H444.0ZM459.7 93.4V101.0H458.5V95.8L456.1 101.0H455.3L453.0 95.8V101.0H451.7V93.4H453.1L455.7 99.3L458.4 93.4ZM463.8 94.4V96.6H466.4V97.6H463.8V99.9H466.7V101.0H462.5V93.4H466.7V94.4ZM472.9 93.3Q474.1 93.3 475.1 93.9Q476.0 94.5 476.4 95.6H474.9Q474.6 95.0 474.1 94.7Q473.6 94.4 472.9 94.4Q472.2 94.4 471.6 94.7Q471.0 95.0 470.6 95.7Q470.3 96.3 470.3 97.1Q470.3 98.0 470.6 98.6Q471.0 99.2 471.6 99.6Q472.2 99.9 472.9 99.9Q473.6 99.9 474.1 99.6Q474.6 99.3 474.9 98.7H476.4Q476.0 99.8 475.1 100.4Q474.1 101.0 472.9 101.0Q471.8 101.0 471.0 100.5Q470.1 100.0 469.6 99.1Q469.0 98.3 469.0 97.1Q469.0 96.0 469.6 95.1Q470.1 94.3 471.0 93.8Q471.9 93.3 472.9 93.3ZM483.7 99.4H480.5L479.9 101.0H478.6L481.4 93.4H482.8L485.5 101.0H484.2ZM494.1 101.0H492.9L489.1 95.3V101.0H487.9V93.4H489.1L492.9 99.0V93.4H494.1ZM498.2 93.4V101.0H496.9V93.4ZM504.5 93.3Q505.7 93.3 506.6 93.9Q507.6 94.5 508.0 95.6H506.5Q506.2 95.0 505.7 94.7Q505.2 94.4 504.5 94.4Q503.7 94.4 503.1 94.7Q502.6 95.0 502.2 95.7Q501.9 96.3 501.9 97.1Q501.9 98.0 502.2 98.6Q502.6 99.2 503.1 99.6Q503.7 99.9 504.5 99.9Q505.2 99.9 505.7 99.6Q506.2 99.3 506.5 98.7H508.0Q507.6 99.8 506.6 100.4Q505.7 101.0 504.5 101.0Q503.4 101.0 502.5 100.5Q501.6 100.0 501.1 99.1Q500.6 98.3 500.6 97.1Q500.6 96.0 501.1 95.1Q501.6 94.3 502.5 93.8Q503.4 93.3 504.5 93.3ZM515.2 99.4H512.1L511.5 101.0H510.2L512.9 93.4H514.4L517.1 101.0H515.8Z" fill="#0B1F3A" />
+        </svg>
+      </a>
+      <nav class="nav" aria-label="Principal">
+        <a href="#">Serviços</a>
+        <a href="#">Trabalhos</a>
+        <a href="#">Como funciona</a>
+        <a href="#">Contato</a>
+      </nav>
+      <div class="actions">
+        <a class="btn wa" href="#">Solicitar orçamento</a>
+        <a class="btn sm ghost" href="#">Painel ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Engenharia mecânica · Recife e Pernambuco</p>
+            <h1>Laudos técnicos e ART com <span class="hl">responsável técnico</span> que vai até a sua operação.</h1>
+            <p class="lead">Inspeção, adequação NR-12 e documentação técnica para máquinas, munck, guindastes, PMOC e playgrounds. Vistoria no local e ART em até 48 h úteis após a vistoria.</p>
+            <div class="hero-ctas">
+              <a class="btn wa" href="#">Solicitar orçamento no WhatsApp</a>
+              <a class="btn ghost" href="#">Ver serviços principais</a>
+            </div>
+            <div class="trust-row">
+              <div class="trust-item"><b>CREA-PE 1822299490</b><span>Responsável técnico</span></div>
+              <div class="trust-item"><b>ART em até 48 h úteis</b><span>Após a vistoria técnica</span></div>
+              <div class="trust-item"><b>Recife e todo o estado</b><span>Visita técnica no local</span></div>
+              <div class="trust-item"><b><span class="star">★ 5,0</span> no Google</b><span>Avaliações de clientes</span></div>
+            </div>
+          </div>
+
+          <div class="photo-card" aria-label="Foto do responsável técnico">
+            <img src="https://www.vlengenhariamecanica.com.br/assets/image-Ca17hHDt.png" alt="Vitor Leonardo, Engenheiro Mecânico" />
+            <div class="photo-caption">
+              <div>
+                <div class="name">Vitor Leonardo</div>
+                <div class="role">Engenheiro Mecânico · Fundador</div>
+              </div>
+              <div class="badge-crea">CREA-PE<br>1822299490</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="proof-strip" aria-label="Provas de confiança">
+          <div class="proof"><div class="ic">✓</div><div class="t"><b>Quem vistoria assina</b>Responsabilidade técnica direta no laudo e na ART.</div></div>
+          <div class="proof"><div class="ic">48h</div><div class="t"><b>ART em até 48 h úteis</b>Emissão após a vistoria técnica.</div></div>
+          <div class="proof"><div class="ic">PE</div><div class="t"><b>Atendimento em campo</b>Recife, região metropolitana e todo Pernambuco.</div></div>
+          <div class="proof"><div class="ic">★</div><div class="t"><b>Válido para fiscalização</b>Documentação para auditorias e seguradoras.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Serviços principais</p>
+            <h2>O que você precisa regularizar?</h2>
+            <p class="section-lead" style="margin-bottom:0">Os serviços mais procurados, com vistoria no local e documentação técnica pronta para fiscalização.</p>
+          </div>
+          <a class="link-arrow" href="#">Ver todos os serviços →</a>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <div class="card-img">
+              <img src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=900&q=70" alt="Máquina industrial">
+              <span class="tag">NR-12 · NR-11</span>
+            </div>
+            <div class="card-body">
+              <h3>NR-12 & Adequação de Máquinas</h3>
+              <p>Apreciação de risco, adequação e laudo para máquinas e equipamentos, com foco em segurança e conformidade legal.</p>
+              <div class="meta">NR-12 · NBR ISO 12100</div>
+              <div class="card-cta">Pedir orçamento desse serviço →</div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-img">
+              <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=900&q=70" alt="Guindaste em operação">
+              <span class="tag">NR-11 · NBR 14768</span>
+            </div>
+            <div class="card-body">
+              <h3>Caminhão Munck & Guindastes</h3>
+              <p>Inspeção estrutural, ensaio e laudo técnico para operação segura de içamento e transporte de cargas.</p>
+              <div class="meta">NR-11 · NBR 14768 · NBR 8400</div>
+              <div class="card-cta">Pedir orçamento desse serviço →</div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-img">
+              <img src="https://images.unsplash.com/photo-1621905252507-b35492cc74b4?auto=format&fit=crop&w=900&q=70" alt="Sistema de climatização">
+              <span class="tag">Lei 13.589/2018</span>
+            </div>
+            <div class="card-body">
+              <h3>PMOC & Climatização</h3>
+              <p>Plano de manutenção, operação e controle para sistemas de ar-condicionado, com conformidade sanitária e documental.</p>
+              <div class="meta">Lei 13.589/2018 · PMOC</div>
+              <div class="card-cta">Pedir orçamento desse serviço →</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="background:#fff;">
+      <div class="wrap">
+        <p class="kicker">Como funciona</p>
+        <h2>Do contato à documentação pronta</h2>
+        <p class="section-lead">Um processo simples, com responsabilidade técnica em cada etapa.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-n">01</div>
+            <h3>Contato pelo WhatsApp</h3>
+            <p>Você explica o equipamento, a demanda e o local. Recebe orientação inicial e orçamento.</p>
+          </div>
+          <div class="step">
+            <div class="step-n">02</div>
+            <h3>Vistoria técnica no local</h3>
+            <p>Inspeção presencial com critérios normativos, registro fotográfico e avaliação técnica.</p>
+          </div>
+          <div class="step">
+            <div class="step-n">03</div>
+            <h3>Laudo + ART</h3>
+            <p>Entrega da documentação técnica e emissão da ART no CREA-PE, pronta para fiscalização e seguradora.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div class="wrap inner">
+        <div>
+          <p class="kicker" style="color:#93C5FD;">Próximo passo</p>
+          <h2>Precisa regularizar um equipamento?</h2>
+          <p>Fale direto com o engenheiro responsável técnico e receba orientação sobre o laudo adequado.</p>
+        </div>
+        <a class="btn wa" href="#">Solicitar orçamento no WhatsApp</a>
+      </div>
+    </section>
+  </main>
+  <p class="footnote">Sugestão visual (mockup) — logo VL ENGENHARIA mantida como a atual e foto colorida, conforme solicitado.</p>
+</body>
+</html>

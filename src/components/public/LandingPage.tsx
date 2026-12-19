@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { removerIdentificadores, resumoPublicoPadrao } from '../../lib/anonimizarPublicacao';
 import reviewsDataJson from '../../data/googleReviews.json';
-import { DraftingCompass, Cog } from 'lucide-react';
 
 // Service slides images & AI generated engineering assets
 import imgNr12 from '../../assets/images/slide_nr12_projetos_1788998249591.jpg';
@@ -13,8 +12,6 @@ import imgPericia from '../../assets/images/pericia_veicular_detran_male_1793129
 import imgManutencao from '../../assets/images/art_manutencao_pcm_male_1793129813030.jpg';
 import imgBlueprintBg from '../../assets/images/eng_blueprint_bg_1788996890188.jpg';
 import imgVitorFallback from '../../assets/images/image.png';
-
-import { BackgroundRotatingGears } from '../common/BackgroundRotatingGears';
 
 interface ReviewItem {
   id?: string;
@@ -54,86 +51,86 @@ const TRABALHOS_INICIAIS: TrabalhoRealizado[] = [
   {
     id: 'w1',
     origem: 'ilustrativo',
-    titulo: 'Máquinas Pesadas & Terraplanagem',
+    titulo: 'MÃ¡quinas Pesadas & Terraplanagem',
     badge: 'Linha Amarela',
-    norma: 'NR-11 · NR-12 · NR-18',
-    escopo: 'Laudos de conformidade e segurança para frotas pesadas',
-    prazo: '2 a 3 dias úteis',
-    resumo: 'Inspeção técnica em escavadeiras, pás carregadeiras e tratores com atestação de proteções ROPS/FOPS e cálculo de risco HRN.',
+    norma: 'NR-11 Â· NR-12 Â· NR-18',
+    escopo: 'Laudos de conformidade e seguranÃ§a para frotas pesadas',
+    prazo: '2 a 3 dias Ãºteis',
+    resumo: 'InspeÃ§Ã£o tÃ©cnica em escavadeiras, pÃ¡s carregadeiras e tratores com atestaÃ§Ã£o de proteÃ§Ãµes ROPS/FOPS e cÃ¡lculo de risco HRN.',
     foto: imgMaquinas,
-    whatsappMsg: 'Olá, Eng. Vitor Leonardo! Gostaria de um orçamento para laudo técnico de Máquinas Pesadas & Terraplanagem.'
+    whatsappMsg: 'OlÃ¡, Eng. Vitor Leonardo! Gostaria de um orÃ§amento para laudo tÃ©cnico de MÃ¡quinas Pesadas & Terraplanagem.'
   },
   {
     id: 'w2',
     origem: 'ilustrativo',
-    titulo: 'Caminhões Munck & Guindastes',
-    badge: 'Içamento & Carga',
-    norma: 'NR-11 · NBR 14768 · NBR 8400',
-    escopo: 'Ensaio de carga, teste hidrostático e calibração',
-    prazo: '2 dias úteis',
-    resumo: 'Inspeção estrutural minuciosa, ensaio de estanqueidade e teste de carga estático/dinâmico com tabela de carga atualizada.',
+    titulo: 'CaminhÃµes Munck & Guindastes',
+    badge: 'IÃ§amento & Carga',
+    norma: 'NR-11 Â· NBR 14768 Â· NBR 8400',
+    escopo: 'Ensaio de carga, teste hidrostÃ¡tico e calibraÃ§Ã£o',
+    prazo: '2 dias Ãºteis',
+    resumo: 'InspeÃ§Ã£o estrutural minuciosa, ensaio de estanqueidade e teste de carga estÃ¡tico/dinÃ¢mico com tabela de carga atualizada.',
     foto: imgMunck,
-    whatsappMsg: 'Olá, Eng. Vitor Leonardo! Preciso de um orçamento para laudo técnico e inspeção de Caminhão Munck ou Guindaste.'
+    whatsappMsg: 'OlÃ¡, Eng. Vitor Leonardo! Preciso de um orÃ§amento para laudo tÃ©cnico e inspeÃ§Ã£o de CaminhÃ£o Munck ou Guindaste.'
   },
   {
     id: 'w3',
     origem: 'ilustrativo',
-    titulo: 'Projetos Mecânicos 2D/3D & NR-12',
+    titulo: 'Projetos MecÃ¢nicos 2D/3D & NR-12',
     badge: 'Projetos & NR-12',
-    norma: 'NR-12 · NBR ISO 12100 · NBR ISO 13849',
-    escopo: 'Apreciação de risco HRN e proteções mecânicas em CAD',
+    norma: 'NR-12 Â· NBR ISO 12100 Â· NBR ISO 13849',
+    escopo: 'ApreciaÃ§Ã£o de risco HRN e proteÃ§Ãµes mecÃ¢nicas em CAD',
     prazo: 'Conforme escopo do projeto',
-    resumo: 'Elaboração de projetos executivos em CAD, especificação de enclausuramento e intertravamento de máquinas, cálculo de risco e validação técnica.',
+    resumo: 'ElaboraÃ§Ã£o de projetos executivos em CAD, especificaÃ§Ã£o de enclausuramento e intertravamento de mÃ¡quinas, cÃ¡lculo de risco e validaÃ§Ã£o tÃ©cnica.',
     foto: imgNr12,
-    whatsappMsg: 'Olá, Eng. Vitor Leonardo! Gostaria de um orçamento para Projetos Mecânicos 2D/3D e Adequação à NR-12.'
+    whatsappMsg: 'OlÃ¡, Eng. Vitor Leonardo! Gostaria de um orÃ§amento para Projetos MecÃ¢nicos 2D/3D e AdequaÃ§Ã£o Ã  NR-12.'
   },
   {
     id: 'w4',
     origem: 'ilustrativo',
-    titulo: 'PMOC & Climatização Industrial (HVAC-R)',
-    badge: 'Climatização Legal',
-    norma: 'Lei Federal 13.589/2018 · NBR 16401 · ANVISA',
-    escopo: 'Elaboração e acompanhamento contínuo de PMOC',
-    prazo: '3 dias úteis',
-    resumo: 'Plano de Manutenção, Operação e Controle para sistemas de ar-condicionado e chillers, assegurando qualidade do ar interior e conformidade sanitária.',
+    titulo: 'PMOC & ClimatizaÃ§Ã£o Industrial (HVAC-R)',
+    badge: 'ClimatizaÃ§Ã£o Legal',
+    norma: 'Lei Federal 13.589/2018 Â· NBR 16401 Â· ANVISA',
+    escopo: 'ElaboraÃ§Ã£o e acompanhamento contÃ­nuo de PMOC',
+    prazo: '3 dias Ãºteis',
+    resumo: 'Plano de ManutenÃ§Ã£o, OperaÃ§Ã£o e Controle para sistemas de ar-condicionado e chillers, assegurando qualidade do ar interior e conformidade sanitÃ¡ria.',
     foto: imgPmoc,
-    whatsappMsg: 'Olá, Eng. Vitor Leonardo! Preciso de orçamento para elaboração de PMOC e laudo de climatização.'
+    whatsappMsg: 'OlÃ¡, Eng. Vitor Leonardo! Preciso de orÃ§amento para elaboraÃ§Ã£o de PMOC e laudo de climatizaÃ§Ã£o.'
   },
   {
     id: 'w5',
     origem: 'ilustrativo',
-    titulo: 'Laudos de Playground & Áreas de Lazer',
-    badge: 'Segurança Infantil',
+    titulo: 'Laudos de Playground & Ãreas de Lazer',
+    badge: 'SeguranÃ§a Infantil',
     norma: 'NBR 16071 (Partes 1 a 7)',
-    escopo: 'Vistoria mecânica e avaliação de impacto em brinquedos',
-    prazo: '1 a 2 dias úteis',
-    resumo: 'Inspeção mecânica detalhada em brinquedos, ancoragens, correntes, escorregadores e pisos amortecedores para condomínios, escolas e clubes.',
+    escopo: 'Vistoria mecÃ¢nica e avaliaÃ§Ã£o de impacto em brinquedos',
+    prazo: '1 a 2 dias Ãºteis',
+    resumo: 'InspeÃ§Ã£o mecÃ¢nica detalhada em brinquedos, ancoragens, correntes, escorregadores e pisos amortecedores para condomÃ­nios, escolas e clubes.',
     foto: imgPlayground,
-    whatsappMsg: 'Olá, Eng. Vitor Leonardo! Gostaria de um orçamento para Laudo Técnico de Playground sob a NBR 16071.'
+    whatsappMsg: 'OlÃ¡, Eng. Vitor Leonardo! Gostaria de um orÃ§amento para Laudo TÃ©cnico de Playground sob a NBR 16071.'
   },
   {
     id: 'w6',
     origem: 'ilustrativo',
-    titulo: 'Perícia Veicular & Reclassificação de Monta',
-    badge: 'Perícia Automotiva',
-    norma: 'Resoluções CONTRAN · Normas DETRAN',
-    escopo: 'Perícia técnica forense e desbloqueio de veículo sinistrado',
-    prazo: '3 dias úteis',
-    resumo: 'Avaliação de danos estruturais, componentes mecânicos e sistemas de segurança com laudo pericial conclusivo para regularização junto ao DETRAN.',
+    titulo: 'PerÃ­cia Veicular & ReclassificaÃ§Ã£o de Monta',
+    badge: 'PerÃ­cia Automotiva',
+    norma: 'ResoluÃ§Ãµes CONTRAN Â· Normas DETRAN',
+    escopo: 'PerÃ­cia tÃ©cnica forense e desbloqueio de veÃ­culo sinistrado',
+    prazo: '3 dias Ãºteis',
+    resumo: 'AvaliaÃ§Ã£o de danos estruturais, componentes mecÃ¢nicos e sistemas de seguranÃ§a com laudo pericial conclusivo para regularizaÃ§Ã£o junto ao DETRAN.',
     foto: imgPericia,
-    whatsappMsg: 'Olá, Eng. Vitor Leonardo! Preciso de parecer técnico e perícia veicular para regularização junto ao DETRAN.'
+    whatsappMsg: 'OlÃ¡, Eng. Vitor Leonardo! Preciso de parecer tÃ©cnico e perÃ­cia veicular para regularizaÃ§Ã£o junto ao DETRAN.'
   },
   {
     id: 'w7',
     origem: 'ilustrativo',
-    titulo: 'ART de Manutenção & Gestão PCM',
-    badge: 'Gestão PCM',
-    norma: 'Lei Federal 6.496 · Resoluções CONFEA',
-    escopo: 'Responsabilidade técnica formal e rotinas preventivas/preditivas',
-    prazo: 'Contrato técnico contínuo',
-    resumo: 'Acompanhamento de rotinas de manutenção industrial e predial, controle de indicadores MTBF/MTTR e emissão de ART de responsabilidade técnica.',
+    titulo: 'ART de ManutenÃ§Ã£o & GestÃ£o PCM',
+    badge: 'GestÃ£o PCM',
+    norma: 'Lei Federal 6.496 Â· ResoluÃ§Ãµes CONFEA',
+    escopo: 'Responsabilidade tÃ©cnica formal e rotinas preventivas/preditivas',
+    prazo: 'Contrato tÃ©cnico contÃ­nuo',
+    resumo: 'Acompanhamento de rotinas de manutenÃ§Ã£o industrial e predial, controle de indicadores MTBF/MTTR e emissÃ£o de ART de responsabilidade tÃ©cnica.',
     foto: imgManutencao,
-    whatsappMsg: 'Olá, Eng. Vitor Leonardo! Gostaria de conversar sobre ART de Manutenção e Gestão PCM para nossa empresa.'
+    whatsappMsg: 'OlÃ¡, Eng. Vitor Leonardo! Gostaria de conversar sobre ART de ManutenÃ§Ã£o e GestÃ£o PCM para nossa empresa.'
   }
 ];
 
@@ -144,38 +141,38 @@ export type { ServicoItem, SubtipoServico };
 const DOMINIOS_SERVICOS = [
   {
     id: 'maquinas-icamento',
-    nome: 'Máquinas & içamento',
-    descricao: 'Inspeção e adequação de máquinas, equipamentos móveis e operações de içamento.',
+    nome: 'MÃ¡quinas & iÃ§amento',
+    descricao: 'InspeÃ§Ã£o e adequaÃ§Ã£o de mÃ¡quinas, equipamentos mÃ³veis e operaÃ§Ãµes de iÃ§amento.',
     categorias: ['maquinas-pesadas', 'munck-guindastes']
   },
   {
     id: 'pressao-utilidades',
-    nome: 'Pressão & utilidades',
-    descricao: 'Inspeções NR-13 de vasos, caldeiras, tubulações, tanques e sistemas de gás.',
+    nome: 'PressÃ£o & utilidades',
+    descricao: 'InspeÃ§Ãµes NR-13 de vasos, caldeiras, tubulaÃ§Ãµes, tanques e sistemas de gÃ¡s.',
     categorias: ['nr13-vasos-compressores', 'nr13-caldeiras', 'nr13-tubulacoes-tanques', 'gas-combustivel-glp-gn']
   },
   {
     id: 'seguranca-predial',
-    nome: 'Segurança predial',
-    descricao: 'Sistemas de incêndio, climatização, manutenção e áreas de lazer.',
+    nome: 'SeguranÃ§a predial',
+    descricao: 'Sistemas de incÃªndio, climatizaÃ§Ã£o, manutenÃ§Ã£o e Ã¡reas de lazer.',
     categorias: ['combate-incendio-cbm', 'pmoc-hvac', 'playgrounds']
   },
   {
     id: 'automotiva',
     nome: 'Engenharia automotiva',
-    descricao: 'Perícias veiculares, avaliação estrutural e análise de falhas mecânicas.',
+    descricao: 'PerÃ­cias veiculares, avaliaÃ§Ã£o estrutural e anÃ¡lise de falhas mecÃ¢nicas.',
     categorias: ['pericia-veicular']
   },
   {
     id: 'projetos-infraestrutura',
     nome: 'Projetos & infraestrutura',
-    descricao: 'Projetos mecânicos, transporte vertical e sistemas de bombeamento.',
+    descricao: 'Projetos mecÃ¢nicos, transporte vertical e sistemas de bombeamento.',
     categorias: ['nr12-projetos', 'transporte-vertical-elevadores', 'saneamento-bombeamento']
   },
   {
     id: 'conformidade-documental',
     nome: 'Conformidade documental',
-    descricao: 'Auditoria técnica, ART e gestão de conformidade legal.',
+    descricao: 'Auditoria tÃ©cnica, ART e gestÃ£o de conformidade legal.',
     categorias: ['pcm-manutencao', 'engenharia-documental-auditoria']
   }
 ] as const;
@@ -183,19 +180,19 @@ const DOMINIOS_SERVICOS = [
 const FAQ_ITENS = [
   {
     pergunta: 'Qual o prazo para emitir a ART no CREA-PE?',
-    resposta: 'Até 48 horas úteis após a vistoria técnica. Em casos de notificação fiscalizatória ou embargo de obra, emitimos em regime de urgência prioritária.'
+    resposta: 'AtÃ© 48 horas Ãºteis apÃ³s a vistoria tÃ©cnica. Em casos de notificaÃ§Ã£o fiscalizatÃ³ria ou embargo de obra, emitimos em regime de urgÃªncia prioritÃ¡ria.'
   },
   {
     pergunta: 'Qual a validade do laudo de munck ou guindaste?',
-    resposta: 'Em regra a validade é anual, ou após qualquer reparo estrutural relevante, substituição de cabo de aço ou intervenção no sistema hidráulico.'
+    resposta: 'Em regra a validade Ã© anual, ou apÃ³s qualquer reparo estrutural relevante, substituiÃ§Ã£o de cabo de aÃ§o ou intervenÃ§Ã£o no sistema hidrÃ¡ulico.'
   },
   {
-    pergunta: 'Todo condomínio ou empresa precisa de PMOC?',
-    resposta: 'Sim, a Lei Federal 13.589/2018 exige o Plano de Manutenção, Operação e Controle em edifícios de uso público e coletivo climatizados, sob pena de autuação sanitária.'
+    pergunta: 'Todo condomÃ­nio ou empresa precisa de PMOC?',
+    resposta: 'Sim, a Lei Federal 13.589/2018 exige o Plano de ManutenÃ§Ã£o, OperaÃ§Ã£o e Controle em edifÃ­cios de uso pÃºblico e coletivo climatizados, sob pena de autuaÃ§Ã£o sanitÃ¡ria.'
   },
   {
-    pergunta: 'O laudo vale para seguradoras, auditorias e fiscalização?',
-    resposta: 'Sim, com validade jurídica plena. Todo laudo acompanha ART registrada no CREA-PE e QR Code oficial para validação instantânea por auditores e fiscais.'
+    pergunta: 'O laudo vale para seguradoras, auditorias e fiscalizaÃ§Ã£o?',
+    resposta: 'Sim, com validade jurÃ­dica plena. Todo laudo acompanha ART registrada no CREA-PE e QR Code oficial para validaÃ§Ã£o instantÃ¢nea por auditores e fiscais.'
   }
 ];
 
@@ -220,7 +217,7 @@ function resolverFotoTrabalho(raw: any): string {
   if (t.includes('munck') || t.includes('guindaste') || t.includes('ponte rolante')) return imgMunck;
   if (t.includes('pmoc') || t.includes('climatiza') || t.includes('hvac')) return imgPmoc;
   if (t.includes('playground') || t.includes('brinquedo') || t.includes('16071')) return imgPlayground;
-  if (t.includes('perícia') || t.includes('pericia') || t.includes('veicular') || t.includes('automot')) return imgPericia;
+  if (t.includes('perÃ­cia') || t.includes('pericia') || t.includes('veicular') || t.includes('automot')) return imgPericia;
   if (t.includes('escavadeira') || t.includes('linha amarela') || t.includes('pesad')) return imgMaquinas;
   if (t.includes('manuten') || t.includes('pcm') || t.includes('nr-13') || t.includes('vaso') || t.includes('caldeira')) return imgManutencao;
   return imgNr12;
@@ -228,33 +225,33 @@ function resolverFotoTrabalho(raw: any): string {
 
 function limparCodigoInternoPublico(texto: string): string {
   return texto
-    .replace(/\s*[·•\-–]\s*(?:LAR|VL|NR\d+|VEIC(?:-[A-Z]+)?|LAU)-\d{4}-\d+\s*$/i, '')
+    .replace(/\s*[Â·â€¢\-â€“]\s*(?:LAR|VL|NR\d+|VEIC(?:-[A-Z]+)?|LAU)-\d{4}-\d+\s*$/i, '')
     .trim();
 }
 
 function normalizarTrabalhoPublicado(raw: any): TrabalhoRealizado | null {
   if (!raw || !raw.titulo) return null;
   const id = String(raw.id || raw.laudoId || raw.titulo);
-  // Sem empresa, placa ou ativo no site público. Publicações antigas (sem "anonimo")
-  // podiam citar o cliente: nelas o escopo e o resumo viram texto genérico.
+  // Sem empresa, placa ou ativo no site pÃºblico. PublicaÃ§Ãµes antigas (sem "anonimo")
+  // podiam citar o cliente: nelas o escopo e o resumo viram texto genÃ©rico.
   const tituloLimpo = removerIdentificadores(limparCodigoInternoPublico(String(raw.titulo)));
-  const local = typeof raw.local === 'string' ? raw.local.replace(/\s*·\s*/, '/') : '';
+  const local = typeof raw.local === 'string' ? raw.local.replace(/\s*Â·\s*/, '/') : '';
   const escopo = raw.anonimo && raw.escopo
     ? removerIdentificadores(String(raw.escopo))
-    : (local ? `Atendimento técnico em ${local}` : 'Laudo técnico com ART registrada no CREA-PE');
+    : (local ? `Atendimento tÃ©cnico em ${local}` : 'Laudo tÃ©cnico com ART registrada no CREA-PE');
   const resumo = raw.anonimo && raw.resumo
     ? removerIdentificadores(String(raw.resumo))
-    : resumoPublicoPadrao(tituloLimpo || 'Laudo técnico');
+    : resumoPublicoPadrao(tituloLimpo || 'Laudo tÃ©cnico');
   return {
     id,
-    titulo: tituloLimpo || 'Laudo técnico',
+    titulo: tituloLimpo || 'Laudo tÃ©cnico',
     badge: String(raw.badge || raw.resultado || 'Laudo Emitido'),
     norma: String(raw.norma || 'CREA-PE'),
     escopo,
     prazo: 'ART registrada no CREA-PE',
     resumo,
     foto: resolverFotoTrabalho(raw),
-    whatsappMsg: `Olá, Eng. Vitor Leonardo! Gostaria de um orçamento similar ao trabalho: ${tituloLimpo}.`,
+    whatsappMsg: `OlÃ¡, Eng. Vitor Leonardo! Gostaria de um orÃ§amento similar ao trabalho: ${tituloLimpo}.`,
     origem: 'real',
   };
 }
@@ -279,7 +276,7 @@ export const LandingPage: React.FC = () => {
   // Official Vitor Photo URL from user request
   const VITOR_PHOTO_URL = 'https://www.vlengenhariamecanica.com.br/assets/image-Ca17hHDt.png';
 
-  // Works state (combina trabalhos publicados da Central de Laudos + catálogo inicial)
+  // Works state (combina trabalhos publicados da Central de Laudos + catÃ¡logo inicial)
   const [trabalhos, setTrabalhos] = useState<TrabalhoRealizado[]>(() => {
     try {
       const raw = localStorage.getItem('vl-publicados');
@@ -431,7 +428,7 @@ export const LandingPage: React.FC = () => {
 
   const handleSendContact = (e: React.FormEvent) => {
     e.preventDefault();
-    const text = `Olá, sou ${formNome || 'Cliente'}. Quero orçar: ${formServico}. ${formMensagem}`;
+    const text = `OlÃ¡, sou ${formNome || 'Cliente'}. Quero orÃ§ar: ${formServico}. ${formMensagem}`;
     const url = `https://wa.me/5581984442592?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
   };
@@ -447,64 +444,26 @@ export const LandingPage: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [modalTrabalho]);
 
+
+
   return (
     <div className="bg-[var(--paper)] text-[var(--ink)] relative">
-      {/* Engineering Rotating Gears in Background (Low Visibility) */}
-      <BackgroundRotatingGears />
-      
-      {/* 2. Hero Section */}
-      <section className="py-12 md:py-20 relative z-10">
-        <div className="max-w-[1120px] mx-auto px-6">
-          <div className="grid grid-cols-1 md:grid-cols-[0.8fr_1.2fr] gap-10 md:gap-14 items-center">
-            
-            {/* Vitor Portrait 4:5 with Engineering Blueprint Background */}
-            <div className="relative group max-w-[340px] md:max-w-none mx-auto w-full">
-              <div 
-                className="relative block aspect-[4/5] rounded-[16px] border-[1.5px] border-[var(--line)] bg-[#0d2242] overflow-hidden text-[#C9D8EE] shadow-[10px_10px_0_var(--blue)] select-none"
-                aria-label="Vitor Leonardo, Engenheiro Mecânico CREA-PE 1822299490"
-              >
-                {/* Engineering Blueprint CAD Background (Lighter technical background as requested) */}
-                <img 
-                  src={imgBlueprintBg} 
-                  alt="" 
-                  className="absolute inset-0 w-full h-full object-cover opacity-85 brightness-110 contrast-110"
-                  aria-hidden="true"
-                />
-                
-                {/* Technical Blueprint Gradient Overlay */}
-                <div className="absolute inset-0 bg-[#0B2447]/30 mix-blend-multiply pointer-events-none" />
-
-                {/* Vitor portrait */}
-                <img 
-                  src={VITOR_PHOTO_URL} 
-                  alt="Vitor Leonardo, Engenheiro Mecânico CREA-PE 1822299490" 
-                  onError={(e) => {
-                    e.currentTarget.src = imgVitorFallback;
-                  }}
-                  className="absolute inset-0 w-full h-full object-cover z-10 drop-shadow-[0_12px_24px_rgba(0,0,0,0.45)]"
-                />
-
-                {/* Caption overlay with CREA-PE badge */}
-                <div className="absolute left-0 right-0 bottom-0 p-3.5 sm:p-4 bg-gradient-to-t from-[rgba(5,14,28,0.96)] via-[rgba(5,14,28,0.75)] to-transparent text-white text-[13.5px] z-20 flex items-end justify-between gap-2 border-t border-white/10">
-                  <div>
-                    <b className="block font-[family-name:var(--d)] text-[18px] text-white leading-tight">Vitor Leonardo</b>
-                    <span className="text-[#C9D8EE] text-[13px] block">Fundador & Responsável Técnico</span>
-                  </div>
-                  <span className="bg-[#1E5BD8]/35 text-[#93C5FD] border border-[#1E5BD8]/55 text-[11px] font-bold px-2.5 py-1 rounded tracking-wide shadow-xs">
-                    CREA-PE
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Hero Copy */}
+      {/* Hero */}
+      <section className="pt-10 pb-6 md:pt-16 md:pb-8 relative z-10">
+        <div className="max-w-[1160px] mx-auto px-6">
+          <div className="grid grid-cols-1 md:grid-cols-[1.1fr_.9fr] gap-10 md:gap-12 items-end">
             <div>
-              <h1 className="text-[34px] sm:text-[44px] lg:text-[54px] font-extrabold leading-[1.08] tracking-tight">
-                Engenharia mecânica com <em className="not-italic text-[var(--blue)]">segurança</em>, conformidade e precisão.
+              <p className="inline-flex items-center gap-2.5 text-[12px] font-bold tracking-[0.14em] uppercase text-[var(--blue)] mb-4">
+                <span className="w-7 h-[2px] bg-[var(--blue)] rounded-full" aria-hidden="true"></span>
+                Engenharia mecânica · Recife e Pernambuco
+              </p>
+
+              <h1 className="text-[36px] sm:text-[46px] lg:text-[54px] font-extrabold leading-[1.07] tracking-tight max-w-[760px]">
+                Laudos técnicos e ART com <span className="text-[var(--blue)]">responsável técnico</span> que vai até a sua operação.
               </h1>
-              
-              <p className="text-[18px] sm:text-[19px] text-[var(--muted)] max-w-[52ch] my-5 sm:my-7 leading-relaxed font-[family-name:var(--b)]">
-                Laudos, ART e adequação à NR-12 para máquinas pesadas, caminhões munck, guindastes e playgrounds em Pernambuco. Quem vistoria é quem assina.
+
+              <p className="text-[18px] sm:text-[19px] text-[var(--muted)] max-w-[610px] my-5 sm:my-7 leading-relaxed font-[family-name:var(--b)]">
+                Inspeção, adequação NR-12 e documentação técnica para máquinas, munck, guindastes, PMOC e playgrounds. Vistoria no local e ART em até 48 h úteis após a vistoria.
               </p>
 
               <div className="flex flex-wrap gap-3">
@@ -514,45 +473,126 @@ export const LandingPage: React.FC = () => {
                   rel="noopener noreferrer"
                   className="btn-tech wa text-[16px] px-6 py-3"
                 >
-                  Solicitar orçamento via WhatsApp
+                  Solicitar orçamento no WhatsApp
                 </a>
-                <a
-                  href="#servicos"
-                  className="btn-tech text-[16px] px-6 py-3"
-                >
-                  Ver serviços
+                <a href="#servicos" className="btn-tech text-[16px] px-6 py-3">
+                  Ver serviços principais
                 </a>
               </div>
 
-              {/* 3 Proof items */}
-              <div className="flex flex-wrap gap-7 sm:gap-10 mt-8 pt-6 border-t border-[var(--line)] text-[15px] text-[var(--muted)] font-[family-name:var(--b)]">
-                <div>
-                  <b className="block text-[var(--ink)] font-bold text-[16px]">ART em até 48 h úteis</b>
-                  <span>após a vistoria técnica</span>
+              <div className="flex flex-wrap gap-x-7 gap-y-4 mt-8 pt-6 border-t border-[var(--line)] text-[14px] text-[var(--muted)] font-[family-name:var(--b)]">
+                <div className="min-w-[140px]">
+                  <b className="block text-[var(--ink)] font-bold text-[15px]">CREA-PE 1822299490</b>
+                  <span>Responsável técnico</span>
                 </div>
-                <div>
-                  <b className="block text-[var(--ink)] font-bold text-[16px]">Recife e todo o estado</b>
-                  <span>visita técnica no local</span>
+                <div className="min-w-[150px]">
+                  <b className="block text-[var(--ink)] font-bold text-[15px]">ART em até 48 h úteis</b>
+                  <span>Após a vistoria técnica</span>
                 </div>
-                <a href="#avaliacoes" className="hover:text-[var(--blue)] transition-colors block">
-                  <b className="block text-[var(--ink)] font-bold text-[16px]">★ 5,0 no Google</b>
-                  <span>ver avaliações</span>
+                <div className="min-w-[150px]">
+                  <b className="block text-[var(--ink)] font-bold text-[15px]">Recife e todo o estado</b>
+                  <span>Visita técnica no local</span>
+                </div>
+                <a href="#avaliacoes" className="min-w-[140px] hover:text-[var(--blue)] transition-colors block">
+                  <b className="block text-[var(--ink)] font-bold text-[15px]"><span className="text-amber-500">★ 5,0</span> no Google</b>
+                  <span>Avaliações de clientes</span>
                 </a>
               </div>
             </div>
 
+            <div className="relative max-w-[430px] md:max-w-none mx-auto w-full md:ml-auto">
+              <div
+                className="relative block aspect-[4/5] rounded-[18px] border border-[var(--line)] bg-[#E8EEF6] overflow-hidden shadow-[0_10px_30px_rgba(11,31,58,0.08)]"
+                aria-label="Vitor Leonardo, Engenheiro Mecânico CREA-PE 1822299490"
+              >
+                <img
+                  src={VITOR_PHOTO_URL}
+                  alt="Vitor Leonardo, Engenheiro Mecânico CREA-PE 1822299490"
+                  onError={(e) => { e.currentTarget.src = imgVitorFallback; }}
+                  className="absolute inset-0 w-full h-full object-cover object-[center_16%]"
+                />
+                <div className="absolute left-0 right-0 bottom-0 p-5 bg-gradient-to-t from-[rgba(11,31,58,0.92)] via-[rgba(11,31,58,0.55)] to-transparent text-white flex items-end justify-between gap-4">
+                  <div>
+                    <b className="block font-[family-name:var(--d)] text-[24px] text-white leading-tight">Vitor Leonardo</b>
+                    <span className="text-[#D3DFEE] text-[13px] block mt-1">Engenheiro Mecânico · Fundador</span>
+                  </div>
+                  <span className="bg-[#1E5BD8]/30 text-[#DBEAFE] border border-[#93C5FD]/50 text-[11px] font-extrabold px-2.5 py-1.5 rounded-md tracking-wide leading-tight">
+                    CREA-PE<br />1822299490
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Faixa de prova */}
+          <div className="mt-7 bg-[var(--card)] border border-[var(--line)] rounded-[14px] p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="flex gap-3 items-start">
+              <div className="w-[38px] h-[38px] rounded-[9px] bg-[#EEF4FF] text-[var(--blue)] border border-[#D9E6FB] flex items-center justify-center font-extrabold text-[14px] flex-none">✓</div>
+              <div className="text-[14px] text-[var(--muted)] leading-snug"><b className="block text-[var(--ink)] mb-0.5">Quem vistoria assina</b>Responsabilidade técnica direta no laudo e na ART.</div>
+            </div>
+            <div className="flex gap-3 items-start">
+              <div className="w-[38px] h-[38px] rounded-[9px] bg-[#EEF4FF] text-[var(--blue)] border border-[#D9E6FB] flex items-center justify-center font-extrabold text-[12px] flex-none">48h</div>
+              <div className="text-[14px] text-[var(--muted)] leading-snug"><b className="block text-[var(--ink)] mb-0.5">ART em até 48 h úteis</b>Emissão após a vistoria técnica.</div>
+            </div>
+            <div className="flex gap-3 items-start">
+              <div className="w-[38px] h-[38px] rounded-[9px] bg-[#EEF4FF] text-[var(--blue)] border border-[#D9E6FB] flex items-center justify-center font-extrabold text-[12px] flex-none">PE</div>
+              <div className="text-[14px] text-[var(--muted)] leading-snug"><b className="block text-[var(--ink)] mb-0.5">Atendimento em campo</b>Recife, região metropolitana e todo Pernambuco.</div>
+            </div>
+            <div className="flex gap-3 items-start">
+              <div className="w-[38px] h-[38px] rounded-[9px] bg-[#EEF4FF] text-[var(--blue)] border border-[#D9E6FB] flex items-center justify-center font-extrabold text-[14px] flex-none">★</div>
+              <div className="text-[14px] text-[var(--muted)] leading-snug"><b className="block text-[var(--ink)] mb-0.5">Válido para fiscalização</b>Documentação para auditorias e seguradoras.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      {/* Serviços principais */}
+      <section id="servicos" className="py-14 border-t border-[var(--line)] bg-[var(--paper)] relative z-10">
+        <div className="max-w-[1160px] mx-auto px-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <p className="text-[11px] font-bold tracking-[0.16em] uppercase mb-2 text-[var(--blue)]">Serviços principais</p>
+              <h2 className="text-[30px] sm:text-[38px] font-extrabold tracking-tight">O que você precisa regularizar?</h2>
+              <p className="text-[var(--muted)] text-[17px] mt-2 max-w-[650px] leading-relaxed">
+                Os serviços mais procurados, com vistoria no local e documentação técnica pronta para fiscalização.
+              </p>
+            </div>
+            <a href="#catalogo-servicos" className="text-[var(--blue)] font-bold text-[15px] hover:underline shrink-0">Ver todos os serviços →</a>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              { img: imgNr12, tag: 'NR-12 · NR-11', titulo: 'NR-12 & Adequação de Máquinas', desc: 'Apreciação de risco, adequação e laudo para máquinas e equipamentos, com foco em segurança e conformidade legal.', norma: 'NR-12 · NBR ISO 12100', msg: 'Olá, Eng. Vitor Leonardo! Gostaria de um orçamento para NR-12 & Adequação de Máquinas.' },
+              { img: imgMunck, tag: 'NR-11 · NBR 14768', titulo: 'Caminhão Munck & Guindastes', desc: 'Inspeção estrutural, ensaio e laudo técnico para operação segura de içamento e transporte de cargas.', norma: 'NR-11 · NBR 14768 · NBR 8400', msg: 'Olá, Eng. Vitor Leonardo! Gostaria de um orçamento para Caminhão Munck / Guindaste.' },
+              { img: imgPmoc, tag: 'Lei 13.589/2018', titulo: 'PMOC & Climatização', desc: 'Plano de manutenção, operação e controle para sistemas de ar-condicionado, com conformidade sanitária e documental.', norma: 'Lei 13.589/2018 · PMOC', msg: 'Olá, Eng. Vitor Leonardo! Gostaria de um orçamento para PMOC & Climatização.' },
+            ].map((s) => (
+              <article key={s.titulo} className="bg-[var(--card)] border border-[var(--line)] rounded-[16px] overflow-hidden flex flex-col">
+                <div className="h-[190px] bg-[#DCE6F2] relative overflow-hidden">
+                  <img src={s.img} alt={s.titulo} className="w-full h-full object-cover" style={{ filter: 'saturate(.72) brightness(.97)' }} />
+                  <span className="absolute left-3.5 top-3.5 bg-[rgba(11,36,71,0.84)] text-white text-[10px] font-extrabold tracking-[0.08em] px-2.5 py-1.5 rounded-md uppercase">{s.tag}</span>
+                </div>
+                <div className="p-5 flex flex-col gap-2.5 flex-1">
+                  <h3 className="font-[family-name:var(--d)] text-[22px] leading-[1.2] font-extrabold">{s.titulo}</h3>
+                  <p className="text-[var(--muted)] text-[15px] leading-relaxed m-0">{s.desc}</p>
+                  <div className="text-[12px] text-[#6A7E96] font-bold tracking-[0.01em]">{s.norma}</div>
+                  <a href={`https://wa.me/5581984442592?text=${encodeURIComponent(s.msg)}`} target="_blank" rel="noopener noreferrer" className="mt-auto pt-3 text-[var(--blue)] font-bold text-[14px] hover:underline">
+                    Pedir orçamento desse serviço →
+                  </a>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-                  {/* 3. Trabalhos realizados (casos reais) */}
+
+      {/* Trabalhos realizados */}
       {trabalhosReais.length > 0 && (
-        <section id="trabalhos" className="pt-0 pb-12 border-t border-[var(--line)] bg-[var(--paper)] relative z-10">
-          <div className="max-w-[1120px] mx-auto px-6 pt-10">
+        <section id="trabalhos" className="pt-10 pb-12 border-t border-[var(--line)] bg-[var(--paper)] relative z-10">
+          <div className="max-w-[1160px] mx-auto px-6">
             <div className="mb-6">
               <p className="text-[11px] font-bold tracking-[0.14em] uppercase mb-2" style={{ color: 'var(--green)' }}>Casos reais</p>
-              <h2 className="text-[28px] sm:text-[38px] font-extrabold tracking-tight">Trabalhos realizados</h2>
-              <p className="text-[var(--muted)] text-[15.5px] mt-1 max-w-[54ch]">Serviços executados e publicados pela VL Engenharia, com registro técnico e ART.</p>
+              <h2 className="text-[30px] sm:text-[38px] font-extrabold tracking-tight">Trabalhos realizados</h2>
+              <p className="text-[var(--muted)] text-[16px] mt-2 max-w-[54ch]">Serviços executados e publicados pela VL Engenharia, com registro técnico e ART.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {trabalhosReais.map((work, idx) => (
@@ -576,25 +616,18 @@ export const LandingPage: React.FC = () => {
         </section>
       )}
 
-{/* Accessible Modal Dialog for Work Detail */}
+      {/* Modal detalhe trabalho */}
       {modalTrabalho && (
-        <div 
+        <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(5,14,28,0.65)] backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="dialog-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setModalTrabalho(null);
-          }}
+          onClick={(e) => { if (e.target === e.currentTarget) setModalTrabalho(null); }}
         >
           <div className="wk-dialog bg-[var(--card)] text-[var(--ink)] border-[1.5px] border-[var(--line)] rounded-2xl w-full max-w-[580px] max-h-[90vh] overflow-y-auto shadow-2xl">
-            {/* Modal Photo */}
             <div className="wph aspect-video relative overflow-hidden">
-              <img 
-                src={modalTrabalho.item.foto} 
-                alt={modalTrabalho.item.titulo} 
-                className="w-full h-full object-cover"
-              />
+              <img src={modalTrabalho.item.foto} alt={modalTrabalho.item.titulo} className="w-full h-full object-cover" />
               {modalTrabalho.item.badge && (
                 <span className="absolute top-3.5 left-3.5 z-10 bg-[rgba(5,14,28,0.85)] text-[#3DD27A] backdrop-blur-xs text-[12px] font-bold px-3 py-1 rounded-full border border-white/10 flex items-center gap-1.5 shadow-md">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#16A34A] inline-block"></span>
@@ -602,14 +635,10 @@ export const LandingPage: React.FC = () => {
                 </span>
               )}
             </div>
-
             <div className="tx p-6">
               <div className="flex items-start justify-between gap-4">
-                <h3 id="dialog-title" className="text-[22px] font-extrabold leading-snug">
-                  {modalTrabalho.item.titulo}
-                </h3>
+                <h3 id="dialog-title" className="text-[22px] font-extrabold leading-snug">{modalTrabalho.item.titulo}</h3>
               </div>
-
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-[14.5px] my-5 border-y border-[var(--line)] py-4">
                 <dt className="text-[var(--muted)] font-medium">Normas aplicáveis</dt>
                 <dd className="font-semibold text-[var(--ink)]">{modalTrabalho.item.norma}</dd>
@@ -618,42 +647,22 @@ export const LandingPage: React.FC = () => {
                 <dt className="text-[var(--muted)] font-medium">Prazo estimado</dt>
                 <dd className="font-semibold text-[var(--ink)]">{modalTrabalho.item.prazo}</dd>
               </dl>
-
               <div className="mb-6">
                 <h4 className="text-xs uppercase tracking-wider font-bold text-[var(--muted)] mb-2">Resumo do serviço</h4>
-                <p className="text-[var(--muted)] text-[15px] leading-relaxed">
-                  {modalTrabalho.item.resumo}
-                </p>
+                <p className="text-[var(--muted)] text-[15px] leading-relaxed">{modalTrabalho.item.resumo}</p>
               </div>
-
               <div className="flex flex-wrap gap-2.5 pt-2">
-                <a
-                  href={`https://wa.me/5581984442592?text=${encodeURIComponent(
-                    modalTrabalho.item.whatsappMsg || 'Quero orçar o serviço de: ' + modalTrabalho.item.titulo
-                  )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-tech wa text-[14.5px]"
-                >
-                  Orçar este serviço via WhatsApp
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => setModalTrabalho(null)}
-                  className="btn-tech text-[14.5px] ml-auto"
-                >
-                  Fechar
-                </button>
+                <a href={`https://wa.me/5581984442592?text=${encodeURIComponent(modalTrabalho.item.whatsappMsg || 'Quero orçar o serviço de: ' + modalTrabalho.item.titulo)}`} target="_blank" rel="noopener noreferrer" className="btn-tech wa text-[14.5px]">Orçar este serviço via WhatsApp</a>
+                <button type="button" onClick={() => setModalTrabalho(null)} className="btn-tech text-[14.5px] ml-auto">Fechar</button>
               </div>
             </div>
           </div>
         </div>
       )}
 
-      {/* 4. Avaliações no Google (#avaliacoes) */}
+      {/* Avaliações */}
       <section id="avaliacoes" className="pt-2 pb-14 border-t border-[var(--line)] bg-[var(--paper)] relative z-10">
-        <div className="max-w-[1120px] mx-auto px-6">
+        <div className="max-w-[1160px] mx-auto px-6">
           <div className="gg">
             <div>
               <div className="big">{reviewsData.rating}</div>
@@ -667,43 +676,32 @@ export const LandingPage: React.FC = () => {
               <p className="text-[var(--muted)] text-[16px] font-[family-name:var(--b)]">
                 <b className="text-[var(--ink)] font-bold">{reviewsData.user_ratings_total || reviewsData.totalReviews || '12'} avaliações</b> no Google
               </p>
-
             </div>
-
-            {/* Reviews Quotes */}
             <div className="rv">
               {reviewsData.reviews && reviewsData.reviews.length > 0 ? (
                 reviewsData.reviews.slice(0, 3).map((rev, i) => (
                   <blockquote key={rev.id || i} className="py-4 border-b border-[var(--line)]">
-                    <q className="text-[17px] font-[family-name:var(--b)] leading-relaxed">
-                      “{rev.text}”
-                    </q>
-                    <small className="block text-[var(--muted)] text-[13.5px] mt-2">
-                      {rev.author_name || rev.author || 'Cliente Google'} · {rev.relative_time_description || rev.relativeTime || 'recente'}
-                    </small>
+                    <q className="text-[17px] font-[family-name:var(--b)] leading-relaxed">“{rev.text}”</q>
+                    <small className="block text-[var(--muted)] text-[13.5px] mt-2">{rev.author_name || rev.author || 'Cliente Google'} · {rev.relative_time_description || rev.relativeTime || 'recente'}</small>
                   </blockquote>
                 ))
               ) : (
-                <div className="py-8 text-[var(--muted)] text-[15px]">
-                  Nenhum comentário público no momento.
-                </div>
+                <div className="py-8 text-[var(--muted)] text-[15px]">Nenhum comentário público no momento.</div>
               )}
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. Catálogo de serviços por domínio */}
-      <section id="servicos" className="pt-2 pb-14 border-t border-[var(--line)] bg-[var(--paper)] relative z-10">
-        <div className="max-w-[1120px] mx-auto px-6">
+
+      {/* Catálogo completo de serviços */}
+      <section id="catalogo-servicos" className="pt-10 pb-14 border-t border-[var(--line)] bg-[var(--paper)] relative z-10">
+        <div className="max-w-[1160px] mx-auto px-6">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
             <div>
-              <h2 className="text-[28px] sm:text-[38px] font-extrabold tracking-tight">
-                O que a VL inspeciona e certifica
-              </h2>
-              <p className="text-[var(--muted)] text-[16px] mt-1 max-w-[54ch]">
-                Explore nossas áreas de atuação e encontre o serviço técnico ideal para sua necessidade.
-              </p>
+              <p className="text-[11px] font-bold tracking-[0.16em] uppercase mb-2 text-[var(--blue)]">Catálogo completo</p>
+              <h2 className="text-[28px] sm:text-[36px] font-extrabold tracking-tight">O que a VL inspeciona e certifica</h2>
+              <p className="text-[var(--muted)] text-[16px] mt-2 max-w-[54ch]">Explore todas as áreas de atuação e encontre o serviço técnico ideal para sua necessidade.</p>
             </div>
           </div>
 
@@ -732,9 +730,7 @@ export const LandingPage: React.FC = () => {
             </nav>
 
             {DOMINIOS_SERVICOS.filter((dominio) => dominio.id === dominioServicoAtivo).map((dominio) => {
-              const servicosDoDominio = SERVICOS_LISTA.filter((serv) =>
-                dominio.categorias.some((categoriaId) => categoriaId === serv.id)
-              );
+              const servicosDoDominio = SERVICOS_LISTA.filter((serv) => dominio.categorias.some((categoriaId) => categoriaId === serv.id));
               return (
                 <div key={dominio.id} className="min-w-0">
                   <div className="mb-4">
@@ -751,40 +747,19 @@ export const LandingPage: React.FC = () => {
                             <div className="min-w-0 flex-1">
                               <h4 className="font-semibold text-[16px] text-[var(--ink)]">{serv.nome}</h4>
                               <div className="mt-1.5">
-                                <span className="font-[family-name:var(--b)] font-semibold text-[12px] bg-[var(--card)] border border-[var(--line)] rounded px-2 py-0.5 inline-block text-[var(--muted)]">
-                                  {serv.norma}
-                                </span>
+                                <span className="font-[family-name:var(--b)] font-semibold text-[12px] bg-[var(--card)] border border-[var(--line)] rounded px-2 py-0.5 inline-block text-[var(--muted)]">{serv.norma}</span>
                               </div>
                               <p className="text-[14px] text-[var(--muted)] m-0 mt-2 leading-relaxed">{serv.descricao}</p>
                             </div>
                             <div className="flex items-center gap-3 sm:shrink-0">
-                              <button
-                                type="button"
-                                onClick={() => toggleExpandServico(index)}
-                                aria-expanded={isExpanded}
-                                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--blue)] hover:underline"
-                              >
+                              <button type="button" onClick={() => toggleExpandServico(index)} aria-expanded={isExpanded} className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--blue)] hover:underline">
                                 <span className={`inline-block text-lg leading-none transition-transform ${isExpanded ? 'rotate-45' : ''}`}>+</span>
                                 {isExpanded ? 'Ocultar serviços' : `Ver ${serv.subtipos.length} serviços`}
                               </button>
-                              <a
-                                href={`https://wa.me/5581984442592?text=${encodeURIComponent('Quero orçar: ' + serv.nome)}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="btn-tech wa sm text-[13px]"
-                              >
-                                Orçar
-                              </a>
+                              <a href={`https://wa.me/5581984442592?text=${encodeURIComponent('Quero orçar: ' + serv.nome)}`} target="_blank" rel="noopener noreferrer" className="btn-tech wa sm text-[13px]">Orçar</a>
                             </div>
                           </div>
-
-                          <div
-                            className="grid transition-all duration-300 ease-in-out"
-                            style={{
-                              gridTemplateRows: isExpanded ? '1fr' : '0fr',
-                              opacity: isExpanded ? 1 : 0
-                            }}
-                          >
+                          <div className="grid transition-all duration-300 ease-in-out" style={{ gridTemplateRows: isExpanded ? '1fr' : '0fr', opacity: isExpanded ? 1 : 0 }}>
                             <div className="overflow-hidden">
                               <div className="pt-3 pb-1 pl-3 sm:pl-5 border-l-2 border-[var(--blue)]/35 mt-3 space-y-3">
                                 {serv.subtipos.map((sub, sIdx) => (
@@ -796,14 +771,7 @@ export const LandingPage: React.FC = () => {
                                       </div>
                                       <p className="text-[13px] text-[var(--muted)] m-0 leading-relaxed font-[family-name:var(--b)]">{sub.detalhe}</p>
                                     </div>
-                                    <a
-                                      href={`https://wa.me/5581984442592?text=${encodeURIComponent(
-                                        'Olá, Eng. Vitor Leonardo! Gostaria de um orçamento para: ' + sub.nome + ' (' + sub.normaRef + ')'
-                                      )}`}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="text-[13px] font-semibold text-[var(--blue)] hover:underline whitespace-nowrap self-start sm:self-auto flex items-center gap-1 transition-colors"
-                                    >
+                                    <a href={`https://wa.me/5581984442592?text=${encodeURIComponent('Olá, Eng. Vitor Leonardo! Gostaria de um orçamento para: ' + sub.nome + ' (' + sub.normaRef + ')')}`} target="_blank" rel="noopener noreferrer" className="text-[13px] font-semibold text-[var(--blue)] hover:underline whitespace-nowrap self-start sm:self-auto flex items-center gap-1 transition-colors">
                                       <span>Orçar</span><span aria-hidden="true">→</span>
                                     </a>
                                   </div>
@@ -822,96 +790,52 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 6. Como Funciona (3 Passos) */}
+
+      {/* Como funciona */}
       <section id="processo" className="py-16 border-t border-[var(--line)] bg-[var(--card)] relative z-10">
-        <div className="max-w-[1120px] mx-auto px-6">
-          <div className="mb-10">
-            <h2 className="text-[28px] sm:text-[38px] font-extrabold tracking-tight">
-              Da primeira mensagem ao laudo em mãos
-            </h2>
-          </div>
+        <div className="max-w-[1160px] mx-auto px-6">
+          <p className="text-[11px] font-bold tracking-[0.16em] uppercase mb-2 text-[var(--blue)]">Como funciona</p>
+          <h2 className="text-[30px] sm:text-[38px] font-extrabold tracking-tight mb-2">Do contato à documentação pronta</h2>
+          <p className="text-[var(--muted)] text-[17px] mb-8 max-w-[620px] leading-relaxed">Um processo simples, com responsabilidade técnica em cada etapa.</p>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="space-y-3">
-              <div className="w-[34px] h-[34px] rounded-full bg-[var(--blue)] text-[var(--onblue)] font-[family-name:var(--d)] font-bold text-[16px] flex items-center justify-center">
-                1
-              </div>
-              <h3 className="text-[20px] font-bold">Você descreve o equipamento</h3>
-              <p className="text-[var(--muted)] text-[15.5px] leading-relaxed">
-                Pelo WhatsApp ou formulário. Respondemos com escopo e valor no mesmo dia útil.
-              </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 border border-[var(--line)] rounded-[16px] overflow-hidden bg-[var(--paper)]">
+            <div className="p-7 md:border-r border-b md:border-b-0 border-[var(--line)]">
+              <div className="text-[13px] font-extrabold text-[var(--blue)] tracking-[0.06em] mb-3">01</div>
+              <h3 className="text-[22px] font-bold font-[family-name:var(--d)] mb-2">Contato pelo WhatsApp</h3>
+              <p className="text-[var(--muted)] text-[15px] leading-relaxed">Você explica o equipamento, a demanda e o local. Recebe orientação inicial e orçamento.</p>
             </div>
-
-            <div className="space-y-3">
-              <div className="w-[34px] h-[34px] rounded-full bg-[var(--blue)] text-[var(--onblue)] font-[family-name:var(--d)] font-bold text-[16px] flex items-center justify-center">
-                2
-              </div>
-              <h3 className="text-[20px] font-bold">Vistoria no local</h3>
-              <p className="text-[var(--muted)] text-[15.5px] leading-relaxed">
-                O engenheiro vai até a obra, fábrica ou condomínio, mede, testa e fotografa.
-              </p>
+            <div className="p-7 md:border-r border-b md:border-b-0 border-[var(--line)]">
+              <div className="text-[13px] font-extrabold text-[var(--blue)] tracking-[0.06em] mb-3">02</div>
+              <h3 className="text-[22px] font-bold font-[family-name:var(--d)] mb-2">Vistoria técnica no local</h3>
+              <p className="text-[var(--muted)] text-[15px] leading-relaxed">Inspeção presencial com critérios normativos, registro fotográfico e avaliação técnica.</p>
             </div>
-
-            <div className="space-y-3">
-              <div className="w-[34px] h-[34px] rounded-full bg-[var(--blue)] text-[var(--onblue)] font-[family-name:var(--d)] font-bold text-[16px] flex items-center justify-center">
-                3
-              </div>
-              <h3 className="text-[20px] font-bold">Laudo e ART digitais</h3>
-              <p className="text-[var(--muted)] text-[15.5px] leading-relaxed">
-                Documento assinado, com QR Code de autenticação, em até 48 horas úteis.
-              </p>
+            <div className="p-7">
+              <div className="text-[13px] font-extrabold text-[var(--blue)] tracking-[0.06em] mb-3">03</div>
+              <h3 className="text-[22px] font-bold font-[family-name:var(--d)] mb-2">Laudo + ART</h3>
+              <p className="text-[var(--muted)] text-[15px] leading-relaxed">Entrega da documentação técnica e emissão da ART no CREA-PE, pronta para fiscalização e seguradora.</p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 7. Dúvidas Frequentes */}
+      {/* FAQ */}
       <section id="faq" className="py-14 border-t border-[var(--line)] bg-[var(--paper)] relative z-10">
-        <div className="max-w-[1120px] mx-auto px-6">
+        <div className="max-w-[1160px] mx-auto px-6">
           <div className="mb-8">
-            <h2 className="text-[28px] sm:text-[38px] font-extrabold tracking-tight">
-              Dúvidas frequentes
-            </h2>
+            <h2 className="text-[30px] sm:text-[38px] font-extrabold tracking-tight">Dúvidas frequentes</h2>
           </div>
-
           <div className="space-y-0">
             {FAQ_ITENS.map((item, idx) => {
               const isOpen = !!faqAberto[idx];
               return (
-                <div 
-                  key={idx}
-                  className="border-b border-[var(--line)] first:border-t-2 first:border-[var(--ink)] py-4 transition-colors"
-                >
-                  <button
-                    type="button"
-                    onClick={() => toggleFaq(idx)}
-                    aria-expanded={isOpen}
-                    className="w-full text-left font-[family-name:var(--d)] font-bold text-[17px] sm:text-[18px] flex items-center justify-between gap-4 select-none cursor-pointer group"
-                  >
-                    <span className="text-[var(--ink)] group-hover:text-[var(--blue)] transition-colors leading-snug">
-                      {item.pergunta}
-                    </span>
-                    <span 
-                      className={`text-[var(--blue)] text-[24px] font-semibold leading-none transition-transform duration-300 inline-block select-none flex-none ${
-                        isOpen ? 'rotate-45' : 'rotate-0'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      +
-                    </span>
+                <div key={idx} className="border-b border-[var(--line)] first:border-t-2 first:border-[var(--ink)] py-4 transition-colors">
+                  <button type="button" onClick={() => toggleFaq(idx)} aria-expanded={isOpen} className="w-full text-left font-[family-name:var(--d)] font-bold text-[17px] sm:text-[18px] flex items-center justify-between gap-4 select-none cursor-pointer group">
+                    <span className="text-[var(--ink)] group-hover:text-[var(--blue)] transition-colors leading-snug">{item.pergunta}</span>
+                    <span className={`text-[var(--blue)] text-[24px] font-semibold leading-none transition-transform duration-300 inline-block select-none flex-none ${isOpen ? 'rotate-45' : 'rotate-0'}`} aria-hidden="true">+</span>
                   </button>
-
-                  <div 
-                    className="grid transition-all duration-300 ease-in-out"
-                    style={{
-                      gridTemplateRows: isOpen ? '1fr' : '0fr',
-                      opacity: isOpen ? 1 : 0
-                    }}
-                  >
+                  <div className="grid transition-all duration-300 ease-in-out" style={{ gridTemplateRows: isOpen ? '1fr' : '0fr', opacity: isOpen ? 1 : 0 }}>
                     <div className="overflow-hidden">
-                      <p className="mt-3 text-[var(--muted)] text-[15px] sm:text-[15.5px] max-w-[68ch] leading-relaxed">
-                        {item.resposta}
-                      </p>
+                      <p className="mt-3 text-[var(--muted)] text-[15px] sm:text-[15.5px] max-w-[68ch] leading-relaxed">{item.resposta}</p>
                     </div>
                   </div>
                 </div>
@@ -921,100 +845,56 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 8. Contato & Formulário */}
+      {/* Contato */}
       <section id="contato" className="py-14 border-t border-[var(--line)] bg-[var(--paper)] relative z-10">
-        <div className="max-w-[1120px] mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
-          
+        <div className="max-w-[1160px] mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
           <div>
-            <h2 className="text-[28px] sm:text-[38px] font-extrabold tracking-tight mb-3">
-              Conte o que precisa inspecionar
-            </h2>
-            <p className="text-[var(--muted)] text-[16.5px] max-w-[42ch] leading-relaxed">
-              Informe o equipamento e a cidade. A proposta volta em horário comercial.
-            </p>
+            <p className="text-[11px] font-bold tracking-[0.16em] uppercase mb-2 text-[var(--blue)]">Contato</p>
+            <h2 className="text-[30px] sm:text-[38px] font-extrabold tracking-tight mb-3">Conte o que precisa inspecionar</h2>
+            <p className="text-[var(--muted)] text-[17px] max-w-[42ch] leading-relaxed">Informe o equipamento e a cidade. A proposta volta em horário comercial.</p>
 
             <div className="mt-7 space-y-3 font-semibold text-[15.5px]">
-              <div>
-                <a
-                  href="https://wa.me/5581984442592"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[var(--blue)] flex items-center gap-2"
-                >
-                  WhatsApp: (81) 98444-2592
-                </a>
-              </div>
-              <div>
-                <a
-                  href="mailto:atendimento@vlengenhariamecanica.com.br"
-                  className="hover:text-[var(--blue)] flex items-center gap-2"
-                >
-                  atendimento@vlengenhariamecanica.com.br
-                </a>
-              </div>
-              <div>
-                <a
-                  href="https://instagram.com/vlengenharia.mec"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[var(--blue)] flex items-center gap-2"
-                >
-                  @vlengenharia.mec
-                </a>
-              </div>
+              <div><a href="https://wa.me/5581984442592" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--blue)] flex items-center gap-2">WhatsApp: (81) 98444-2592</a></div>
+              <div><a href="mailto:atendimento@vlengenhariamecanica.com.br" className="hover:text-[var(--blue)] flex items-center gap-2">atendimento@vlengenhariamecanica.com.br</a></div>
+              <div><a href="https://instagram.com/vlengenharia.mec" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--blue)] flex items-center gap-2">@vlengenharia.mec</a></div>
+            </div>
+
+            <div className="mt-8 p-5 bg-[var(--card)] border border-[var(--line)] rounded-xl">
+              <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-[var(--muted)] mb-2">Área de atendimento</p>
+              <p className="text-[15px] text-[var(--ink)] font-semibold">Recife, Região Metropolitana e todo Pernambuco.</p>
+              <p className="text-[14px] text-[var(--muted)] mt-1">Visita técnica no local. ART emitida no CREA-PE.</p>
             </div>
           </div>
 
-          {/* Form */}
-          <form 
-            onSubmit={handleSendContact}
-            className="bg-[var(--card)] border-[1.5px] border-[var(--line)] rounded-xl p-6 sm:p-7 space-y-4"
-          >
+          <form onSubmit={handleSendContact} className="bg-[var(--card)] border-[1.5px] border-[var(--line)] rounded-xl p-6 sm:p-7 space-y-4">
             <label className="block text-[14.5px] font-semibold">
               <span className="mb-1 block">Seu nome</span>
-              <input
-                type="text"
-                value={formNome}
-                onChange={(e) => setFormNome(e.target.value)}
-                required
-                placeholder="João da Silva"
-                className="w-full font-[family-name:var(--b)] text-[15.5px] p-2.5 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)]"
-              />
+              <input type="text" value={formNome} onChange={(e) => setFormNome(e.target.value)} required placeholder="João da Silva" className="w-full font-[family-name:var(--b)] text-[15.5px] p-2.5 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)]" />
             </label>
-
             <label className="block text-[14.5px] font-semibold">
               <span className="mb-1 block">Serviço</span>
-              <select
-                value={formServico}
-                onChange={(e) => setFormServico(e.target.value)}
-                className="w-full font-[family-name:var(--b)] text-[15.5px] p-2.5 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)]"
-              >
-                {SERVICOS_LISTA.map((s, idx) => (
-                  <option key={idx} value={s.nome}>{s.nome}</option>
-                ))}
+              <select value={formServico} onChange={(e) => setFormServico(e.target.value)} className="w-full font-[family-name:var(--b)] text-[15.5px] p-2.5 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)]">
+                {SERVICOS_LISTA.map((s, idx) => (<option key={idx} value={s.nome}>{s.nome}</option>))}
               </select>
             </label>
-
             <label className="block text-[14.5px] font-semibold">
               <span className="mb-1 block">Equipamento e cidade</span>
-              <textarea
-                value={formMensagem}
-                onChange={(e) => setFormMensagem(e.target.value)}
-                rows={3}
-                required
-                placeholder="Ex: Munck 12 t, Jaboatão dos Guararapes"
-                className="w-full font-[family-name:var(--b)] text-[15.5px] p-2.5 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)]"
-              />
+              <textarea value={formMensagem} onChange={(e) => setFormMensagem(e.target.value)} rows={3} required placeholder="Ex: Munck 12 t, Jaboatão dos Guararapes" className="w-full font-[family-name:var(--b)] text-[15.5px] p-2.5 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)]" />
             </label>
-
-            <button
-              type="submit"
-              className="btn-tech wa w-full justify-center text-[15.5px] py-3 mt-2"
-            >
-              Enviar pelo WhatsApp
-            </button>
+            <button type="submit" className="btn-tech wa w-full justify-center text-[15.5px] py-3 mt-2">Enviar pelo WhatsApp</button>
           </form>
+        </div>
+      </section>
 
+      {/* CTA final */}
+      <section className="py-12 border-t border-[#17345D] bg-[var(--navy)] text-white relative z-10">
+        <div className="max-w-[1160px] mx-auto px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div>
+            <p className="text-[11px] font-bold tracking-[0.16em] uppercase mb-2 text-[#93C5FD]">Próximo passo</p>
+            <h2 className="text-[30px] sm:text-[38px] font-extrabold tracking-tight text-white mb-2">Precisa regularizar um equipamento?</h2>
+            <p className="text-[#C5D6EA] text-[17px] max-w-[640px]">Fale direto com o engenheiro responsável técnico e receba orientação sobre o laudo adequado.</p>
+          </div>
+          <a href="https://wa.me/5581984442592?text=Ol%C3%A1%2C%20quero%20um%20or%C3%A7amento." target="_blank" rel="noopener noreferrer" className="btn-tech wa text-[16px] px-6 py-3 shrink-0">Solicitar orçamento no WhatsApp</a>
         </div>
       </section>
 
