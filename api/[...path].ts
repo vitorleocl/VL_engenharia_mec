@@ -850,7 +850,8 @@ async function trabalhosPublicados(res: ServerResponse): Promise<void> {
         prazo: 'ART registrada no CREA-PE',
         resumo: anonimo && p.resumo ? pubLimpar(p.resumo, termos) : `${titulo}, com vistoria em campo, registro fotográfico e ART registrada no CREA-PE.`,
         local,
-        ...(typeof p.foto === 'string' && /^https:\/\//.test(p.foto) ? { foto: p.foto } : {}),
+        // Link https (Storage) ou imagem do próprio site, como as fotos de laudo em /assets/laudos/...
+        ...(typeof p.foto === 'string' && (/^https:\/\//.test(p.foto) || /^\/(?!\/)[\w\-./%]+\.(?:jpe?g|png|webp|gif)$/i.test(p.foto)) ? { foto: p.foto } : {}),
         ...(p.categoriaFoto ? { categoriaFoto: String(p.categoriaFoto) } : {}),
         publicadoEm: String(p.publicadoEm || l.publicadoNoSiteEm || l.atualizadoEm || ''),
       };
