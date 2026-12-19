@@ -900,25 +900,26 @@ export default async function handler(request: IncomingMessage, response: Server
     }
 
     // Upload de imagem para "Trabalhos publicados" (server-side -> Firebase Storage).
-    if (caminho === '/api/trabalhos-publicados/imagem' && metodo === 'POST') {
+    // Também aceita /api/trabalhos-publicados-imagem (um segmento, como as demais rotas na Vercel).
+    if ((caminho === '/api/trabalhos-publicados/imagem' || caminho === '/api/trabalhos-publicados-imagem') && metodo === 'POST') {
       try {
-        const body = await lerCorpo(req);
+        const body = await lerCorpo(request);
         const { dataUrl, nomeArquivo, trabalhoId } = body || {};
-        if (!dataUrl || typeof dataUrl !== 'string') { responder(res, 400, { error: 'Imagem não enviada.' }); return; }
+        if (!dataUrl || typeof dataUrl !== 'string') { responder(response, 400, { error: 'Imagem não enviada.' }); return; }
         const match = dataUrl.match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,(.+)$/i);
-        if (!match) { responder(res, 400, { error: 'Formato de imagem inválido. Utilize JPG, PNG ou WebP.' }); return; }
+        if (!match) { responder(response, 400, { error: 'Formato de imagem inválido. Utilize JPG, PNG ou WebP.' }); return; }
         const extRaw = match[1].toLowerCase();
         const ext = extRaw === 'jpeg' ? 'jpg' : extRaw;
         const buffer = Buffer.from(match[2], 'base64');
-        if (!buffer.length || buffer.length > 10 * 1024 * 1024) { responder(res, 400, { error: 'A imagem deve ter no máximo 10 MB.' }); return; }
+        if (!buffer.length || buffer.length > 10 * 1024 * 1024) { responder(response, 400, { error: 'A imagem deve ter no máximo 10 MB.' }); return; }
         const safeId = sanitizeSafeId(String(trabalhoId || `trab-${Date.now()}`)) || `trab-${Date.now()}`;
         const safeName = String(nomeArquivo || `${safeId}.${ext}`).replace(/[^\w.\-() ]+/g, '_').slice(0, 120);
         const objectName = `trabalhos-publicados/${safeId}/${Date.now()}-${safeName.endsWith('.' + ext) ? safeName : safeName + '.' + ext}`;
         const url = await uploadBufferToFirebaseStorage(buffer, objectName, `image/${ext === 'jpg' ? 'jpeg' : ext}`);
-        responder(res, 200, { success: true, url, nomeArquivo: safeName });
+        responder(response, 200, { success: true, url, nomeArquivo: safeName });
         return;
       } catch (err: any) {
-        responder(res, 500, { error: err?.message || 'Falha ao enviar imagem.' });
+        responder(response, 500, { error: err?.message || 'Falha ao enviar imagem.' });
         return;
       }
     }

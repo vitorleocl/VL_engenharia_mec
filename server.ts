@@ -337,7 +337,7 @@ app.post("/api/trabalhos-publicados", (req, res) => {
 
 const TRABALHOS_IMG_DIR = path.join(process.cwd(), "data", "uploads", "trabalhos");
 
-app.post("/api/trabalhos-publicados/imagem", (req, res) => {
+app.post(["/api/trabalhos-publicados/imagem", "/api/trabalhos-publicados-imagem"], (req, res) => {
   try {
     const { dataUrl, nomeArquivo, trabalhoId } = req.body || {};
     if (!dataUrl || typeof dataUrl !== "string") {

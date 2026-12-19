@@ -248,7 +248,7 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
       let finalUrl = dataUrl;
 
       try {
-        const resp = await fetch('/api/trabalhos-publicados/imagem', {
+        const resp = await fetch('/api/trabalhos-publicados-imagem', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -312,7 +312,7 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
       if (!usarImagemPadrao && fotoPublica && fotoPublica.startsWith('data:image/')) {
         // Garante URL pública (Storage) para a imagem aparecer no site em produção.
         try {
-          const resp = await fetch('/api/trabalhos-publicados/imagem', {
+          const resp = await fetch('/api/trabalhos-publicados-imagem', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ dataUrl: fotoPublica, nomeArquivo: `trabalho-${laudo.id}.jpg`, trabalhoId: laudo.id }),
@@ -320,7 +320,13 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
           const j = await resp.json().catch(() => ({}));
           if (resp.ok && j?.url && typeof j.url === 'string') fotoPublica = j.url;
         } catch {
-          // mantém a imagem selecionada (fallback)
+          // tratado logo abaixo
+        }
+        if (fotoPublica.startsWith('data:image/')) {
+          // O site só exibe fotos com link https (Storage). Sem isso, a página usaria a imagem padrão.
+          setErro('Não foi possível enviar a foto escolhida ao site. Verifique a conexão e tente publicar de novo.');
+          setPublicando(false);
+          return;
         }
       }
 
