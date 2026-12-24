@@ -304,6 +304,39 @@ async function mcpDocumento(caminho: string): Promise<any | null> {
   return doc;
 }
 
+function mcpValorFirestore(v: any): any {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (typeof v === 'boolean') return { booleanValue: v };
+  if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (typeof v === 'string') return { stringValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(mcpValorFirestore) } };
+  if (typeof v === 'object') {
+    return { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, mcpValorFirestore(x)])) } };
+  }
+  return { stringValue: String(v) };
+}
+
+/** Grava campos de um documento do Firestore via REST (conta de serviço). */
+async function mcpSalvarDocumento(caminho: string, campos: Record<string, any>): Promise<void> {
+  const projeto = process.env.FIREBASE_PROJECT_ID || MCP_PROJETO_PADRAO;
+  const banco = process.env.FIRESTORE_DATABASE_ID || MCP_BANCO_PADRAO;
+  const token = await mcpAcesso();
+  const u = new URL(`https://firestore.googleapis.com/v1/projects/${projeto}/databases/${encodeURIComponent(banco)}/documents/${caminho}`);
+  for (const campo of Object.keys(campos)) u.searchParams.append('updateMask.fieldPaths', campo);
+  const r = await fetch(u, {
+    method: 'PATCH',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      fields: Object.fromEntries(Object.entries(campos).map(([k, v]) => [k, mcpValorFirestore(v)])),
+    }),
+  });
+  if (!r.ok) {
+    const j: any = await r.json().catch(() => ({}));
+    throw new Error(j?.error?.message || `Firestore respondeu ${r.status} ao gravar ${caminho}.`);
+  }
+  mcpCache.delete('doc:' + caminho);
+}
+
 /** Catálogo de serviços e subtipos: o salvo no site (Firestore) ou, se não houver, o padrão do código. */
 async function mcpServicos(): Promise<{ origem: string; servicos: any[] }> {
   const d = await mcpDocumento('configuracoes/servicosCatalogo');
@@ -829,9 +862,21 @@ function pubLimpar(texto: any, termos: any[] = []): string {
     .replace(/\(\s*[,/·-]?\s*\)/g, '').replace(/(?:\s*[·•|,-]\s*){2,}/g, ' · ').replace(/\s+([,.;:)])/g, '$1')
     .replace(/^\s*[·•|,;:-]\s*|\s*[·•|,;:-]\s*$/g, '').replace(/\s{2,}/g, ' ').trim();
 }
+const FOTO_PUBLICA = /^https:\/\//;
+const FOTO_LOCAL = /^\/(?!\/)[\w\-./%]+\.(?:jpe?g|png|webp|gif)$/i;
+const fotoPublicaValida = (foto: any) =>
+  typeof foto === 'string' && (FOTO_PUBLICA.test(foto) || FOTO_LOCAL.test(foto));
+
 async function trabalhosPublicados(res: ServerResponse): Promise<void> {
   const laudos = await mcpColecao('laudos');
-  const trabalhos = laudos
+  let docLivres: any = null;
+  try {
+    docLivres = await mcpDocumento('configuracoes/trabalhosRealizados');
+  } catch (erro) {
+    console.warn('[API] Não foi possível ler trabalhos realizados:', erro);
+  }
+
+  const deLaudos = laudos
     .filter((l) => l.publicadoNoSite === true)
     .map((l) => {
       const p = (l.publicacaoSite && typeof l.publicacaoSite === 'object') ? l.publicacaoSite : {};
@@ -842,6 +887,7 @@ async function trabalhosPublicados(res: ServerResponse): Promise<void> {
       return {
         id: String(l.id),
         laudoId: String(l.id),
+        tipoPublicacao: 'laudo',
         anonimo: true,
         titulo,
         badge: pubLimpar(p.badge || 'Laudo emitido', termos),
@@ -851,14 +897,62 @@ async function trabalhosPublicados(res: ServerResponse): Promise<void> {
         resumo: anonimo && p.resumo ? pubLimpar(p.resumo, termos) : `${titulo}, com vistoria em campo, registro fotográfico e ART registrada no CREA-PE.`,
         local,
         // Link https (Storage) ou imagem do próprio site, como as fotos de laudo em /assets/laudos/...
-        ...(typeof p.foto === 'string' && (/^https:\/\//.test(p.foto) || /^\/(?!\/)[\w\-./%]+\.(?:jpe?g|png|webp|gif)$/i.test(p.foto)) ? { foto: p.foto } : {}),
+        ...(fotoPublicaValida(p.foto) ? { foto: p.foto } : {}),
         ...(p.categoriaFoto ? { categoriaFoto: String(p.categoriaFoto) } : {}),
         publicadoEm: String(p.publicadoEm || l.publicadoNoSiteEm || l.atualizadoEm || ''),
       };
-    })
+    });
+
+  // Publicações independentes (imagem + título + normas + descrição), feitas na aba
+  // "Trabalhos Realizados" da Central de Laudos — não exigem um laudo cadastrado.
+  const deLivres = (Array.isArray(docLivres?.publicacoes) ? docLivres.publicacoes : [])
+    .filter((p: any) => p && p.id && p.titulo)
+    .map((p: any) => ({
+      id: String(p.id),
+      tipoPublicacao: 'livre',
+      anonimo: true,
+      titulo: pubLimpar(p.titulo) || 'Trabalho Realizado',
+      badge: pubLimpar(p.badge || 'Trabalho Realizado'),
+      norma: pubLimpar(p.norma || 'CREA-PE'),
+      escopo: pubLimpar(p.escopo || 'Trabalho técnico executado'),
+      prazo: '',
+      resumo: pubLimpar(p.resumo || ''),
+      ...(fotoPublicaValida(p.foto) ? { foto: p.foto } : {}),
+      ...(p.categoriaFoto ? { categoriaFoto: String(p.categoriaFoto) } : {}),
+      publicadoEm: String(p.publicadoEm || ''),
+    }));
+
+  const trabalhos = [...deLivres, ...deLaudos]
     .sort((a, b) => b.publicadoEm.localeCompare(a.publicadoEm));
   res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
   responder(res, 200, { trabalhos });
+}
+
+async function salvarTrabalhosPublicados(req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const body = await lerCorpo(req);
+  const { trabalho, trabalhos, removerId } = body || {};
+  const doc = await mcpDocumento('configuracoes/trabalhosRealizados').catch(() => ({}));
+  let atual: any[] = Array.isArray(doc?.publicacoes) ? doc.publicacoes : [];
+
+  if (Array.isArray(trabalhos)) {
+    atual = trabalhos.filter((t: any) => t && t.id);
+  } else if (removerId) {
+    atual = atual.filter((t: any) => String(t?.id) !== String(removerId));
+  } else if (trabalho && trabalho.id) {
+    atual = [
+      trabalho,
+      ...atual.filter((t: any) => String(t?.id) !== String(trabalho.id)),
+    ];
+  } else {
+    responder(res, 400, { error: "Envie 'trabalho', 'trabalhos' ou 'removerId'." });
+    return;
+  }
+
+  await mcpSalvarDocumento('configuracoes/trabalhosRealizados', {
+    publicacoes: atual,
+    atualizadoEm: new Date().toISOString(),
+  });
+  responder(res, 200, { success: true, trabalhos: atual });
 }
 
 export default async function handler(request: IncomingMessage, response: ServerResponse): Promise<void> {
@@ -893,6 +987,10 @@ export default async function handler(request: IncomingMessage, response: Server
     }
     if (caminho === '/api/trabalhos-publicados' && metodo === 'GET') {
       await trabalhosPublicados(response);
+      return;
+    }
+    if (caminho === '/api/trabalhos-publicados' && metodo === 'POST') {
+      await salvarTrabalhosPublicados(request, response);
       return;
     }
     if (caminho === '/api/proxy-image' && metodo === 'GET') {

@@ -16,7 +16,9 @@ import {
   Globe,
   Send,
   Film,
-  Paperclip
+  Paperclip,
+  Image as ImageIcon,
+  FileText
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
@@ -27,6 +29,7 @@ import { RenomearLaudoModal } from './RenomearLaudoModal';
 import { EnviarLaudoClienteModal } from './EnviarLaudoClienteModal';
 import { AnexosVerificacaoModal } from './AnexosVerificacaoModal';
 import { Laudo, TrabalhoPublicadoSite } from '../../types';
+import { TrabalhosRealizadosView } from './TrabalhosRealizadosView';
 import { resolverUrlPdfVisualizacao } from '../../lib/pdfStorage';
 import { ref as storageRef, uploadString, getDownloadURL } from 'firebase/storage';
 import { storage } from '../../lib/firebase';
@@ -49,6 +52,9 @@ export const LaudosCentralView: React.FC = () => {
   // Search & Status Filter
   const [busca, setBusca] = useState('');
   const [statusFiltro, setStatusFiltro] = useState<'' | 'ART' | 'Em' | 'Aguard'>('');
+  const [abaCentral, setAbaCentral] = useState<'laudos' | 'trabalhos'>(
+    searchParams.get('aba') === 'trabalhos' ? 'trabalhos' : 'laudos'
+  );
 
   // Modals
   const [modalNovoAberto, setModalNovoAberto] = useState(searchParams.get('novo') === '1');
@@ -120,6 +126,7 @@ export const LaudosCentralView: React.FC = () => {
     if (!isCliente && searchParams.get('novo') === '1') {
       setModalNovoAberto(true);
     }
+    setAbaCentral(searchParams.get('aba') === 'trabalhos' ? 'trabalhos' : 'laudos');
     const st = searchParams.get('status');
     if (st === 'ART' || st === 'finalizado') {
       setStatusFiltro('ART');
@@ -456,6 +463,44 @@ export const LaudosCentralView: React.FC = () => {
         )}
       </div>
 
+      {/* Menu horizontal da Central de Laudos */}
+      <nav aria-label="Seções da Central de Laudos" className="flex w-full gap-2 overflow-x-auto border-b border-[var(--line)]">
+        <button
+          type="button"
+          onClick={() => {
+            setAbaCentral('laudos');
+            setSearchParams({});
+          }}
+          aria-current={abaCentral === 'laudos' ? 'page' : undefined}
+          className={`inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-4 text-sm font-bold transition-colors ${
+            abaCentral === 'laudos'
+              ? 'border-[var(--blue)] text-[var(--blue)]'
+              : 'border-transparent text-[var(--muted)] hover:border-[var(--blue)] hover:text-[var(--ink)]'
+          }`}
+        >
+          <FileText className="w-4 h-4" /> Central de Laudos
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setAbaCentral('trabalhos');
+            setSearchParams({ aba: 'trabalhos' });
+          }}
+          aria-current={abaCentral === 'trabalhos' ? 'page' : undefined}
+          className={`inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-4 text-sm font-bold transition-colors ${
+            abaCentral === 'trabalhos'
+              ? 'border-[var(--blue)] text-[var(--blue)]'
+              : 'border-transparent text-[var(--muted)] hover:border-[var(--blue)] hover:text-[var(--ink)]'
+          }`}
+        >
+          <ImageIcon className="w-4 h-4" /> Trabalhos Realizados
+        </button>
+      </nav>
+
+      {abaCentral === 'trabalhos' ? (
+        <TrabalhosRealizadosView onToast={showToast} />
+      ) : (
+        <>
       {/* Filter and Search Bar */}
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="relative flex-1 min-w-[240px] max-w-sm">
@@ -1194,6 +1239,8 @@ export const LaudosCentralView: React.FC = () => {
         onClose={() => setLaudoParaPublicar(null)}
         onConfirm={handleConfirmarPublicarNoSite}
       />
+        </>
+      )}
 
     </div>
   );

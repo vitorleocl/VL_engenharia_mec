@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useData } from '../../context/DataContext';
 import { removerIdentificadores, resumoPublicoPadrao } from '../../lib/anonimizarPublicacao';
 import reviewsDataJson from '../../data/googleReviews.json';
 
@@ -137,44 +138,75 @@ import { SERVICOS_LISTA, ServicoItem, SubtipoServico } from '../../data/servicos
 export { SERVICOS_LISTA };
 export type { ServicoItem, SubtipoServico };
 
-const DOMINIOS_SERVICOS = [
+interface DominioServico {
+  id: string;
+  nome: string;
+  descricao: string;
+  categorias: readonly string[];
+  palavrasChave: readonly string[];
+}
+
+const normalizarTextoServico = (texto: string) =>
+  String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+const DOMINIOS_SERVICOS: DominioServico[] = [
   {
     id: 'maquinas-icamento',
     nome: 'Máquinas & içamento',
     descricao: 'Inspeção e adequação de máquinas, equipamentos móveis e operações de içamento.',
-    categorias: ['maquinas-pesadas', 'munck-guindastes']
+    categorias: ['maquinas-pesadas', 'munck-guindastes'],
+    palavrasChave: ['máquina', 'maquina', 'munck', 'guindaste', 'içamento', 'icamento', 'ponte rolante', 'empilhadeira']
+  },
+  {
+    id: 'frota-implementos',
+    nome: 'Frota & implementos',
+    descricao: 'Integridade física, condição operacional e segurança de implementos e frotas.',
+    categorias: ['integridade-implementos-frota'],
+    palavrasChave: ['implemento', 'frota', 'reboque', 'carreta', 'basculante']
   },
   {
     id: 'pressao-utilidades',
     nome: 'Pressão & utilidades',
     descricao: 'Inspeções NR-13 de vasos, caldeiras, tubulações, tanques e sistemas de gás.',
-    categorias: ['nr13-vasos-compressores', 'nr13-caldeiras', 'nr13-tubulacoes-tanques', 'gas-combustivel-glp-gn']
+    categorias: ['nr13-vasos-compressores', 'nr13-caldeiras', 'nr13-tubulacoes-tanques', 'gas-combustivel-glp-gn'],
+    palavrasChave: ['pressão', 'pressao', 'vaso', 'compressor', 'caldeira', 'nr-13', 'tubulação', 'tubulacao', 'tanque', 'gás', 'gas', 'glp']
   },
   {
     id: 'seguranca-predial',
     nome: 'Segurança predial',
     descricao: 'Sistemas de incêndio, climatização, manutenção e áreas de lazer.',
-    categorias: ['combate-incendio-cbm', 'pmoc-hvac', 'playgrounds']
+    categorias: ['combate-incendio-cbm', 'pmoc-hvac', 'playgrounds'],
+    palavrasChave: ['incêndio', 'incendio', 'bombeiros', 'avcb', 'clcb', 'pmoc', 'climatiza', 'hvac', 'playground', 'brinquedo', 'lazer']
   },
   {
     id: 'automotiva',
     nome: 'Engenharia automotiva',
     descricao: 'Perícias veiculares, avaliação estrutural e análise de falhas mecânicas.',
-    categorias: ['pericia-veicular']
+    categorias: ['pericia-veicular'],
+    palavrasChave: ['perícia', 'pericia', 'veicular', 'veículo', 'veiculo', 'automot', 'monta', 'detran', 'sinistro']
   },
   {
     id: 'projetos-infraestrutura',
     nome: 'Projetos & infraestrutura',
     descricao: 'Projetos mecânicos, transporte vertical e sistemas de bombeamento.',
-    categorias: ['nr12-projetos', 'transporte-vertical-elevadores', 'saneamento-bombeamento']
+    categorias: ['nr12-projetos', 'transporte-vertical-elevadores', 'saneamento-bombeamento'],
+    palavrasChave: ['nr-12', 'nr12', 'projeto', 'CAD', 'elevador', 'transporte vertical', 'bombeamento', 'bomba', 'saneamento', 'elevatória']
   },
   {
     id: 'conformidade-documental',
     nome: 'Conformidade documental',
     descricao: 'Auditoria técnica, ART e gestão de conformidade legal.',
-    categorias: ['pcm-manutencao', 'engenharia-documental-auditoria']
+    categorias: ['pcm-manutencao', 'engenharia-documental-auditoria'],
+    palavrasChave: ['manutenção', 'manutencao', 'pcm', 'auditoria', 'documental', 'conformidade', 'art']
+  },
+  {
+    id: 'outros-servicos',
+    nome: 'Outros serviços',
+    descricao: 'Serviços e especialidades adicionais cadastrados no catálogo.',
+    categorias: [],
+    palavrasChave: []
   }
-] as const;
+];
 
 const FAQ_ITENS = [
   {
@@ -244,10 +276,10 @@ function normalizarTrabalhoPublicado(raw: any): TrabalhoRealizado | null {
   return {
     id,
     titulo: tituloLimpo || 'Laudo técnico',
-    badge: String(raw.badge || raw.resultado || 'Laudo Emitido'),
+    badge: String(raw.badge || raw.resultado || 'Trabalho Realizado'),
     norma: String(raw.norma || 'CREA-PE'),
     escopo,
-    prazo: 'ART registrada no CREA-PE',
+    prazo: String(raw.prazo || (raw.tipoPublicacao === 'livre' ? 'Trabalho técnico executado' : 'ART registrada no CREA-PE')),
     resumo,
     foto: resolverFotoTrabalho(raw),
     whatsappMsg: `Olá, Eng. Vitor Leonardo! Gostaria de um orçamento similar ao trabalho: ${tituloLimpo}.`,
@@ -272,6 +304,31 @@ function combinarTrabalhosPublicados(publicadosRaw: any[]): TrabalhoRealizado[] 
 }
 
 export const LandingPage: React.FC = () => {
+  const { servicosCatalogo } = useData();
+
+  // Agrupa o catálogo vivo do painel (Painel > Serviços) nas áreas do site.
+  // Serviços/subtipos cadastrados ou editados no painel aparecem automaticamente;
+  // os que não se enquadram nas áreas conhecidas vão para "Outros serviços".
+  const dominiosComServicos = useMemo(() => {
+    const grupos = new Map<string, ServicoItem[]>(DOMINIOS_SERVICOS.map(d => [d.id, []]));
+    for (const serv of servicosCatalogo) {
+      const explicito = serv.id
+        ? DOMINIOS_SERVICOS.find(d => d.categorias.includes(serv.id!))
+        : undefined;
+      if (explicito) {
+        grupos.get(explicito.id)!.push(serv);
+        continue;
+      }
+      const texto = normalizarTextoServico(`${serv.nome} ${serv.norma} ${serv.descricao}`);
+      const porPalavra = DOMINIOS_SERVICOS.find(d =>
+        d.palavrasChave.some(palavra => texto.includes(normalizarTextoServico(palavra)))
+      );
+      grupos.get(porPalavra?.id || 'outros-servicos')!.push(serv);
+    }
+    return DOMINIOS_SERVICOS
+      .filter(d => (grupos.get(d.id) || []).length > 0)
+      .map(d => ({ ...d, servicos: grupos.get(d.id)! }));
+  }, [servicosCatalogo]);
 
   // Works state (combina trabalhos publicados da Central de Laudos + catálogo inicial)
   const [trabalhos, setTrabalhos] = useState<TrabalhoRealizado[]>(() => {
@@ -332,6 +389,12 @@ export const LandingPage: React.FC = () => {
   const [expandedServicos, setExpandedServicos] = useState<Record<number, boolean>>({});
   const [dominioServicoAtivo, setDominioServicoAtivo] = useState<string>(DOMINIOS_SERVICOS[0].id);
 
+  useEffect(() => {
+    if (!dominiosComServicos.some(d => d.id === dominioServicoAtivo) && dominiosComServicos[0]) {
+      setDominioServicoAtivo(dominiosComServicos[0].id);
+    }
+  }, [dominiosComServicos, dominioServicoAtivo]);
+
   const toggleExpandServico = (index: number) => {
     setExpandedServicos(prev => ({ ...prev, [index]: !prev[index] }));
   };
@@ -345,7 +408,13 @@ export const LandingPage: React.FC = () => {
 
   // Contact form state
   const [formNome, setFormNome] = useState('');
-  const [formServico, setFormServico] = useState(SERVICOS_LISTA[0].nome);
+  const [formServico, setFormServico] = useState(servicosCatalogo[0]?.nome || SERVICOS_LISTA[0].nome);
+
+  useEffect(() => {
+    if (servicosCatalogo.length && !servicosCatalogo.some(s => s.nome === formServico)) {
+      setFormServico(servicosCatalogo[0].nome);
+    }
+  }, [servicosCatalogo, formServico]);
   const [formMensagem, setFormMensagem] = useState('');
 
   const handleSendContact = (e: React.FormEvent) => {
@@ -451,7 +520,7 @@ export const LandingPage: React.FC = () => {
 
           <div className="mt-10 grid grid-cols-1 md:grid-cols-[240px_minmax(0,1fr)] gap-6 md:gap-12 items-start">
             <nav aria-label="Áreas de serviço" className="flex md:flex-col gap-1 overflow-x-auto -mx-6 px-6 md:mx-0 md:px-0 pb-1 md:pb-0 md:sticky md:top-[88px]">
-              {DOMINIOS_SERVICOS.map((dominio) => {
+              {dominiosComServicos.map((dominio) => {
                 const ativo = dominioServicoAtivo === dominio.id;
                 return (
                   <button
@@ -469,14 +538,14 @@ export const LandingPage: React.FC = () => {
               })}
             </nav>
 
-            {DOMINIOS_SERVICOS.filter((dominio) => dominio.id === dominioServicoAtivo).map((dominio) => {
-              const servicosDoDominio = SERVICOS_LISTA.filter((serv) => dominio.categorias.some((categoriaId) => categoriaId === serv.id));
+            {dominiosComServicos.filter((dominio) => dominio.id === dominioServicoAtivo).map((dominio) => {
+              const servicosDoDominio = dominio.servicos;
               return (
                 <div key={dominio.id} className="min-w-0">
                   <p className="text-[16px] text-[var(--muted)] mb-2">{dominio.descricao}</p>
                   <div>
                     {servicosDoDominio.map((serv) => {
-                      const index = SERVICOS_LISTA.indexOf(serv);
+                      const index = servicosCatalogo.indexOf(serv);
                       const isExpanded = !!expandedServicos[index];
                       return (
                         <article key={serv.id || serv.nome} className="border-b border-[var(--line)] py-5">
@@ -485,9 +554,11 @@ export const LandingPage: React.FC = () => {
                               <h3 className="font-bold text-[19px] leading-snug">{serv.nome}</h3>
                               <p className="text-[14px] text-[var(--muted)] mt-1">{serv.norma}</p>
                               <p className="text-[15px] text-[var(--muted)] mt-2 leading-relaxed max-w-[62ch]">{serv.descricao}</p>
-                              <button type="button" onClick={() => toggleExpandServico(index)} aria-expanded={isExpanded} className="mt-3 text-[14.5px] font-semibold text-[var(--blue)] hover:underline underline-offset-4 py-1">
-                                {isExpanded ? 'Fechar lista' : `Ver os ${serv.subtipos.length} laudos desta linha`}
-                              </button>
+                              {serv.subtipos.length > 0 && (
+                                <button type="button" onClick={() => toggleExpandServico(index)} aria-expanded={isExpanded} className="mt-3 text-[14.5px] font-semibold text-[var(--blue)] hover:underline underline-offset-4 py-1">
+                                  {isExpanded ? 'Fechar lista' : `Ver os ${serv.subtipos.length} laudos desta linha`}
+                                </button>
+                              )}
                             </div>
                             <a href={`https://wa.me/5581984442592?text=${encodeURIComponent('Olá, Eng. Vitor Leonardo! Gostaria de um orçamento para: ' + serv.nome)}`} target="_blank" rel="noopener noreferrer" className="btn-tech text-[14.5px] py-2 px-4 shrink-0 self-start">
                               Orçar
@@ -523,7 +594,7 @@ export const LandingPage: React.FC = () => {
           <section className="py-14 md:py-20 border-t border-[var(--line)] relative z-10">
             <div className="max-w-[1160px] mx-auto px-6">
               <h2 className="text-[32px] sm:text-[42px] font-extrabold tracking-tight">Trabalhos realizados</h2>
-              <p className="text-[var(--muted)] text-[17px] mt-3 max-w-[54ch]">Laudos emitidos e publicados, sem dados do cliente.</p>
+              <p className="text-[var(--muted)] text-[17px] mt-3 max-w-[54ch]">Laudos e trabalhos publicados, sem dados do cliente.</p>
               <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {trabalhosReais.map((work, idx) => (
                   <button key={`real-${work.id || idx}`} type="button" onClick={() => setModalTrabalho({ item: work, index: idx })} className="group text-left bg-[var(--card)] border border-[var(--line)] rounded-[14px] overflow-hidden hover:border-[var(--blue)] transition-colors">
@@ -657,7 +728,7 @@ export const LandingPage: React.FC = () => {
             <label className="block text-[15px] font-semibold">
               <span className="mb-1.5 block">Serviço</span>
               <select value={formServico} onChange={(e) => setFormServico(e.target.value)} className="w-full text-[16px] p-3 border border-[var(--line)] rounded-lg bg-[var(--paper)] text-[var(--ink)] focus:outline-none focus:border-[var(--blue)]">
-                {SERVICOS_LISTA.map((s, idx) => (<option key={idx} value={s.nome}>{s.nome}</option>))}
+                {servicosCatalogo.map((s, idx) => (<option key={s.id || idx} value={s.nome}>{s.nome}</option>))}
               </select>
             </label>
             <label className="block text-[15px] font-semibold">
