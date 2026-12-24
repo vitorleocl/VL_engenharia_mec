@@ -9,7 +9,6 @@ export interface TrabalhoCarrosselItem {
   norma: string;
   foto: string;
   fotos?: string[];
-  fotoFallback?: string;
 }
 
 interface Props {
@@ -126,7 +125,6 @@ export const CarrosselTrabalhos: React.FC<Props> = ({
                 <GaleriaFotosTrabalho
                   fotos={fotosDoItem(work)}
                   titulo={work.titulo}
-                  fotoFallback={work.fotoFallback}
                   onAbrir={() => onAbrir(work, idx)}
                   className="aspect-[16/10]"
                   imgClassName="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

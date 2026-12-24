@@ -742,32 +742,32 @@ async function uploadBufferToFirebaseStorage(buffer: Buffer, objectName: string,
   const conta = mcpContaServico();
   const bucket = process.env.FIREBASE_STORAGE_BUCKET || (conta.project_id ? `${conta.project_id}.firebasestorage.app` : `${MCP_PROJETO_PADRAO}.firebasestorage.app`);
   const token = await mcpAcesso();
-  const uploadUrl = `https://storage.googleapis.com/upload/storage/v1/b/${encodeURIComponent(bucket)}/o?uploadType=media&name=${encodeURIComponent(objectName)}`;
-  const r = await fetch(uploadUrl, {
+  // Arquivo e token de download vão no mesmo envio: ou os dois ficam gravados ou a
+  // chamada falha. Sem o token, o link devolvido responde 403 no navegador.
+  const downloadToken = crypto.randomUUID();
+  const limite = `vl-${crypto.randomUUID()}`;
+  const metadados = JSON.stringify({
+    name: objectName,
+    contentType,
+    metadata: { firebaseStorageDownloadTokens: downloadToken },
+  });
+  const corpo = Buffer.concat([
+    Buffer.from(`--${limite}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metadados}\r\n--${limite}\r\nContent-Type: ${contentType}\r\n\r\n`),
+    buffer,
+    Buffer.from(`\r\n--${limite}--\r\n`),
+  ]);
+  const r = await fetch(`https://storage.googleapis.com/upload/storage/v1/b/${encodeURIComponent(bucket)}/o?uploadType=multipart`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
-      'Content-Type': contentType,
+      'Content-Type': `multipart/related; boundary=${limite}`,
     },
-    body: new Uint8Array(buffer),
+    body: new Uint8Array(corpo),
   });
   const j: any = await r.json().catch(() => ({}));
   if (!r.ok) {
     const msg = j?.error?.message || `Falha no upload para Storage (${r.status}).`;
     throw new Error(msg);
-  }
-  // Grava um único token de download nos metadados (via API Admin do Storage) e
-  // devolve exatamente esse token na URL. Tokens diferentes ou ausentes fazem o
-  // navegador receber 403/404 e a imagem aparecer em branco.
-  const downloadToken = crypto.randomUUID();
-  try {
-    await fetch(`https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}`, {
-      method: 'PATCH',
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ metadata: { firebaseStorageDownloadTokens: downloadToken } }),
-    });
-  } catch (erro) {
-    console.warn('[API] Não foi possível gravar o token de download da imagem:', erro);
   }
   return `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}?alt=media&token=${encodeURIComponent(downloadToken)}`;
 }
@@ -850,16 +850,16 @@ function pubLimpar(texto: any, termos: any[] = []): string {
 const FOTO_PUBLICA = /^https:\/\//;
 const FOTO_LOCAL = /^\/(?!\/)[\w\-./%]+\.(?:jpe?g|png|webp|gif)$/i;
 const MAX_FOTOS_PUBLICACAO = 10;
+// Publicações antigas guardaram a foto dentro do próprio documento (data:), quando o envio
+// ao Storage falhava. Elas continuam valendo: descartá-las deixava só a capa no site.
+const FOTO_EMBUTIDA = /^data:image\/(?:png|jpe?g|webp|gif);base64,/i;
 const fotoPublicaValida = (foto: any) =>
-  typeof foto === 'string' && (FOTO_PUBLICA.test(foto) || FOTO_LOCAL.test(foto));
+  typeof foto === 'string' && (FOTO_PUBLICA.test(foto) || FOTO_LOCAL.test(foto) || FOTO_EMBUTIDA.test(foto));
 
 /** Fotos da galeria de uma publicação: capa + demais fotos públicas, sem duplicatas. */
 function fotosValidasPublicacao(p: any): string[] {
   const vistas = new Set<string>();
-  const capa = p?.foto;
-  if (typeof capa === 'string' && capa.trim() && (fotoPublicaValida(capa) || /^data:image\//.test(capa))) {
-    vistas.add(capa);
-  }
+  if (fotoPublicaValida(p?.foto)) vistas.add(p.foto);
   if (Array.isArray(p?.fotos)) {
     for (const f of p.fotos) {
       if (fotoPublicaValida(f)) vistas.add(String(f));
@@ -874,10 +874,12 @@ function limitarFotos(t: any): any {
   return { ...t, fotos: t.fotos.filter((f: any) => typeof f === 'string').slice(0, MAX_FOTOS_PUBLICACAO) };
 }
 
-async function trabalhosPublicados(res: ServerResponse): Promise<void> {
+async function trabalhosPublicados(res: ServerResponse, semCache = false): Promise<void> {
   const laudos = await mcpColecao('laudos');
   let docLivres: any = null;
   try {
+    // Sem o cache em memória: outra instância pode ter acabado de gravar uma publicação.
+    mcpCache.delete('doc:configuracoes/trabalhosRealizados');
     docLivres = await mcpDocumento('configuracoes/trabalhosRealizados');
   } catch (erro) {
     console.warn('[API] Não foi possível ler trabalhos realizados:', erro);
@@ -913,11 +915,15 @@ async function trabalhosPublicados(res: ServerResponse): Promise<void> {
 
   // Publicações independentes (imagem + título + normas + descrição), feitas na aba
   // "Trabalhos Realizados" da Central de Laudos — não exigem um laudo cadastrado.
+  // Laudos publicados também deixam uma cópia nesse documento (com laudoId): ela só vale
+  // se o laudo não vier da coleção, e nunca como publicação livre.
+  const idsLaudos = new Set(deLaudos.map((l) => l.id));
   const deLivres = (Array.isArray(docLivres?.publicacoes) ? docLivres.publicacoes : [])
-    .filter((p: any) => p && p.id && p.titulo)
+    .filter((p: any) => p && p.id && p.titulo && !(p.laudoId && idsLaudos.has(String(p.laudoId))))
     .map((p: any) => ({
       id: String(p.id),
-      tipoPublicacao: 'livre',
+      ...(p.laudoId ? { laudoId: String(p.laudoId) } : {}),
+      tipoPublicacao: p.laudoId ? 'laudo' : 'livre',
       anonimo: true,
       titulo: pubLimpar(p.titulo) || 'Trabalho Realizado',
       badge: pubLimpar(p.badge || 'Trabalho Realizado'),
@@ -933,14 +939,17 @@ async function trabalhosPublicados(res: ServerResponse): Promise<void> {
 
   const trabalhos = [...deLivres, ...deLaudos]
     .sort((a, b) => b.publicadoEm.localeCompare(a.publicadoEm));
-  res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  res.setHeader('Cache-Control', semCache ? 'no-store' : 'public, s-maxage=15, stale-while-revalidate=30');
   responder(res, 200, { trabalhos });
 }
 
 async function salvarTrabalhosPublicados(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await lerCorpo(req);
   const { trabalho, trabalhos, removerId } = body || {};
-  const doc = await mcpDocumento('configuracoes/trabalhosRealizados').catch(() => ({}));
+  // A lista inteira é regravada abaixo: precisa partir da versão atual do Firestore. Se a
+  // leitura falhar, o erro sobe e nada é gravado (antes, a lista era trocada por uma vazia).
+  mcpCache.delete('doc:configuracoes/trabalhosRealizados');
+  const doc = await mcpDocumento('configuracoes/trabalhosRealizados');
   let atual: any[] = Array.isArray(doc?.publicacoes) ? doc.publicacoes : [];
 
   if (Array.isArray(trabalhos)) {
@@ -995,7 +1004,7 @@ export default async function handler(request: IncomingMessage, response: Server
       return;
     }
     if (caminho === '/api/trabalhos-publicados' && metodo === 'GET') {
-      await trabalhosPublicados(response);
+      await trabalhosPublicados(response, url.searchParams.get('painel') === '1');
       return;
     }
     if (caminho === '/api/trabalhos-publicados' && metodo === 'POST') {

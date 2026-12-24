@@ -1,10 +1,16 @@
-import { redimensionarImagemArquivo } from './imageUtils';
+import { getDownloadURL, ref as storageRef, uploadString } from 'firebase/storage';
+import { auth, storage } from './firebase';
 import { TrabalhoPublicadoSite } from '../types';
 
 /** Chave compartilhada entre o site público e o painel para atualizações instantâneas. */
 export const PUBLICADOS_STORAGE_KEY = 'vl-publicados';
 export const PUBLICADOS_UPDATED_EVENT = 'vl-publicados-updated';
 export const MAX_FOTOS_TRABALHO = 10;
+/** Proporção do card e do popup no site (16:10) e lado maior com que a foto é gravada. */
+export const TAMANHO_IDEAL_FOTO = '1600 × 1000 px';
+const LADO_MAXIMO_FOTO = 1600;
+/** A Vercel recusa requisições acima de 4,5 MB; a foto em base64 precisa caber com folga. */
+const MAX_CARACTERES_ENVIO = 3_500_000;
 
 /** Aceita URLs públicas (https, /assets/..., /api/...) e data URL de fallback local. */
 export function ehUrlFotoUtilizavel(valor: any): valor is string {
@@ -12,18 +18,18 @@ export function ehUrlFotoUtilizavel(valor: any): valor is string {
     && /^(https:\/\/|data:image\/|\/(?!\/))/.test(valor.trim());
 }
 
-/** Galeria normalizada de uma publicação, sempre com ao menos a foto de capa/fallback. */
+/** Galeria normalizada de uma publicação; o fallback só entra se não houver nenhuma foto. */
 export function normalizarFotosPublicacao(raw: any, fallback: string): string[] {
   const vistas = new Set<string>();
   const candidatos = [
     ...(Array.isArray(raw?.fotos) ? raw.fotos : []),
     raw?.foto,
-    fallback,
   ];
   for (const item of candidatos) {
     if (ehUrlFotoUtilizavel(item)) vistas.add(item.trim());
     if (vistas.size >= MAX_FOTOS_TRABALHO) break;
   }
+  if (vistas.size === 0 && ehUrlFotoUtilizavel(fallback)) vistas.add(fallback.trim());
   return Array.from(vistas);
 }
 
@@ -73,57 +79,98 @@ export function sincronizarPublicacoesLocais(lista: any[]): void {
   }
 }
 
-/** Verifica se a URL devolvida pelo servidor realmente carrega no navegador. */
-export function urlImagemCarrega(url: string, timeoutMs = 6000): Promise<boolean> {
-  return new Promise((resolve) => {
+/** Reduz a foto e converte para JPEG, com fundo branco no lugar de transparência. */
+function prepararFoto(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const origem = URL.createObjectURL(file);
     const img = new Image();
-    let finalizado = false;
-    const fim = (ok: boolean) => {
-      if (finalizado) return;
-      finalizado = true;
-      window.clearTimeout(timer);
-      img.onload = null;
-      img.onerror = null;
-      resolve(ok);
+    img.onerror = () => {
+      URL.revokeObjectURL(origem);
+      reject(new Error('o navegador não conseguiu abrir este formato. Salve como JPG ou PNG.'));
     };
-    const timer = window.setTimeout(() => fim(false), timeoutMs);
-    img.onload = () => fim(true);
-    img.onerror = () => fim(false);
-    img.src = url;
+    img.onload = () => {
+      URL.revokeObjectURL(origem);
+      const escala = Math.min(1, LADO_MAXIMO_FOTO / Math.max(img.width, img.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.width * escala));
+      canvas.height = Math.max(1, Math.round(img.height * escala));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        reject(new Error('não foi possível preparar a imagem neste navegador.'));
+        return;
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      let dataUrl = '';
+      for (const qualidade of [0.86, 0.7, 0.5]) {
+        dataUrl = canvas.toDataURL('image/jpeg', qualidade);
+        if (dataUrl.length <= MAX_CARACTERES_ENVIO) break;
+      }
+      resolve(dataUrl);
+    };
+    img.src = origem;
   });
 }
 
-/**
- * Comprime a imagem e envia ao servidor para obter uma URL pública permanente
- * (Firebase Storage em produção, pasta de uploads no desenvolvimento local).
- * Se o servidor não responder ou a URL não abrir, devolve a data URL comprimida como fallback.
- */
-export async function enviarImagemTrabalho(
-  file: File,
-  trabalhoId: string
-): Promise<{ url: string; enviadaAoServidor: boolean }> {
-  if (!file.type.startsWith('image/')) {
-    throw new Error('Selecione um arquivo de imagem válido (JPG, PNG ou WebP).');
-  }
-  if (file.size > 12 * 1024 * 1024) {
-    throw new Error('A imagem deve ter no máximo 12 MB.');
-  }
-
-  const dataUrl = await redimensionarImagemArquivo(file, 1400, 1400, 0.86);
+/** Envio direto do navegador ao Firebase Storage, como já fazem os vídeos e anexos dos laudos. */
+async function enviarDiretoAoStorage(dataUrl: string, nomeArquivo: string, trabalhoId: string): Promise<string> {
+  // A regra do Storage para laudos/ permite escrita da equipe logada e leitura pública.
+  const nome = nomeArquivo.replace(/[^\w.\-]+/g, '_').slice(-80);
+  const destino = storageRef(storage, `laudos/trabalhos-site/${trabalhoId}/${Date.now()}-${nome}`);
+  let relogio = 0;
+  const limite = new Promise<never>((_, reject) => {
+    relogio = window.setTimeout(() => reject(new Error('tempo esgotado')), 60_000);
+  });
   try {
-    const resp = await fetch('/api/trabalhos-publicados-imagem', {
+    return await Promise.race([
+      uploadString(destino, dataUrl, 'data_url').then(() => getDownloadURL(destino)),
+      limite,
+    ]);
+  } finally {
+    window.clearTimeout(relogio);
+  }
+}
+
+/**
+ * Envia a foto (data URL) ao Storage e devolve o link permanente: direto do navegador e, se
+ * não der (ou sem login no Firebase), pela rota do servidor. Se as duas falharem, lança erro com
+ * o motivo: a foto nunca é guardada dentro da publicação, que tem limite de 1 MB no Firestore.
+ */
+export async function enviarDataUrlTrabalho(dataUrl: string, nomeArquivo: string, trabalhoId: string): Promise<string> {
+  if (auth?.currentUser) {
+    try {
+      return await enviarDiretoAoStorage(dataUrl, nomeArquivo, trabalhoId);
+    } catch (erro) {
+      console.warn('[Trabalhos realizados] Envio direto ao Storage falhou; tentando pelo servidor:', erro);
+    }
+  }
+  let resp: Response;
+  try {
+    resp = await fetch('/api/trabalhos-publicados-imagem', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ dataUrl, nomeArquivo: file.name, trabalhoId }),
+      body: JSON.stringify({ dataUrl, nomeArquivo, trabalhoId }),
     });
-    if (resp.ok) {
-      const json = await resp.json().catch(() => ({}));
-      if (typeof json?.url === 'string' && json.url && await urlImagemCarrega(json.url)) {
-        return { url: json.url, enviadaAoServidor: true };
-      }
-    }
   } catch {
-    // fallback abaixo
+    throw new Error('sem conexão com o servidor. Tente de novo.');
   }
-  return { url: dataUrl, enviadaAoServidor: false };
+  const json: any = await resp.json().catch(() => ({}));
+  if (!resp.ok || typeof json?.url !== 'string' || !json.url) {
+    throw new Error(json?.error || `o servidor recusou o envio (código ${resp.status}).`);
+  }
+  return json.url;
+}
+
+/** Prepara e envia um arquivo escolhido no painel; devolve o link permanente da foto. */
+export async function enviarImagemTrabalho(file: File, trabalhoId: string): Promise<string> {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('não é uma imagem aceita. Use JPG, PNG ou WebP.');
+  }
+  if (file.size > 12 * 1024 * 1024) {
+    throw new Error('passa de 12 MB.');
+  }
+  const dataUrl = await prepararFoto(file);
+  return enviarDataUrlTrabalho(dataUrl, `${file.name.replace(/\.[^.]+$/, '') || 'foto'}.jpg`, trabalhoId);
 }

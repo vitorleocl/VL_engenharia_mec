@@ -11,7 +11,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { Cliente, Laudo, TrabalhoPublicadoSite } from '../../types';
-import { inferirCategoriaTrabalhoSite } from '../../lib/trabalhosPublicados';
+import { enviarDataUrlTrabalho, enviarImagemTrabalho, inferirCategoriaTrabalhoSite } from '../../lib/trabalhosPublicados';
 
 interface PublicarNoSiteModalProps {
   isOpen: boolean;
@@ -33,39 +33,6 @@ function limparCodigoLaudoDoTitulo(texto: string): string {
   return texto
     .replace(/\s*[·•\-–]\s*(?:LAR|VL|NR\d+|VEIC(?:-[A-Z]+)?|LAU)-\d{4}-\d+\s*$/i, '')
     .trim();
-}
-
-function comprimirImagemParaDataUrl(file: File, maxLargura = 1400): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const src = typeof reader.result === 'string' ? reader.result : '';
-      if (!src) {
-        reject(new Error('Não foi possível ler a imagem selecionada.'));
-        return;
-      }
-      const img = new Image();
-      img.onload = () => {
-        const scale = img.width > maxLargura ? maxLargura / img.width : 1;
-        const w = Math.max(1, Math.round(img.width * scale));
-        const h = Math.max(1, Math.round(img.height * scale));
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(src);
-          return;
-        }
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', 0.86));
-      };
-      img.onerror = () => resolve(src);
-      img.src = src;
-    };
-    reader.onerror = () => reject(new Error('Falha ao abrir arquivo de imagem.'));
-    reader.readAsDataURL(file);
-  });
 }
 
 export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
@@ -200,7 +167,8 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
     }
 
     setFotoSelecionada(fotoInicial);
-    setUsarImagemPadrao(!fotoInicial);
+    // A imagem ilustrativa só fica marcada se já era a escolha desta publicação.
+    setUsarImagemPadrao(!fotoInicial && Boolean(publicacaoExistente));
   }, [isOpen, laudo, cliente, publicacaoExistente, fotosDoLaudo]);
 
   if (!isOpen || !laudo) return null;
@@ -220,28 +188,7 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
 
     setEnviandoImagem(true);
     try {
-      const dataUrl = await comprimirImagemParaDataUrl(file);
-      let finalUrl = dataUrl;
-
-      try {
-        const resp = await fetch('/api/trabalhos-publicados-imagem', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            dataUrl,
-            nomeArquivo: file.name,
-            trabalhoId: laudo.id,
-          }),
-        });
-        if (resp.ok) {
-          const json = await resp.json();
-          if (json?.url) {
-            finalUrl = json.url;
-          }
-        }
-      } catch {
-        // Fallback para dataUrl comprimida
-      }
+      const finalUrl = await enviarImagemTrabalho(file, laudo.id);
 
       const novaOpcao: FotoOpcaoLaudo = {
         id: `upload-${Date.now()}`,
@@ -253,7 +200,7 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
       setFotoSelecionada(finalUrl);
       setUsarImagemPadrao(false);
     } catch (err: any) {
-      setErro(err?.message || 'Erro ao carregar a imagem selecionada.');
+      setErro(`${file.name}: ${err?.message || 'erro ao carregar a imagem selecionada.'}`);
     } finally {
       setEnviandoImagem(false);
       e.target.value = '';
@@ -266,6 +213,12 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
 
     if (!titulo.trim()) {
       setErro('Informe o título que será exibido no site público.');
+      return;
+    }
+    if (!usarImagemPadrao && !/^(https:\/\/|data:image\/|\/(?!\/))/.test(fotoSelecionada)) {
+      setErro(fotoSelecionada
+        ? 'Esta foto ainda está só neste aparelho. Envie-a em "Selecionar do computador / pasta" ou escolha outra.'
+        : 'Escolha uma foto ou marque a opção de imagem padrão da categoria.');
       return;
     }
 
@@ -287,23 +240,7 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
       let fotoPublica = fotoSelecionada;
       if (!usarImagemPadrao && fotoPublica && fotoPublica.startsWith('data:image/')) {
         // Garante URL pública (Storage) para a imagem aparecer no site em produção.
-        try {
-          const resp = await fetch('/api/trabalhos-publicados-imagem', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ dataUrl: fotoPublica, nomeArquivo: `trabalho-${laudo.id}.jpg`, trabalhoId: laudo.id }),
-          });
-          const j = await resp.json().catch(() => ({}));
-          if (resp.ok && j?.url && typeof j.url === 'string') fotoPublica = j.url;
-        } catch {
-          // tratado logo abaixo
-        }
-        if (fotoPublica.startsWith('data:image/')) {
-          // O site só exibe fotos com link https (Storage). Sem isso, a página usaria a imagem padrão.
-          setErro('Não foi possível enviar a foto escolhida ao site. Verifique a conexão e tente publicar de novo.');
-          setPublicando(false);
-          return;
-        }
+        fotoPublica = await enviarDataUrlTrabalho(fotoPublica, `trabalho-${laudo.id}.jpg`, laudo.id);
       }
 
       const trabalho: TrabalhoPublicadoSite = {
@@ -326,7 +263,7 @@ export const PublicarNoSiteModal: React.FC<PublicarNoSiteModalProps> = ({
       await onConfirm(trabalho);
       onClose();
     } catch (err: any) {
-      setErro(err?.message || 'Não foi possível publicar no site.');
+      setErro(`Não foi possível publicar no site: ${err?.message || 'tente de novo.'}`);
     } finally {
       setPublicando(false);
     }
