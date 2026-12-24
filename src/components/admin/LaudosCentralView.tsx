@@ -31,8 +31,7 @@ import { AnexosVerificacaoModal } from './AnexosVerificacaoModal';
 import { Laudo, TrabalhoPublicadoSite } from '../../types';
 import { TrabalhosRealizadosView } from './TrabalhosRealizadosView';
 import { resolverUrlPdfVisualizacao } from '../../lib/pdfStorage';
-import { ref as storageRef, uploadString, getDownloadURL } from 'firebase/storage';
-import { storage } from '../../lib/firebase';
+import { carregarPublicacoesLocais, sincronizarPublicacoesLocais } from '../../lib/trabalhosPublicados';
 
 export const LaudosCentralView: React.FC = () => {
   const { 
@@ -238,54 +237,34 @@ export const LaudosCentralView: React.FC = () => {
     });
   }, [laudos, clientes, busca, statusFiltro]);
 
-  // Publish to site handler (called after confirming modal with chosen photo & title)
-  const handleConfirmarPublicarNoSite = async (trabalhoModal: TrabalhoPublicadoSite) => {
-    const laudoId = trabalhoModal.laudoId || trabalhoModal.id;
-    const agora = trabalhoModal.publicadoEm || new Date().toISOString();
-    let novoTrabalho: TrabalhoPublicadoSite = trabalhoModal;
+  // Publica no site a partir do modal. O servidor grava primeiro: se recusar, o erro volta
+  // para o modal e nada é marcado como publicado.
+  const handleConfirmarPublicarNoSite = async (novoTrabalho: TrabalhoPublicadoSite) => {
+    const laudoId = novoTrabalho.laudoId || novoTrabalho.id;
 
-    // Foto enviada do aparelho chega como data URL: vai para o Storage, para o card
-    // não pesar no documento do laudo e abrir para qualquer visitante.
-    if (novoTrabalho.foto && novoTrabalho.foto.startsWith('data:')) {
-      try {
-        const destino = storageRef(storage, `laudos/${laudoId}/site/capa-${Date.now()}.jpg`);
-        await uploadString(destino, novoTrabalho.foto, 'data_url');
-        novoTrabalho = { ...novoTrabalho, foto: await getDownloadURL(destino) };
-      } catch (erro) {
-        console.error('[Publicar no site] Falha ao enviar a foto:', erro);
-        const { foto: _semFoto, ...semFoto } = novoTrabalho;
-        novoTrabalho = semFoto as TrabalhoPublicadoSite;
-        showToast('A foto não foi enviada; o card usa a imagem padrão da categoria.');
-      }
-    }
-
+    let resposta: Response;
     try {
-      const existingRaw = localStorage.getItem('vl-publicados');
-      const existing = existingRaw ? JSON.parse(existingRaw) : [];
-      const updated = [
-        novoTrabalho,
-        ...(Array.isArray(existing) ? existing.filter((w: any) => w?.id !== laudoId && w?.laudoId !== laudoId) : []),
-      ];
-      localStorage.setItem('vl-publicados', JSON.stringify(updated));
-      window.dispatchEvent(new CustomEvent('vl-publicados-updated'));
-    } catch {
-      // ignore storage errors
-    }
-
-    setPublicadosIds(prev => new Set(prev).add(laudoId));
-    setPublicacoesMap(prev => ({ ...prev, [laudoId]: novoTrabalho }));
-    // Fica no próprio laudo (Firestore): a página inicial lê pela rota /api/trabalhos-publicados.
-    atualizarLaudo(laudoId, { publicadoNoSite: true, publicadoNoSiteEm: agora, publicacaoSite: novoTrabalho });
-
-    try {
-      await fetch('/api/trabalhos-publicados', {
+      resposta = await fetch('/api/trabalhos-publicados', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ trabalho: novoTrabalho }),
       });
     } catch {
-      // servidor fallback já coberto pelo localStorage + app-data
+      throw new Error('Sem conexão com o servidor. Nada foi publicado; tente de novo.');
     }
+    if (!resposta.ok) {
+      const json = await resposta.json().catch(() => ({}));
+      throw new Error(json?.error || 'Não foi possível salvar a publicação no servidor.');
+    }
+
+    sincronizarPublicacoesLocais([
+      novoTrabalho,
+      ...carregarPublicacoesLocais().filter((w: any) => w?.id !== laudoId && w?.laudoId !== laudoId),
+    ]);
+    setPublicadosIds(prev => new Set(prev).add(laudoId));
+    setPublicacoesMap(prev => ({ ...prev, [laudoId]: novoTrabalho }));
+    // Fica no próprio laudo (Firestore): a página inicial lê pela rota /api/trabalhos-publicados.
+    atualizarLaudo(laudoId, { publicadoNoSite: true, publicadoNoSiteEm: novoTrabalho.publicadoEm, publicacaoSite: novoTrabalho });
 
     showToast('Publicado em "Trabalhos realizados" no site público!');
   };
@@ -679,7 +658,7 @@ export const LaudosCentralView: React.FC = () => {
                                   onClick={() => setLaudoParaPublicar(laudo)}
                                   className="text-[11px] font-semibold text-[var(--blue)] hover:underline cursor-pointer"
                                 >
-                                  Editar foto/título
+                                  Editar publicação
                                 </button>
                                 <button
                                   type="button"
@@ -695,7 +674,7 @@ export const LaudosCentralView: React.FC = () => {
                               type="button"
                               onClick={() => setLaudoParaPublicar(laudo)}
                               className="btn-tech sm text-xs py-1 px-2.5 inline-flex items-center gap-1"
-                              title="Escolher foto e publicar este trabalho na página inicial pública"
+                              title="Escolher fotos, título e descrição e publicar na página inicial"
                             >
                               <Globe className="w-3 h-3" />
                               <span>Publicar no site</span>
@@ -1230,12 +1209,12 @@ export const LaudosCentralView: React.FC = () => {
         </div>
       )}
 
-      {/* Modal: Publicar no site com escolha de foto e título */}
+      {/* Modal: Publicar no site com fotos do laudo, título e descrição */}
       <PublicarNoSiteModal
         isOpen={Boolean(laudoParaPublicar) && !isCliente}
         laudo={laudoParaPublicar}
         cliente={clientes.find(c => c.id === laudoParaPublicar?.clienteId)}
-        publicacaoExistente={laudoParaPublicar ? publicacoesMap[laudoParaPublicar.id] : null}
+        publicacaoExistente={laudoParaPublicar ? laudoParaPublicar.publicacaoSite || publicacoesMap[laudoParaPublicar.id] : null}
         onClose={() => setLaudoParaPublicar(null)}
         onConfirm={handleConfirmarPublicarNoSite}
       />
