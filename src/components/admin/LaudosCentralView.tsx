@@ -139,7 +139,7 @@ export const LaudosCentralView: React.FC = () => {
 
   useEffect(() => {
     let ativo = true;
-    fetch('/api/trabalhos-publicados')
+    fetch('/api/trabalhos-publicados?painel=1')
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         if (!ativo || !json || !Array.isArray(json.trabalhos)) return;

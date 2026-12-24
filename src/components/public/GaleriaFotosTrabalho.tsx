@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
 
 interface Props {
   fotos: string[];
@@ -11,21 +11,21 @@ interface Props {
   intervaloMs?: number;
   className?: string;
   imgClassName?: string;
-  /** Imagem local usada se alguma foto publicada falhar ao carregar. */
-  fotoFallback?: string;
 }
 
 /** Slideshow de fotos de um trabalho: avança automaticamente e permite escolher cada foto. */
 export const GaleriaFotosTrabalho: React.FC<Props> = ({
-  fotos,
+  fotos: fotosRecebidas,
   titulo,
   onAbrir,
   ativarTeclado = false,
   intervaloMs = 4800,
   className = '',
   imgClassName = 'w-full h-full object-cover',
-  fotoFallback,
 }) => {
+  // Foto que não abre sai do slide; nenhuma imagem ilustrativa entra no lugar dela.
+  const [comErro, setComErro] = useState<string[]>([]);
+  const fotos = fotosRecebidas.filter((f) => f && !comErro.includes(f));
   const [indice, setIndice] = useState(0);
   const [pausado, setPausado] = useState(false);
   const [reducaoMovimento, setReducaoMovimento] = useState(false);
@@ -65,9 +65,11 @@ export const GaleriaFotosTrabalho: React.FC<Props> = ({
     return () => window.removeEventListener('keydown', aoTeclar);
   }, [ativarTeclado, total, atual]);
 
-  if (total === 0) return null;
-
-  const imagem = (
+  const imagem = total === 0 ? (
+    <div className="flex h-full w-full items-center justify-center text-[#5B7390]">
+      <ImageIcon className="w-8 h-8" aria-hidden="true" />
+    </div>
+  ) : (
     <div
       className="flex h-full w-full transition-transform duration-700 ease-out"
       style={{ transform: `translateX(-${atual * 100}%)` }}
@@ -78,13 +80,7 @@ export const GaleriaFotosTrabalho: React.FC<Props> = ({
             src={foto}
             alt={`${titulo} — foto ${i + 1} de ${total}`}
             decoding="async"
-            onError={(e) => {
-              const img = e.currentTarget;
-              if (fotoFallback && img.dataset.fallback !== '1') {
-                img.dataset.fallback = '1';
-                img.src = fotoFallback;
-              }
-            }}
+            onError={() => setComErro((prev) => (prev.includes(foto) ? prev : [...prev, foto]))}
             className={imgClassName}
           />
         </div>

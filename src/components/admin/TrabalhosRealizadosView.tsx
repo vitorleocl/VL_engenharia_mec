@@ -18,11 +18,12 @@ import { TrabalhoPublicadoSite } from '../../types';
 import { removerIdentificadores } from '../../lib/anonimizarPublicacao';
 import {
   MAX_FOTOS_TRABALHO,
+  TAMANHO_IDEAL_FOTO,
   carregarPublicacoesLocais,
+  enviarDataUrlTrabalho,
   enviarImagemTrabalho,
   inferirCategoriaTrabalhoSite,
   sincronizarPublicacoesLocais,
-  urlImagemCarrega,
 } from '../../lib/trabalhosPublicados';
 
 type PublicacaoLivre = TrabalhoPublicadoSite & {
@@ -57,6 +58,7 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
   const [descricao, setDescricao] = useState('');
   const [fotos, setFotos] = useState<FotoSelecionada[]>([]);
   const [enviandoImagem, setEnviandoImagem] = useState(false);
+  const [progresso, setProgresso] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
@@ -77,7 +79,7 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
 
   useEffect(() => {
     let ativo = true;
-    fetch('/api/trabalhos-publicados')
+    fetch('/api/trabalhos-publicados?painel=1')
       .then(r => r.ok ? r.json() : null)
       .then(json => {
         if (!ativo || !json || !Array.isArray(json.trabalhos)) return;
@@ -114,10 +116,15 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
     setTitulo(sub.nome);
     setNorma(sub.normaRef || servico.norma || '');
     setBadge(servico.nome);
-    if (!descricao.trim()) {
-      setDescricao(sub.detalhe.length > 240 ? `${sub.detalhe.slice(0, 237).trimEnd()}...` : sub.detalhe);
-    }
   };
+
+  // Texto do catálogo só entra na descrição quando a pessoa pede.
+  const textoCatalogo = (() => {
+    if (!subtipoKey) return '';
+    const [sIdx, tIdx] = subtipoKey.split(':').map(Number);
+    const detalhe = servicosCatalogo[sIdx]?.subtipos?.[tIdx]?.detalhe || '';
+    return detalhe.length > 240 ? `${detalhe.slice(0, 237).trimEnd()}...` : detalhe;
+  })();
 
   const handleSelecionarImagem = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const arquivos = Array.from(e.target.files || []);
@@ -136,21 +143,24 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
     }
     setEnviandoImagem(true);
     const trabalhoId = editandoId || novoId();
-    try {
-      for (let i = 0; i < selecionados.length; i++) {
-        const arquivo = selecionados[i];
-        const { url, enviadaAoServidor } = await enviarImagemTrabalho(arquivo, `${trabalhoId}-${Date.now()}-${i}`);
+    const falhas: string[] = [];
+    // Cada foto é independente: uma que falhe não impede as outras de entrar.
+    for (let i = 0; i < selecionados.length; i++) {
+      const arquivo = selecionados[i];
+      setProgresso(`${i + 1} de ${selecionados.length}`);
+      try {
+        const url = await enviarImagemTrabalho(arquivo, `${trabalhoId}-${Date.now()}-${i}`);
         setFotos(prev => [...prev, { url, nomeArquivo: arquivo.name }].slice(0, MAX_FOTOS_TRABALHO));
-        if (!enviadaAoServidor) {
-          setAviso('Algumas imagens foram reduzidas e ficarão salvas com a publicação; ao publicar tentaremos enviá-las ao servidor novamente.');
-        }
+      } catch (err: any) {
+        falhas.push(`${arquivo.name}: ${err?.message || 'falha no envio.'}`);
       }
-    } catch (err: any) {
-      setErro(err?.message || 'Não foi possível carregar as imagens selecionadas.');
-    } finally {
-      setEnviandoImagem(false);
-      e.target.value = '';
     }
+    if (falhas.length > 0) {
+      setErro(`${falhas.length} de ${selecionados.length} imagem(ns) não entraram. ${falhas.join(' ')}`);
+    }
+    setProgresso('');
+    setEnviandoImagem(false);
+    e.target.value = '';
   };
 
   const handleRemoverFoto = (indice: number) => {
@@ -193,32 +203,17 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
       const id = editandoId || novoId();
       const fotosFinais: FotoSelecionada[] = [];
 
-      // Garante URL pública permanente (Storage) para cada foto, mesmo se o primeiro upload falhou.
+      // Publicações antigas podem ter a foto embutida (data:): ao salvar, ela vai para o Storage.
       for (let i = 0; i < fotos.length; i++) {
-        let fotoFinal = fotos[i].url;
-        if (fotoFinal.startsWith('data:image/')) {
+        let url = fotos[i].url;
+        if (url.startsWith('data:image/')) {
           try {
-            const resp = await fetch('/api/trabalhos-publicados-imagem', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                dataUrl: fotoFinal,
-                nomeArquivo: fotos[i].nomeArquivo || `trabalho-${id}-${i}.jpg`,
-                trabalhoId: `${id}-${i}`,
-              }),
-            });
-            const json = await resp.json().catch(() => ({}));
-            if (resp.ok && typeof json?.url === 'string' && json.url && await urlImagemCarrega(json.url)) {
-              fotoFinal = json.url;
-            } else {
-              setAviso('Não foi possível confirmar o carregamento de uma imagem no servidor; ela será salva reduzida na própria publicação.');
-            }
-          } catch {
-            // mantém a data URL comprimida como fallback local
-            setAviso('Não foi possível confirmar o carregamento de uma imagem no servidor; ela será salva reduzida na própria publicação.');
+            url = await enviarDataUrlTrabalho(url, fotos[i].nomeArquivo || `trabalho-${id}-${i}.jpg`, `${id}-${i}`);
+          } catch (err: any) {
+            throw new Error(`A foto ${i + 1} não foi enviada: ${err?.message || 'falha no envio.'} Nada foi publicado.`);
           }
         }
-        fotosFinais.push({ url: fotoFinal, nomeArquivo: fotos[i].nomeArquivo });
+        fotosFinais.push({ url, nomeArquivo: fotos[i].nomeArquivo });
       }
 
       const infoCat = inferirCategoriaTrabalhoSite(`${tituloLimpo} ${normaLimpa} ${badge}`);
@@ -232,7 +227,10 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
         titulo: tituloLimpo,
         badge: badge.trim() || infoCat.badge,
         norma: normaLimpa,
-        escopo: servicosCatalogo[Number(subtipoKey.split(':')[0])]?.nome || 'Trabalho técnico executado',
+        // Sem subserviço escolhido, só usa um serviço do catálogo se o selo for o nome dele.
+        escopo: (subtipoKey ? servicosCatalogo[Number(subtipoKey.split(':')[0])]?.nome : '')
+          || servicosCatalogo.find(s => s.nome === badge.trim())?.nome
+          || 'Trabalho técnico executado',
         prazo: '',
         resumo: descricaoLimpa,
         foto: fotosFinais[0].url,
@@ -434,7 +432,7 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
               {enviandoImagem ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
               <span>
                 {enviandoImagem
-                  ? 'Enviando imagens...'
+                  ? `Enviando ${progresso}...`
                   : fotos.length >= MAX_FOTOS_TRABALHO
                     ? 'Limite de imagens atingido'
                     : fotos.length > 0
@@ -443,7 +441,7 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
               </span>
             </button>
             <p className="text-xs text-[var(--muted)] m-0">
-              Selecione várias fotos de uma vez (até {MAX_FOTOS_TRABALHO}; JPG, PNG ou WebP, até 12 MB cada). A primeira é a capa; no site as imagens passam automaticamente em slide e também podem ser selecionadas.
+              Selecione várias fotos de uma vez (até {MAX_FOTOS_TRABALHO}; JPG, PNG ou WebP, até 12 MB cada). Tamanho ideal: {TAMANHO_IDEAL_FOTO}, na horizontal. A primeira é a capa; no site as imagens passam automaticamente em slide e também podem ser selecionadas.
             </p>
           </div>
         </div>
@@ -505,6 +503,11 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
           />
           <span className="text-[11px] font-normal text-[var(--muted)]">{descricao.length}/500 · não informe nome de empresa, placa ou CNPJ</span>
         </label>
+        {textoCatalogo && !descricao.trim() && (
+          <button type="button" onClick={() => { setDescricao(textoCatalogo); setErro(null); }} className="text-xs font-semibold text-[var(--blue)] hover:underline">
+            Usar o texto do catálogo deste serviço
+          </button>
+        )}
 
         <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-[var(--line)]">
           {editandoId && (

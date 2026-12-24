@@ -47,7 +47,6 @@ interface TrabalhoRealizado {
   resumo: string;
   foto: string;
   fotos?: string[];
-  fotoFallback?: string;
   whatsappMsg?: string;
   origem?: 'real' | 'ilustrativo';
 }
@@ -249,6 +248,10 @@ function resolverFotoTrabalho(raw: any): string {
   if (typeof raw?.foto === 'string' && raw.foto.trim()) {
     return raw.foto;
   }
+  // A imagem ilustrativa da categoria só vale para laudo publicado sem foto, opção marcada
+  // no painel. Trabalho livre, ou publicação que tem galeria, nunca recebe imagem de IA.
+  if (Array.isArray(raw?.fotos) && raw.fotos[0]) return String(raw.fotos[0]);
+  if (raw?.tipoPublicacao === 'livre') return '';
   if (raw?.categoriaFoto && FOTO_POR_CATEGORIA[raw.categoriaFoto]) {
     return FOTO_POR_CATEGORIA[raw.categoriaFoto];
   }
@@ -292,7 +295,6 @@ function normalizarTrabalhoPublicado(raw: any): TrabalhoRealizado | null {
     resumo,
     foto: fotoCapa,
     fotos: normalizarFotosPublicacao(raw, fotoCapa),
-    fotoFallback: resolverFotoTrabalho({ ...raw, foto: '' }),
     whatsappMsg: `Olá, Eng. Vitor Leonardo! Gostaria de um orçamento similar ao trabalho: ${tituloLimpo}.`,
     origem: 'real',
   };
@@ -630,9 +632,8 @@ export const LandingPage: React.FC = () => {
             <GaleriaFotosTrabalho
               fotos={fotosDoTrabalho(modalTrabalho.item)}
               titulo={modalTrabalho.item.titulo}
-              fotoFallback={modalTrabalho.item.fotoFallback}
               ativarTeclado
-              className="aspect-video"
+              className="aspect-[16/10]"
             />
             <div className="p-6">
               <h3 id="dialog-title" className="text-[22px] font-extrabold leading-snug">{modalTrabalho.item.titulo}</h3>
