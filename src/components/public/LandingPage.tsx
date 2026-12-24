@@ -3,6 +3,7 @@ import { useData } from '../../context/DataContext';
 import { removerIdentificadores, resumoPublicoPadrao } from '../../lib/anonimizarPublicacao';
 import { normalizarFotosPublicacao } from '../../lib/trabalhosPublicados';
 import { GaleriaFotosTrabalho } from './GaleriaFotosTrabalho';
+import { CarrosselTrabalhos } from './CarrosselTrabalhos';
 import reviewsDataJson from '../../data/googleReviews.json';
 
 // Service slides images & AI generated engineering assets
@@ -46,6 +47,7 @@ interface TrabalhoRealizado {
   resumo: string;
   foto: string;
   fotos?: string[];
+  fotoFallback?: string;
   whatsappMsg?: string;
   origem?: 'real' | 'ilustrativo';
 }
@@ -290,6 +292,7 @@ function normalizarTrabalhoPublicado(raw: any): TrabalhoRealizado | null {
     resumo,
     foto: fotoCapa,
     fotos: normalizarFotosPublicacao(raw, fotoCapa),
+    fotoFallback: resolverFotoTrabalho({ ...raw, foto: '' }),
     whatsappMsg: `Olá, Eng. Vitor Leonardo! Gostaria de um orçamento similar ao trabalho: ${tituloLimpo}.`,
     origem: 'real',
   };
@@ -603,23 +606,11 @@ export const LandingPage: React.FC = () => {
             <div className="max-w-[1160px] mx-auto px-6">
               <h2 className="text-[32px] sm:text-[42px] font-extrabold tracking-tight">Trabalhos realizados</h2>
               <p className="text-[var(--muted)] text-[17px] mt-3 max-w-[54ch]">Laudos e trabalhos publicados, sem dados do cliente.</p>
-              <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {trabalhosReais.map((work, idx) => (
-                  <article key={`real-${work.id || idx}`} className="group text-left bg-[var(--card)] border border-[var(--line)] rounded-[14px] overflow-hidden hover:border-[var(--blue)] transition-colors">
-                    <GaleriaFotosTrabalho
-                      fotos={fotosDoTrabalho(work)}
-                      titulo={work.titulo}
-                      onAbrir={() => setModalTrabalho({ item: work, index: idx })}
-                      className="aspect-[16/10]"
-                      imgClassName="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <button type="button" onClick={() => setModalTrabalho({ item: work, index: idx })} className="block w-full text-left p-5">
-                      <p className="text-[13.5px] font-semibold text-[var(--green)] mb-1">{work.badge}</p>
-                      <h3 className="text-[18px] font-bold leading-snug line-clamp-3">{work.titulo}</h3>
-                      <p className="text-[14px] text-[var(--muted)] mt-2">{work.norma}</p>
-                    </button>
-                  </article>
-                ))}
+              <div className="mt-10">
+                <CarrosselTrabalhos
+                  trabalhos={trabalhosReais}
+                  onAbrir={(work, index) => setModalTrabalho({ item: work as TrabalhoRealizado, index })}
+                />
               </div>
             </div>
           </section>
@@ -639,6 +630,7 @@ export const LandingPage: React.FC = () => {
             <GaleriaFotosTrabalho
               fotos={fotosDoTrabalho(modalTrabalho.item)}
               titulo={modalTrabalho.item.titulo}
+              fotoFallback={modalTrabalho.item.fotoFallback}
               ativarTeclado
               className="aspect-video"
             />

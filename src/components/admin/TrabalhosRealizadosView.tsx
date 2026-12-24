@@ -22,6 +22,7 @@ import {
   enviarImagemTrabalho,
   inferirCategoriaTrabalhoSite,
   sincronizarPublicacoesLocais,
+  urlImagemCarrega,
 } from '../../lib/trabalhosPublicados';
 
 type PublicacaoLivre = TrabalhoPublicadoSite & {
@@ -207,11 +208,14 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
               }),
             });
             const json = await resp.json().catch(() => ({}));
-            if (resp.ok && typeof json?.url === 'string' && json.url) {
+            if (resp.ok && typeof json?.url === 'string' && json.url && await urlImagemCarrega(json.url)) {
               fotoFinal = json.url;
+            } else {
+              setAviso('Não foi possível confirmar o carregamento de uma imagem no servidor; ela será salva reduzida na própria publicação.');
             }
           } catch {
             // mantém a data URL comprimida como fallback local
+            setAviso('Não foi possível confirmar o carregamento de uma imagem no servidor; ela será salva reduzida na própria publicação.');
           }
         }
         fotosFinais.push({ url: fotoFinal, nomeArquivo: fotos[i].nomeArquivo });

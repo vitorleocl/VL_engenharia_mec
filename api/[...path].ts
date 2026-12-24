@@ -756,34 +756,19 @@ async function uploadBufferToFirebaseStorage(buffer: Buffer, objectName: string,
     const msg = j?.error?.message || `Falha no upload para Storage (${r.status}).`;
     throw new Error(msg);
   }
-  // Torna o objeto legível publicamente (a regra do Storage já permite read; isso garante URL direta).
+  // Grava um único token de download nos metadados (via API Admin do Storage) e
+  // devolve exatamente esse token na URL. Tokens diferentes ou ausentes fazem o
+  // navegador receber 403/404 e a imagem aparecer em branco.
+  const downloadToken = crypto.randomUUID();
   try {
     await fetch(`https://storage.googleapis.com/storage/v1/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}`, {
       method: 'PATCH',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ metadata: { firebaseStorageDownloadTokens: crypto.randomUUID() } }),
+      body: JSON.stringify({ metadata: { firebaseStorageDownloadTokens: downloadToken } }),
     });
-  } catch { /* ignore */ }
-  // Retorna URL de download do Firebase Storage (formato público compatível com o app).
-  const tokenDownload = crypto.randomUUID();
-  // Gera token de download via endpoint do Firebase
-  const metaUrl = `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}`;
-  // Tenta obter tokens existentes
-  let downloadToken: string = tokenDownload;
-  try {
-    const metaResp = await fetch(metaUrl, { headers: { Authorization: `Bearer ${token}` } });
-    const meta: any = await metaResp.json().catch(() => ({}));
-    const existing = String(meta?.downloadTokens || '').split(',')[0].trim();
-    if (existing) downloadToken = existing;
-    else {
-      // define um token
-      await fetch(metaUrl, {
-        method: 'PATCH',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ metadata: { firebaseStorageDownloadTokens: downloadToken } }),
-      });
-    }
-  } catch { /* fallback below */ }
+  } catch (erro) {
+    console.warn('[API] Não foi possível gravar o token de download da imagem:', erro);
+  }
   return `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(objectName)}?alt=media&token=${encodeURIComponent(downloadToken)}`;
 }
 

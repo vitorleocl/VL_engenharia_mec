@@ -11,6 +11,8 @@ interface Props {
   intervaloMs?: number;
   className?: string;
   imgClassName?: string;
+  /** Imagem local usada se alguma foto publicada falhar ao carregar. */
+  fotoFallback?: string;
 }
 
 /** Slideshow de fotos de um trabalho: avança automaticamente e permite escolher cada foto. */
@@ -19,9 +21,10 @@ export const GaleriaFotosTrabalho: React.FC<Props> = ({
   titulo,
   onAbrir,
   ativarTeclado = false,
-  intervaloMs = 3600,
+  intervaloMs = 4800,
   className = '',
   imgClassName = 'w-full h-full object-cover',
+  fotoFallback,
 }) => {
   const [indice, setIndice] = useState(0);
   const [pausado, setPausado] = useState(false);
@@ -74,8 +77,14 @@ export const GaleriaFotosTrabalho: React.FC<Props> = ({
           <img
             src={foto}
             alt={`${titulo} — foto ${i + 1} de ${total}`}
-            loading="lazy"
             decoding="async"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (fotoFallback && img.dataset.fallback !== '1') {
+                img.dataset.fallback = '1';
+                img.src = fotoFallback;
+              }
+            }}
             className={imgClassName}
           />
         </div>

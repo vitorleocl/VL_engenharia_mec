@@ -73,10 +73,30 @@ export function sincronizarPublicacoesLocais(lista: any[]): void {
   }
 }
 
+/** Verifica se a URL devolvida pelo servidor realmente carrega no navegador. */
+export function urlImagemCarrega(url: string, timeoutMs = 6000): Promise<boolean> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    let finalizado = false;
+    const fim = (ok: boolean) => {
+      if (finalizado) return;
+      finalizado = true;
+      window.clearTimeout(timer);
+      img.onload = null;
+      img.onerror = null;
+      resolve(ok);
+    };
+    const timer = window.setTimeout(() => fim(false), timeoutMs);
+    img.onload = () => fim(true);
+    img.onerror = () => fim(false);
+    img.src = url;
+  });
+}
+
 /**
  * Comprime a imagem e envia ao servidor para obter uma URL pública permanente
  * (Firebase Storage em produção, pasta de uploads no desenvolvimento local).
- * Se o servidor não responder, devolve a data URL comprimida como fallback.
+ * Se o servidor não responder ou a URL não abrir, devolve a data URL comprimida como fallback.
  */
 export async function enviarImagemTrabalho(
   file: File,
@@ -98,7 +118,7 @@ export async function enviarImagemTrabalho(
     });
     if (resp.ok) {
       const json = await resp.json().catch(() => ({}));
-      if (typeof json?.url === 'string' && json.url) {
+      if (typeof json?.url === 'string' && json.url && await urlImagemCarrega(json.url)) {
         return { url: json.url, enviadaAoServidor: true };
       }
     }
