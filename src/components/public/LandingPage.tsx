@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useData } from '../../context/DataContext';
 import { removerIdentificadores, resumoPublicoPadrao } from '../../lib/anonimizarPublicacao';
+import { normalizarFotosPublicacao } from '../../lib/trabalhosPublicados';
+import { GaleriaFotosTrabalho } from './GaleriaFotosTrabalho';
 import reviewsDataJson from '../../data/googleReviews.json';
 
 // Service slides images & AI generated engineering assets
@@ -43,9 +45,13 @@ interface TrabalhoRealizado {
   prazo: string;
   resumo: string;
   foto: string;
+  fotos?: string[];
   whatsappMsg?: string;
   origem?: 'real' | 'ilustrativo';
 }
+
+const fotosDoTrabalho = (trabalho: TrabalhoRealizado): string[] =>
+  normalizarFotosPublicacao({ fotos: trabalho.fotos, foto: trabalho.foto }, trabalho.foto);
 
 const TRABALHOS_INICIAIS: TrabalhoRealizado[] = [
   {
@@ -273,6 +279,7 @@ function normalizarTrabalhoPublicado(raw: any): TrabalhoRealizado | null {
   const resumo = raw.anonimo && raw.resumo
     ? removerIdentificadores(String(raw.resumo))
     : resumoPublicoPadrao(tituloLimpo || 'Laudo técnico');
+  const fotoCapa = resolverFotoTrabalho(raw);
   return {
     id,
     titulo: tituloLimpo || 'Laudo técnico',
@@ -281,7 +288,8 @@ function normalizarTrabalhoPublicado(raw: any): TrabalhoRealizado | null {
     escopo,
     prazo: String(raw.prazo || (raw.tipoPublicacao === 'livre' ? 'Trabalho técnico executado' : 'ART registrada no CREA-PE')),
     resumo,
-    foto: resolverFotoTrabalho(raw),
+    foto: fotoCapa,
+    fotos: normalizarFotosPublicacao(raw, fotoCapa),
     whatsappMsg: `Olá, Eng. Vitor Leonardo! Gostaria de um orçamento similar ao trabalho: ${tituloLimpo}.`,
     origem: 'real',
   };
@@ -597,16 +605,20 @@ export const LandingPage: React.FC = () => {
               <p className="text-[var(--muted)] text-[17px] mt-3 max-w-[54ch]">Laudos e trabalhos publicados, sem dados do cliente.</p>
               <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {trabalhosReais.map((work, idx) => (
-                  <button key={`real-${work.id || idx}`} type="button" onClick={() => setModalTrabalho({ item: work, index: idx })} className="group text-left bg-[var(--card)] border border-[var(--line)] rounded-[14px] overflow-hidden hover:border-[var(--blue)] transition-colors">
-                    <div className="aspect-[16/10] overflow-hidden bg-[#DCE6F2]">
-                      <img src={work.foto} alt={work.titulo} loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                    </div>
-                    <div className="p-5">
+                  <article key={`real-${work.id || idx}`} className="group text-left bg-[var(--card)] border border-[var(--line)] rounded-[14px] overflow-hidden hover:border-[var(--blue)] transition-colors">
+                    <GaleriaFotosTrabalho
+                      fotos={fotosDoTrabalho(work)}
+                      titulo={work.titulo}
+                      onAbrir={() => setModalTrabalho({ item: work, index: idx })}
+                      className="aspect-[16/10]"
+                      imgClassName="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <button type="button" onClick={() => setModalTrabalho({ item: work, index: idx })} className="block w-full text-left p-5">
                       <p className="text-[13.5px] font-semibold text-[var(--green)] mb-1">{work.badge}</p>
                       <h3 className="text-[18px] font-bold leading-snug line-clamp-3">{work.titulo}</h3>
                       <p className="text-[14px] text-[var(--muted)] mt-2">{work.norma}</p>
-                    </div>
-                  </button>
+                    </button>
+                  </article>
                 ))}
               </div>
             </div>
@@ -624,9 +636,12 @@ export const LandingPage: React.FC = () => {
           onClick={(e) => { if (e.target === e.currentTarget) setModalTrabalho(null); }}
         >
           <div className="wk-dialog bg-[var(--card)] text-[var(--ink)] border border-[var(--line)] rounded-2xl w-full max-w-[580px] max-h-[90vh] overflow-y-auto shadow-2xl">
-            <div className="aspect-video overflow-hidden">
-              <img src={modalTrabalho.item.foto} alt={modalTrabalho.item.titulo} className="w-full h-full object-cover" />
-            </div>
+            <GaleriaFotosTrabalho
+              fotos={fotosDoTrabalho(modalTrabalho.item)}
+              titulo={modalTrabalho.item.titulo}
+              ativarTeclado
+              className="aspect-video"
+            />
             <div className="p-6">
               <h3 id="dialog-title" className="text-[22px] font-extrabold leading-snug">{modalTrabalho.item.titulo}</h3>
               <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-[14.5px] my-5 border-y border-[var(--line)] py-4">

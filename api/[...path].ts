@@ -864,8 +864,30 @@ function pubLimpar(texto: any, termos: any[] = []): string {
 }
 const FOTO_PUBLICA = /^https:\/\//;
 const FOTO_LOCAL = /^\/(?!\/)[\w\-./%]+\.(?:jpe?g|png|webp|gif)$/i;
+const MAX_FOTOS_PUBLICACAO = 10;
 const fotoPublicaValida = (foto: any) =>
   typeof foto === 'string' && (FOTO_PUBLICA.test(foto) || FOTO_LOCAL.test(foto));
+
+/** Fotos da galeria de uma publicação: capa + demais fotos públicas, sem duplicatas. */
+function fotosValidasPublicacao(p: any): string[] {
+  const vistas = new Set<string>();
+  const capa = p?.foto;
+  if (typeof capa === 'string' && capa.trim() && (fotoPublicaValida(capa) || /^data:image\//.test(capa))) {
+    vistas.add(capa);
+  }
+  if (Array.isArray(p?.fotos)) {
+    for (const f of p.fotos) {
+      if (fotoPublicaValida(f)) vistas.add(String(f));
+      if (vistas.size >= MAX_FOTOS_PUBLICACAO) break;
+    }
+  }
+  return Array.from(vistas).slice(0, MAX_FOTOS_PUBLICACAO);
+}
+
+function limitarFotos(t: any): any {
+  if (!t || typeof t !== 'object' || !Array.isArray(t.fotos)) return t;
+  return { ...t, fotos: t.fotos.filter((f: any) => typeof f === 'string').slice(0, MAX_FOTOS_PUBLICACAO) };
+}
 
 async function trabalhosPublicados(res: ServerResponse): Promise<void> {
   const laudos = await mcpColecao('laudos');
@@ -898,6 +920,7 @@ async function trabalhosPublicados(res: ServerResponse): Promise<void> {
         local,
         // Link https (Storage) ou imagem do próprio site, como as fotos de laudo em /assets/laudos/...
         ...(fotoPublicaValida(p.foto) ? { foto: p.foto } : {}),
+        ...(() => { const fotos = fotosValidasPublicacao(p); return fotos.length ? { fotos } : {}; })(),
         ...(p.categoriaFoto ? { categoriaFoto: String(p.categoriaFoto) } : {}),
         publicadoEm: String(p.publicadoEm || l.publicadoNoSiteEm || l.atualizadoEm || ''),
       };
@@ -918,6 +941,7 @@ async function trabalhosPublicados(res: ServerResponse): Promise<void> {
       prazo: '',
       resumo: pubLimpar(p.resumo || ''),
       ...(fotoPublicaValida(p.foto) ? { foto: p.foto } : {}),
+      ...(() => { const fotos = fotosValidasPublicacao(p); return fotos.length ? { fotos } : {}; })(),
       ...(p.categoriaFoto ? { categoriaFoto: String(p.categoriaFoto) } : {}),
       publicadoEm: String(p.publicadoEm || ''),
     }));
@@ -935,12 +959,12 @@ async function salvarTrabalhosPublicados(req: IncomingMessage, res: ServerRespon
   let atual: any[] = Array.isArray(doc?.publicacoes) ? doc.publicacoes : [];
 
   if (Array.isArray(trabalhos)) {
-    atual = trabalhos.filter((t: any) => t && t.id);
+    atual = trabalhos.filter((t: any) => t && t.id).map(limitarFotos);
   } else if (removerId) {
     atual = atual.filter((t: any) => String(t?.id) !== String(removerId));
   } else if (trabalho && trabalho.id) {
     atual = [
-      trabalho,
+      limitarFotos(trabalho),
       ...atual.filter((t: any) => String(t?.id) !== String(trabalho.id)),
     ];
   } else {

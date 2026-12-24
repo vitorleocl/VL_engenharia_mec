@@ -4,6 +4,28 @@ import { TrabalhoPublicadoSite } from '../types';
 /** Chave compartilhada entre o site público e o painel para atualizações instantâneas. */
 export const PUBLICADOS_STORAGE_KEY = 'vl-publicados';
 export const PUBLICADOS_UPDATED_EVENT = 'vl-publicados-updated';
+export const MAX_FOTOS_TRABALHO = 10;
+
+/** Aceita URLs públicas (https, /assets/..., /api/...) e data URL de fallback local. */
+export function ehUrlFotoUtilizavel(valor: any): valor is string {
+  return typeof valor === 'string'
+    && /^(https:\/\/|data:image\/|\/(?!\/))/.test(valor.trim());
+}
+
+/** Galeria normalizada de uma publicação, sempre com ao menos a foto de capa/fallback. */
+export function normalizarFotosPublicacao(raw: any, fallback: string): string[] {
+  const vistas = new Set<string>();
+  const candidatos = [
+    ...(Array.isArray(raw?.fotos) ? raw.fotos : []),
+    raw?.foto,
+    fallback,
+  ];
+  for (const item of candidatos) {
+    if (ehUrlFotoUtilizavel(item)) vistas.add(item.trim());
+    if (vistas.size >= MAX_FOTOS_TRABALHO) break;
+  }
+  return Array.from(vistas);
+}
 
 /** Categoria usada para escolher a imagem padrão quando nenhuma foto é enviada. */
 export function inferirCategoriaTrabalhoSite(

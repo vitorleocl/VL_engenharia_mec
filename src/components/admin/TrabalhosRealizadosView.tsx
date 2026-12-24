@@ -8,6 +8,7 @@ import {
   Loader2,
   Pencil,
   Plus,
+  Star,
   Trash2,
   Upload,
   X,
@@ -16,6 +17,7 @@ import { useData } from '../../context/DataContext';
 import { TrabalhoPublicadoSite } from '../../types';
 import { removerIdentificadores } from '../../lib/anonimizarPublicacao';
 import {
+  MAX_FOTOS_TRABALHO,
   carregarPublicacoesLocais,
   enviarImagemTrabalho,
   inferirCategoriaTrabalhoSite,
@@ -26,8 +28,13 @@ type PublicacaoLivre = TrabalhoPublicadoSite & {
   tipoPublicacao?: 'livre' | 'laudo';
   servicoNome?: string;
   subtipoNome?: string;
-  nomeArquivoFoto?: string;
+  nomeArquivosFoto?: string[];
 };
+
+interface FotoSelecionada {
+  url: string;
+  nomeArquivo: string;
+}
 
 interface Props {
   onToast: (mensagem: string) => void;
@@ -47,8 +54,7 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
   const [badge, setBadge] = useState('');
   const [norma, setNorma] = useState('');
   const [descricao, setDescricao] = useState('');
-  const [fotoUrl, setFotoUrl] = useState('');
-  const [nomeArquivoFoto, setNomeArquivoFoto] = useState('');
+  const [fotos, setFotos] = useState<FotoSelecionada[]>([]);
   const [enviandoImagem, setEnviandoImagem] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -90,8 +96,7 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
     setBadge('');
     setNorma('');
     setDescricao('');
-    setFotoUrl('');
-    setNomeArquivoFoto('');
+    setFotos([]);
     setErro(null);
     setAviso(null);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -114,25 +119,46 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
   };
 
   const handleSelecionarImagem = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const arquivos = Array.from(e.target.files || []);
+    if (arquivos.length === 0) return;
     setErro(null);
     setAviso(null);
+    const vagas = MAX_FOTOS_TRABALHO - fotos.length;
+    if (vagas <= 0) {
+      setErro(`O limite é de ${MAX_FOTOS_TRABALHO} imagens por publicação. Remova alguma antes de adicionar mais.`);
+      e.target.value = '';
+      return;
+    }
+    const selecionados = arquivos.slice(0, vagas);
+    if (arquivos.length > vagas) {
+      setAviso(`Adicionadas ${vagas} imagem(ns); o limite é de ${MAX_FOTOS_TRABALHO} por publicação.`);
+    }
     setEnviandoImagem(true);
+    const trabalhoId = editandoId || novoId();
     try {
-      const trabalhoId = editandoId || novoId();
-      const { url, enviadaAoServidor } = await enviarImagemTrabalho(file, trabalhoId);
-      setFotoUrl(url);
-      setNomeArquivoFoto(file.name);
-      if (!enviadaAoServidor) {
-        setAviso('A imagem foi reduzida e ficará salva com a publicação; ao publicar tentaremos enviá-la ao servidor novamente.');
+      for (let i = 0; i < selecionados.length; i++) {
+        const arquivo = selecionados[i];
+        const { url, enviadaAoServidor } = await enviarImagemTrabalho(arquivo, `${trabalhoId}-${Date.now()}-${i}`);
+        setFotos(prev => [...prev, { url, nomeArquivo: arquivo.name }].slice(0, MAX_FOTOS_TRABALHO));
+        if (!enviadaAoServidor) {
+          setAviso('Algumas imagens foram reduzidas e ficarão salvas com a publicação; ao publicar tentaremos enviá-las ao servidor novamente.');
+        }
       }
     } catch (err: any) {
-      setErro(err?.message || 'Não foi possível carregar a imagem selecionada.');
+      setErro(err?.message || 'Não foi possível carregar as imagens selecionadas.');
     } finally {
       setEnviandoImagem(false);
       e.target.value = '';
     }
+  };
+
+  const handleRemoverFoto = (indice: number) => {
+    setFotos(prev => prev.filter((_, i) => i !== indice));
+    setErro(null);
+  };
+
+  const handleDefinirCapa = (indice: number) => {
+    setFotos(prev => [prev[indice], ...prev.filter((_, i) => i !== indice)]);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -156,35 +182,39 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
       setErro('Escreva uma descrição breve do trabalho.');
       return;
     }
-    if (!fotoUrl) {
-      setErro('Selecione uma imagem para a publicação.');
+    if (fotos.length === 0) {
+      setErro('Selecione pelo menos uma imagem para a publicação.');
       return;
     }
 
     setSalvando(true);
     try {
       const id = editandoId || novoId();
-      let fotoFinal = fotoUrl;
+      const fotosFinais: FotoSelecionada[] = [];
 
-      // Garante uma URL pública permanente (Storage) mesmo se o primeiro upload falhou.
-      if (fotoFinal.startsWith('data:image/')) {
-        try {
-          const resp = await fetch('/api/trabalhos-publicados-imagem', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              dataUrl: fotoFinal,
-              nomeArquivo: nomeArquivoFoto || `trabalho-${id}.jpg`,
-              trabalhoId: id,
-            }),
-          });
-          const json = await resp.json().catch(() => ({}));
-          if (resp.ok && typeof json?.url === 'string' && json.url) {
-            fotoFinal = json.url;
+      // Garante URL pública permanente (Storage) para cada foto, mesmo se o primeiro upload falhou.
+      for (let i = 0; i < fotos.length; i++) {
+        let fotoFinal = fotos[i].url;
+        if (fotoFinal.startsWith('data:image/')) {
+          try {
+            const resp = await fetch('/api/trabalhos-publicados-imagem', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                dataUrl: fotoFinal,
+                nomeArquivo: fotos[i].nomeArquivo || `trabalho-${id}-${i}.jpg`,
+                trabalhoId: `${id}-${i}`,
+              }),
+            });
+            const json = await resp.json().catch(() => ({}));
+            if (resp.ok && typeof json?.url === 'string' && json.url) {
+              fotoFinal = json.url;
+            }
+          } catch {
+            // mantém a data URL comprimida como fallback local
           }
-        } catch {
-          // mantém a data URL comprimida como fallback local
         }
+        fotosFinais.push({ url: fotoFinal, nomeArquivo: fotos[i].nomeArquivo });
       }
 
       const infoCat = inferirCategoriaTrabalhoSite(`${tituloLimpo} ${normaLimpa} ${badge}`);
@@ -201,7 +231,8 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
         escopo: servicosCatalogo[Number(subtipoKey.split(':')[0])]?.nome || 'Trabalho técnico executado',
         prazo: '',
         resumo: descricaoLimpa,
-        foto: fotoFinal,
+        foto: fotosFinais[0].url,
+        fotos: fotosFinais.map(f => f.url),
         categoriaFoto: infoCat.categoriaFoto,
         whatsappMsg: `Olá, Eng. Vitor Leonardo! Vi o trabalho "${tituloLimpo}" no site e gostaria de um orçamento similar.`,
         publicadoEm: registroAnterior?.publicadoEm || new Date().toISOString(),
@@ -209,7 +240,7 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
           servicoNome: servicosCatalogo[Number(subtipoKey.split(':')[0])]?.nome,
           subtipoNome: servicosCatalogo[Number(subtipoKey.split(':')[0])]?.subtipos?.[Number(subtipoKey.split(':')[1])]?.nome,
         } : {}),
-        ...(nomeArquivoFoto ? { nomeArquivoFoto } : {}),
+        nomeArquivosFoto: fotosFinais.map(f => f.nomeArquivo),
       };
 
       const resposta = await fetch('/api/trabalhos-publicados', {
@@ -245,8 +276,12 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
     setBadge(pub.badge || '');
     setNorma(pub.norma || '');
     setDescricao(pub.resumo || '');
-    setFotoUrl(pub.foto || '');
-    setNomeArquivoFoto(pub.nomeArquivoFoto || '');
+    const urls = (Array.isArray(pub.fotos) && pub.fotos.length > 0 ? pub.fotos : pub.foto ? [pub.foto] : [])
+      .slice(0, MAX_FOTOS_TRABALHO);
+    setFotos(urls.map((url, i) => ({
+      url,
+      nomeArquivo: pub.nomeArquivosFoto?.[i] || (i === 0 ? pub.nomeArquivoFoto || '' : ''),
+    })));
     setSubtipoKey('');
     setErro(null);
     setAviso(null);
@@ -303,7 +338,7 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
           </p>
           <h1 className="text-[26px] sm:text-[30px] font-extrabold tracking-tight">Trabalhos Realizados</h1>
           <p className="text-[var(--muted)] text-[14.5px] sm:text-[15.5px] mt-1 max-w-2xl">
-            Publique uma imagem e uma descrição de qualquer trabalho executado, sem precisar ser um laudo. O card aparece em “Trabalhos realizados” na página inicial do site.
+            Publique uma ou mais imagens e uma descrição de qualquer trabalho executado, sem precisar ser um laudo. No site, as fotos aparecem em slide automático e selecionável em “Trabalhos realizados”.
           </p>
         </div>
         <span className="text-sm text-[var(--muted)]">
@@ -326,42 +361,86 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
           )}
         </div>
 
-        {/* Imagem */}
-        <div className="space-y-2.5">
-          <label className={labelClass}>Imagem do trabalho *</label>
-          <div className="flex flex-col sm:flex-row items-start gap-4">
-            <div className="w-full sm:w-[240px] aspect-[16/10] rounded-xl border-2 border-dashed border-[var(--line)] bg-[var(--paper)] overflow-hidden flex items-center justify-center shrink-0">
-              {fotoUrl ? (
-                <img src={fotoUrl} alt="Prévia da imagem do trabalho" className="w-full h-full object-cover" />
-              ) : (
-                <div className="text-center px-3 text-[var(--muted)]">
-                  <ImageIcon className="w-7 h-7 mx-auto mb-1.5 opacity-60" />
-                  <p className="text-xs font-medium m-0">Nenhuma imagem selecionada</p>
+        {/* Imagens (galeria com slide no site) */}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className={labelClass}>Imagens do trabalho *</span>
+            <span className="text-xs font-semibold text-[var(--muted)]">{fotos.length}/{MAX_FOTOS_TRABALHO} imagens</span>
+          </div>
+
+          {fotos.length === 0 ? (
+            <div className="w-full sm:w-[280px] aspect-[16/10] rounded-xl border-2 border-dashed border-[var(--line)] bg-[var(--paper)] overflow-hidden flex items-center justify-center">
+              <div className="text-center px-3 text-[var(--muted)]">
+                <ImageIcon className="w-7 h-7 mx-auto mb-1.5 opacity-60" />
+                <p className="text-xs font-medium m-0">Nenhuma imagem selecionada</p>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+              {fotos.map((foto, i) => (
+                <div key={`${foto.url.slice(0, 60)}-${i}`} className="group/foto relative aspect-[16/10] rounded-lg border border-[var(--line)] bg-[var(--paper)] overflow-hidden">
+                  <img src={foto.url} alt={foto.nomeArquivo || `Foto ${i + 1}`} title={foto.nomeArquivo} className="w-full h-full object-cover" />
+                  {i === 0 && (
+                    <span className="absolute left-1.5 bottom-1.5 rounded bg-[rgba(5,14,28,0.7)] px-1.5 py-0.5 text-[10px] font-bold text-white">Capa</span>
+                  )}
+                  <div className="absolute right-1 top-1 flex gap-1">
+                    {i > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => handleDefinirCapa(i)}
+                        disabled={salvando}
+                        title="Definir como capa"
+                        aria-label={`Definir foto ${i + 1} como capa`}
+                        className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[rgba(5,14,28,0.7)] text-white hover:bg-[rgba(5,14,28,0.95)]"
+                      >
+                        <Star className="w-3 h-3" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoverFoto(i)}
+                      disabled={salvando}
+                      title="Remover imagem"
+                      aria-label={`Remover foto ${i + 1}`}
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-[rgba(5,14,28,0.7)] text-white hover:bg-rose-600"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
-              )}
+              ))}
             </div>
-            <div className="space-y-2 flex-1">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleSelecionarImagem}
-                className="hidden"
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                disabled={enviandoImagem || salvando}
-                className="btn-tech text-sm px-4 py-2 inline-flex items-center gap-2"
-              >
-                {enviandoImagem ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-                <span>{enviandoImagem ? 'Enviando imagem...' : fotoUrl ? 'Trocar imagem' : 'Selecionar imagem'}</span>
-              </button>
-              <p className="text-xs text-[var(--muted)] m-0">
-                JPG, PNG ou WebP até 12 MB. A imagem aparece no card e na janela de detalhes do site.
-              </p>
-              {nomeArquivoFoto && <p className="text-xs font-medium text-[var(--ink)] m-0">Arquivo: {nomeArquivoFoto}</p>}
-            </div>
+          )}
+
+          <div className="space-y-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handleSelecionarImagem}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={enviandoImagem || salvando || fotos.length >= MAX_FOTOS_TRABALHO}
+              className="btn-tech text-sm px-4 py-2 inline-flex items-center gap-2"
+            >
+              {enviandoImagem ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+              <span>
+                {enviandoImagem
+                  ? 'Enviando imagens...'
+                  : fotos.length >= MAX_FOTOS_TRABALHO
+                    ? 'Limite de imagens atingido'
+                    : fotos.length > 0
+                      ? 'Adicionar mais imagens'
+                      : 'Selecionar imagens'}
+              </span>
+            </button>
+            <p className="text-xs text-[var(--muted)] m-0">
+              Selecione várias fotos de uma vez (até {MAX_FOTOS_TRABALHO}; JPG, PNG ou WebP, até 12 MB cada). A primeira é a capa; no site as imagens passam automaticamente em slide e também podem ser selecionadas.
+            </p>
           </div>
         </div>
 
@@ -449,8 +528,13 @@ export const TrabalhosRealizadosView: React.FC<Props> = ({ onToast }) => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {publicacoesLivres.map(pub => (
               <article key={pub.id} className="bg-[var(--card)] border border-[var(--line)] rounded-xl overflow-hidden flex flex-col">
-                <div className="aspect-[16/10] bg-[#DCE6F2] overflow-hidden">
+                <div className="relative aspect-[16/10] bg-[#DCE6F2] overflow-hidden">
                   {pub.foto && <img src={pub.foto} alt={pub.titulo} className="w-full h-full object-cover" />}
+                  {(pub.fotos?.length || 1) > 1 && (
+                    <span className="absolute right-2 top-2 rounded-full bg-[rgba(5,14,28,0.7)] px-2 py-0.5 text-[11px] font-semibold text-white">
+                      {pub.fotos!.length} fotos
+                    </span>
+                  )}
                 </div>
                 <div className="p-4 flex-1 flex flex-col">
                   <p className="text-[12px] font-semibold text-[var(--green)] mb-1">{pub.badge}</p>

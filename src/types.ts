@@ -708,7 +708,12 @@ export interface TrabalhoPublicadoSite {
   prazo: string;
   resumo: string;
   local?: string;
+  /** Foto de capa (compatibilidade com publicações de foto única). */
   foto?: string;
+  /** Galeria de fotos da publicação; a primeira é a capa. */
+  fotos?: string[];
+  nomeArquivoFoto?: string;
+  nomeArquivosFoto?: string[];
   categoriaFoto?: 'nr12' | 'munck' | 'maquinas' | 'pmoc' | 'playground' | 'pericia' | 'manutencao';
   whatsappMsg?: string;
   publicadoEm: string;
